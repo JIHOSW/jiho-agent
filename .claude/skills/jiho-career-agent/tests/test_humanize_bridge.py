@@ -26,6 +26,11 @@ class BridgeTest(unittest.TestCase):
         self.assertTrue(any("소제목" in e for e in errs))
         self.assertTrue(any("⟦" in e for e in errs))
 
+    def test_heading_comma_restored(self):
+        before = [("가나, 다라", "본문")]
+        self.assertEqual(hb.restore_headings(before, [("가나 다라", "본문")]), before)
+        self.assertEqual(hb.restore_headings(before, [("완전히 다름", "본문")]), [("완전히 다름", "본문")])
+
     def test_blocks_strip_summary(self):
         text = "가\n나\n\n다\n라\n\n<!-- HUMANIZE-SUMMARY v1\nx -->"
         self.assertEqual(hb.blocks(hb.strip_summary(text)), [("가", "나"), ("다", "라")])

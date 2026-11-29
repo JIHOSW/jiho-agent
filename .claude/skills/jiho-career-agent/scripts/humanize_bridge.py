@@ -68,10 +68,20 @@ def cmd_export(a):
     print(f"wrote {d / '01_input.txt'} ({len(brief['cover_letter'])}문항)")
 
 
+def restore_headings(before, after):
+    """humanize 후처리(strip_injected_commas)가 소제목 쉼표를 지우는 경우가 있어,
+    쉼표·공백만 다른 소제목은 원문 소제목으로 되돌린다. 다른 차이는 그대로 둬서 compare가 잡게 한다."""
+    norm = lambda h: re.sub(r"[,\s]", "", h)
+    fixed = []
+    for (h1, _), (h2, b2) in zip(before, after):
+        fixed.append((h1 if h1 != h2 and norm(h1) == norm(h2) else h2, b2))
+    return fixed + after[len(before):]
+
+
 def cmd_import(a):
     brief = json.loads(Path(a.brief).read_text(encoding="utf-8"))
     before = [(s["heading"], s["body"]) for s in brief["cover_letter"]]
-    after = blocks(strip_summary(Path(a.final).read_text(encoding="utf-8")))
+    after = restore_headings(before, blocks(strip_summary(Path(a.final).read_text(encoding="utf-8"))))
     errs = compare(before, after)
     if errs:
         print("윤문본을 받지 않았습니다(원문 유지):", *errs, sep="\n  - ")
