@@ -279,6 +279,14 @@
         "resume"
       ],
       "limit": "자차 보유 여부와 운전 경력은 미확인. G-TELP 점수는 미확인."
+    },
+    "project-career-skill-humanize": {
+      "text": "2026-11-28 jiho-career-agent 스킬에 외부 오픈소스 Claude Code 플러그인(im-not-ai의 humanize-korean, MIT)을 복사 설치해 자기소개서 윤문 단계로 연결. 연결 스크립트(humanize_bridge.py)가 윤문 전후의 소제목·숫자·영문 토큰·⟦ ⟧ 표시를 대조해 하나라도 바뀌면 윤문본을 거부하고, 후처리가 소제목 쉼표를 지우는 문제를 발견해 자동 복원과 단위 테스트를 추가.",
+      "sources": [
+        "conversation",
+        "repo"
+      ],
+      "limit": "사용자가 요구·피드백을 주고 Claude Code가 구현했다. 플러그인 자체는 남이 만든 것이다. 성과 수치는 없다."
     }
   },
   "experience": [
