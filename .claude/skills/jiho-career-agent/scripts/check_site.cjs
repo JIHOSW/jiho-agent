@@ -14,7 +14,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
     rec(`${name} 외부 요청 없음`, ext.length === 0, ext.slice(0, 3).join(', '));
     const tabs = await p.$$('[role=tab]');
     if (tabs.length > 1) { const before = await p.textContent('#pin h3'); await tabs[1].click(); const after = await p.textContent('#pin h3');
-      rec(`${name} 프로젝트 탭 전환`, before !== after && (await tabs[1].getAttribute('aria-selected')) === 'true'); }
+      rec(`${name} 프로젝트 탭 전환`, before !== after && (await tabs[1].getAttribute('aria-selected')) === 'true'); await tabs[0].click(); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(500); }
     rec(`${name} 필수 섹션`, await p.evaluate(() => ['why', 'work', 'career', 'stack'].every(id => document.getElementById(id))));
     rec(`${name} 제목·타이핑 문구 표시`, (await p.textContent('h1')).trim().length > 0 && (await p.textContent('#ty')).trim().length > 0);
     await p.screenshot({ path: path.join(out, `site-${name}-first.png`) }); await p.screenshot({ path: path.join(out, `site-${name}-full.png`), fullPage: true });
