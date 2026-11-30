@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>업무 자동화 에이전트 · 누리웍스 사업지원팀</title>
+<meta name="description" content="회의록에서 할 일을 뽑고, 업무 메일을 분류해 회신 초안을 쓰고, 쌓인 할 일로 주간업무보고를 만드는 사무 업무 자동화 에이전트 시연">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#f2f3f7; --card:#fff; --ink:#151a2d; --muted:#667085; --line:#e1e4ec; --soft:#f7f8fb;
+  --ac:#4f46e5; --ac-bg:#ecebfd; --teal:#0f766e; --teal-bg:#e3f3f0; --amber:#b45309; --amber-bg:#fdf1dc; --red:#b42318; --red-bg:#fde8e6; --blue:#1d4ed8; --blue-bg:#e6edfd;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:var(--body);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,textarea{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1400px;margin:0 auto;padding:0 16px 48px}
+header.top{padding:22px 0 14px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:700;font-family:var(--mono);font-size:14px}
+h1{font-size:22px;font-weight:700}
+.flow{color:var(--muted);font-size:13.5px}.flow b{color:var(--ink);font-weight:600}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-width:86px}
+.stat span{display:block;font-size:11.5px;color:var(--muted)}.stat b{font-size:18px;font-variant-numeric:tabular-nums}
+.notice{background:var(--ac-bg);border:1px solid #d6d3fb;color:#3730a3;border-radius:10px;padding:9px 14px;font-size:13.5px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:14px;align-items:start}
+.col{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.col>h2{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--muted);padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pad{padding:12px}
+.badge{display:inline-flex;font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 9px;white-space:nowrap;background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.b-ac{background:var(--ac-bg);color:var(--ac);border-color:transparent}.b-teal{background:var(--teal-bg);color:var(--teal);border-color:transparent}
+.b-amber{background:var(--amber-bg);color:var(--amber);border-color:transparent}.b-red{background:var(--red-bg);color:var(--red);border-color:transparent}
+.b-blue{background:var(--blue-bg);color:var(--blue);border-color:transparent}
+.sec{font-size:12px;font-weight:700;color:var(--muted);margin:4px 2px 6px}
+.item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:8px;cursor:pointer;transition:border-color .15s}
+.item:hover{border-color:#b6bccb}.item.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.item.closed{opacity:.55}
+.item .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.item .who{font-size:12px;color:var(--muted)}.item .sub{font-weight:600;font-size:14px;line-height:1.4;margin-top:2px}
+.newbox{border-top:1px solid var(--line);padding:12px;background:var(--soft)}
+.newbox h3{font-size:13.5px;margin-bottom:6px}
+textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;resize:vertical}
+.newbox textarea{min-height:110px;font-size:13px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.btn:hover{border-color:#b6bccb}.btn.pri{background:var(--ac);color:#fff;border-color:var(--ac)}.btn.pri:hover{background:#4338ca}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.empty{color:var(--muted);padding:48px 20px;text-align:center}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+.src{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;white-space:pre-wrap;margin-bottom:12px}
+.steps{list-style:none;margin:0 0 12px;padding:0}
+.steps li{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px;animation:in .3s ease both}
+.steps li:last-child{border-bottom:0}
+.steps .n{flex:0 0 22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.steps .d{color:var(--muted);font-size:13px}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:12px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}
+.miss{color:var(--red);font-weight:600}
+.draft{min-height:180px;font-size:13.5px;margin-bottom:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ok{color:var(--teal);font-weight:600;font-size:14px}
+.task{display:flex;gap:8px;align-items:flex-start;padding:8px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.task:last-child{border-bottom:0}
+.task input{margin-top:4px;accent-color:var(--ac)}
+.task .meta{font-size:12px;color:var(--muted)}
+.task.done .t{text-decoration:line-through;color:var(--muted)}
+.report{font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.foot{margin-top:18px;font-size:12.5px;color:var(--muted)}
+@media (max-width:1100px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <div class="logo">AI</div>
+    <div>
+      <h1>업무 자동화 에이전트</h1>
+      <p class="flow"><b>회의록</b> → 할 일 추출 · <b>메일</b> → 분류·회신 초안 · <b>할 일</b> → 주간업무보고 · 보내기 전 <b>사람 승인</b></p>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><span>처리 대기</span><b id="sWait">0</b></div>
+    <div class="stat"><span>등록된 할 일</span><b id="sTask">0</b></div>
+    <div class="stat"><span>기한 지남</span><b id="sLate">0</b></div>
+    <div class="stat"><span>담당·기한 미정</span><b id="sMiss">0</b></div>
+  </div>
+</header>
+<p class="notice">가상 회사 <b>누리웍스 사업지원팀</b>(이서연 매니저)의 금요일(<span id="today"></span>) 업무함입니다. 회의록·메일·고객사는 모두 가상 데이터이며, 규칙 기반으로 브라우저 안에서만 동작합니다(LLM 호출·실제 발송 없음).</p>
+
+<div class="grid">
+  <section class="col" aria-label="업무함">
+    <h2>업무함 <button class="btn" id="allBtn" style="padding:2px 10px;font-size:12px">전부 처리</button></h2>
+    <div class="pad" id="inbox"></div>
+    <div class="newbox">
+      <h3>회의 메모 직접 넣기</h3>
+      <textarea id="memo" aria-label="회의 메모" placeholder="[회의 제목]&#10;- 결정된 내용은 '확정/결정'으로&#10;- 할 일 @이름 11/30까지"></textarea>
+      <button class="btn" id="addMemo">업무함에 추가</button>
+    </div>
+  </section>
+
+  <section class="col" aria-label="처리 과정">
+    <h2><span id="workTitle">처리 과정</span></h2>
+    <div class="pad" id="work"><div class="empty"><b>왼쪽 업무함에서 하나를 고르세요</b>회의록이면 할 일을, 메일이면 유형·긴급도와 회신 초안을 만듭니다.<br>할 일이 쌓이면 오른쪽에서 주간업무보고를 만들 수 있습니다.</div></div>
+  </section>
+
+  <section class="col" aria-label="할 일과 주간보고">
+    <h2>팀 할 일 <button class="btn pri" id="reportBtn" style="padding:2px 10px;font-size:12px">주간보고 만들기</button></h2>
+    <div class="pad" id="tasks"></div>
+  </section>
+</div>
+<p class="foot">시나리오 바로 재생: <a href="?play=1">1. 회의록 → 할 일</a> · <a href="?play=2">2. 긴급 메일 회신</a> · <a href="?play=3">3. 한 주 업무 → 주간보고</a></p>
+</div>
+
+<script src="engine.js"></script>
+<script>
+const E = window.WorkEngine;
+const TODAY = '2026-11-27', ME = '이서연', TEAM = '사업지원팀';
+const MEMBERS = ['김민수', '이서연', '박준호', '최유나'];
+const VIP = ['한빛물류', '세움건설'];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+$('today').textContent = E.fmt(TODAY);
+
+const items = [
+  {id:'m1', kind:'회의록', date:'2026-11-24', memo:`[11/24 주간 영업회의] 참석: 김민수, 이서연, 박준호
+- 4분기 신규 고객 목표 12곳으로 확정
+- 한빛물류 제안서 수정본 @이서연 11/26까지
+- 세움건설 견적 재산정 @박준호 이번 주 금요일까지
+- 전시회 부스 예약 진행
+- 다음 회의는 12/1 오전 10시로 결정`},
+  {id:'m2', kind:'회의록', date:'2026-11-25', memo:`[11/25 고객 교육 준비 회의] 참석: 이서연, 최유나
+- 교육 장소는 본사 3층 대회의실로 결정
+- 교육 자료 초안 @최유나 다음 주 화요일까지
+- 실습 계정 10개 생성 @이서연 다음 주 월요일까지
+- 만족도 설문지 양식 검토`},
+  {id:'m3', kind:'회의록', date:'2026-11-26', memo:`[11/26 월간 운영 점검] 참석: 김민수, 이서연, 박준호, 최유나
+- 서버 점검 공지 메일 발송 @김민수 내일까지
+- 비용 절감안 정리 @정우성 12/3까지
+- 업무 툴 교체는 내년에 다시 논의하기로 함`},
+  {id:'e1', kind:'메일', org:'세움건설', fromName:'최현우 과장', subject:'수정 견적서 긴급 요청', body:'오늘 중으로 수정 견적서 보내 주실 수 있을까요? 내일 오전에 내부 보고가 있습니다.'},
+  {id:'e2', kind:'메일', org:'한빛물류', fromName:'정다은 대리', subject:'사용자 교육 자료 요청', body:'지난번 말씀하신 사용자 교육 자료 보내 주세요.'},
+  {id:'e3', kind:'메일', org:'그린푸드', fromName:'한지민 팀장', subject:'다음 주 미팅 일정 조율', body:'다음 주 화요일이나 수요일 오후에 미팅 가능할까요?'},
+  {id:'e4', kind:'메일', org:'경영지원팀', fromName:'오민지 매니저', subject:'11월 법인카드 사용 내역 제출', body:'12월 3일까지 영수증과 함께 제출 부탁드립니다.'},
+  {id:'e5', kind:'메일', org:'클라우드툴', fromName:'클라우드툴', subject:'(광고) 오늘까지 연간 구독 40% 할인', body:'지금 가입하면 할인 혜택! 수신거부는 하단 링크.'},
+  {id:'e6', kind:'메일', org:'모노랩', fromName:'윤도현 책임', subject:'서비스 도입 결과 공유드립니다', body:'지난달 도입한 문서관리 서비스 사용 결과를 공유드립니다. 참고 부탁드립니다.'},
+];
+// 이번 주 초에 이미 있던 할 일
+let tasks = [
+  {text:'10월 매출 집계 제출', assignee:'최유나', due:'2026-11-24', done:true, doneAt:'2026-11-24', source:'기존'},
+  {text:'그린푸드 계약서 날인본 발송', assignee:'박준호', due:'2026-11-25', done:true, doneAt:'2026-11-25', source:'기존'},
+  {text:'신규 입사자 계정 발급 요청', assignee:'이서연', due:'2026-11-26', source:'기존'},
+];
+const state = {}; // id → {result, closed, note}
+let current = null;
+
+function analyze(it) {
+  if (it.kind === '회의록') {
+    const r = E.extractActions(it.memo, {members: MEMBERS, today: it.date || TODAY});
+    return {r, draft: E.meetingShareDraft(r, ME)};
+  }
+  const c = E.classifyMail(it, {vip: VIP, today: TODAY});
+  return {c, draft: E.replyDraft(it, c, ME)};
+}
+
+function steps(it, a) {
+  if (it.kind === '회의록') {
+    const holes = a.r.actions.filter(x => x.missing.length).length;
+    return [
+      ['회의 메모 읽기', `${it.memo.split('\n').length - 1}줄, 기준일 ${E.fmt(it.date || TODAY)}`],
+      [`결정사항 ${a.r.decisions.length}건`, "'확정·결정·하기로' 표현이 있고 담당자가 없는 줄"],
+      [`할 일 ${a.r.actions.length}건`, "'@이름'이나 기한이 있거나, '작성·발송·검토' 같은 행동 표현이 있는 줄"],
+      [holes ? `빈 항목 ${holes}건 → '${E.UNKNOWN}'` : '담당자·기한 모두 확인', holes ? '담당자나 기한을 추측하지 않고 비워 둡니다' : '모든 할 일에 담당자와 기한이 있습니다'],
+      ['공유 메일 초안 작성', '승인하면 할 일이 팀 목록에 등록되고 메일이 발송 처리됩니다'],
+    ];
+  }
+  const c = a.c, s = [['유형 판단: ' + c.type, c.reasons[0] || '눈에 띄는 표현이 없어 참조로 분류'], ['긴급도: ' + c.priority, c.reasons.slice(1).join(' · ') || (c.priority === '낮음' ? '회신이 필요 없는 메일' : '긴급 표현·주요 고객사 아님')]];
+  if (c.type === '요청') s.push(c.due ? ['기한: ' + E.fmt(c.due), '본문에서 읽은 날짜'] : ['기한: 없음 → 회신에서 묻기', '기한을 추측하지 않습니다']);
+  s.push(c.needsReply ? ['회신 초안 작성', c.task ? '승인하면 회신이 발송 처리되고 할 일로 등록됩니다' : '승인하면 회신이 발송 처리됩니다'] : ['회신 불필요', c.type === '광고' ? '광고함으로 옮깁니다' : '읽음 처리만 합니다']);
+  return s;
+}
+
+const prBadge = p => `<span class="badge ${{긴급:'b-red',높음:'b-amber',보통:'b-blue',낮음:''}[p]}">${p}</span>`;
+function renderInbox() {
+  const row = it => {
+    const st = state[it.id], a = st && st.result;
+    const tag = st && st.closed ? '<span class="badge b-teal">완료</span>' : a && a.c ? prBadge(a.c.priority) : `<span class="badge b-ac">${it.kind === '회의록' ? '회의록' : '새 메일'}</span>`;
+    const title = it.kind === '회의록' ? it.memo.split('\n')[0].replace(/^\[|\].*$/g, '') : it.subject;
+    const who = it.kind === '회의록' ? '참석자 회의 메모' : `${it.fromName} · ${it.org}`;
+    return `<button class="item ${current === it.id ? 'on' : ''} ${st && st.closed ? 'closed' : ''}" data-id="${it.id}"><div class="row"><span class="who">${esc(who)}</span>${tag}</div><div class="sub">${esc(title)}</div></button>`;
+  };
+  $('inbox').innerHTML = `<p class="sec">회의록 ${items.filter(i => i.kind === '회의록').length}</p>${items.filter(i => i.kind === '회의록').map(row).join('')}<p class="sec">받은 메일 ${items.filter(i => i.kind === '메일').length}</p>${items.filter(i => i.kind === '메일').map(row).join('')}`;
+}
+
+function renderTasks() {
+  const list = tasks.map((t, i) => {
+    const late = !t.done && t.due && t.due < TODAY;
+    const miss = E.isUnsettled(t);
+    return `<label class="task ${t.done ? 'done' : ''}"><input type="checkbox" data-i="${i}" ${t.done ? 'checked' : ''}><span><span class="t">${esc(t.text)}</span><br><span class="meta">${esc(t.assignee || E.UNKNOWN)} · ${t.due ? E.fmt(t.due) : `<span class="miss">기한 ${E.UNKNOWN}</span>`} · ${esc(t.source)} ${late ? '<span class="badge b-red">기한 지남</span>' : ''} ${miss && !t.done ? '<span class="badge b-amber">미정</span>' : ''}</span></span></label>`;
+  }).join('');
+  $('tasks').innerHTML = list || '<p class="empty">아직 할 일이 없습니다</p>';
+  $('sWait').textContent = items.filter(i => !(state[i.id] && state[i.id].closed)).length;
+  $('sTask').textContent = tasks.filter(t => !t.done).length;
+  $('sLate').textContent = tasks.filter(t => !t.done && t.due && t.due < TODAY).length;
+  $('sMiss').textContent = tasks.filter(E.isUnsettled).length;
+}
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function open(id, fast) {
+  current = id; renderInbox();
+  const it = items.find(i => i.id === id);
+  const st = state[id] || (state[id] = {result: analyze(it)});
+  const a = st.result;
+  $('workTitle').textContent = it.kind === '회의록' ? '회의록 → 할 일' : '메일 분류 · 회신';
+  const src = it.kind === '회의록' ? it.memo : `보낸 사람: ${it.fromName} (${it.org})\n제목: ${it.subject}\n\n${it.body}`;
+  $('work').innerHTML = `<div class="src">${esc(src)}</div><ol class="steps" id="steps"></ol><div id="out"></div>`;
+  for (const [i, [h, d]] of steps(it, a).entries()) {
+    if (current !== id) return;
+    $('steps').insertAdjacentHTML('beforeend', `<li><span class="n">${i + 1}</span><span>${esc(h)}<br><span class="d">${esc(d)}</span></span></li>`);
+    if (!fast && !st.closed) await wait(320);
+  }
+  if (current !== id) return;
+  renderResult(it, st);
+}
+
+function renderResult(it, st) {
+  const a = st.result;
+  let html = '';
+  if (it.kind === '회의록') {
+    html += `<table><tr><th>할 일</th><th>담당</th><th>기한</th></tr>${a.r.actions.map(x => `<tr><td>${esc(x.text)}</td><td class="${x.missing.some(m => m.startsWith('담당')) ? 'miss' : ''}">${esc(x.assignee)}${x.missing.includes('담당자(팀원 명단에 없음)') ? ' (명단에 없음)' : ''}</td><td class="${x.due ? '' : 'miss'}">${x.due ? E.fmt(x.due) : E.UNKNOWN}</td></tr>`).join('')}</table>`;
+  }
+  if (a.draft) html += `<p class="sec">${it.kind === '회의록' ? '팀 공유 메일 초안' : '회신 초안'} (고칠 수 있음)</p><textarea class="draft" id="draft" ${st.closed ? 'readonly' : ''}>${esc(st.note || a.draft)}</textarea>`;
+  const label = a.draft ? (it.kind === '회의록' ? `승인: 할 일 ${a.r.actions.length}건 등록 + 공유 메일 발송` : '승인: 회신 발송' + (a.c.task ? ' + 할 일 등록' : '')) : (a.c.type === '광고' ? '광고함으로 이동' : '읽음 처리');
+  html += st.closed ? `<p class="ok">✓ ${esc(st.closedMsg)}</p>` : `<div class="actions"><button class="btn pri" id="approve">${label}</button><span class="d" style="font-size:12.5px;color:var(--muted)">승인 전에는 아무것도 보내거나 등록하지 않습니다</span></div>`;
+  $('out').innerHTML = html;
+  if (!st.closed) $('approve').onclick = () => approve(it.id);
+}
+
+function approve(id) {
+  const it = items.find(i => i.id === id), st = state[id], a = st.result;
+  if (st.closed) return;
+  if ($('draft')) st.note = $('draft').value;
+  if (it.kind === '회의록') {
+    tasks.push(...a.r.actions.map(x => ({...x})));
+    st.closedMsg = `할 일 ${a.r.actions.length}건을 팀 목록에 등록하고 공유 메일을 발송 처리했습니다.`;
+  } else if (a.c.task) {
+    tasks.push({...a.c.task, assignee: ME});
+    st.closedMsg = '회신을 발송 처리하고 내 할 일로 등록했습니다.';
+  } else st.closedMsg = a.draft ? '회신을 발송 처리했습니다.' : a.c.type === '광고' ? '광고함으로 옮겼습니다.' : '읽음 처리했습니다.';
+  st.closed = true;
+  renderTasks(); renderInbox(); renderResult(it, st);
+}
+
+function report() {
+  current = null; renderInbox();
+  const r = E.buildWeeklyReport(tasks, {today: TODAY, team: TEAM});
+  const text = E.reportText(r);
+  const pending = items.filter(i => !(state[i.id] && state[i.id].closed)).length;
+  $('workTitle').textContent = '주간업무보고';
+  $('work').innerHTML = `<ol class="steps"><li><span class="n">1</span><span>할 일 ${tasks.length}건 모으기<br><span class="d">회의록·메일에서 승인된 할 일과 기존 할 일</span></span></li><li><span class="n">2</span><span>이번 주(${esc(r.range)}) 기준으로 나누기<br><span class="d">완료 ${r.done.length} · 진행 ${r.doing.length} · 기한 지남 ${r.late.length} · 다음 주 ${r.next.length}</span></span></li>${pending ? `<li><span class="n">!</span><span>업무함에 처리 안 한 항목 ${pending}건<br><span class="d">처리·승인하지 않은 회의록과 메일의 할 일은 보고서에 들어가지 않습니다</span></span></li>` : ''}</ol><div class="report" id="rep">${esc(text)}</div><div class="actions"><button class="btn pri" id="copy">보고서 복사</button></div>`;
+  $('copy').onclick = () => navigator.clipboard.writeText(text).then(() => $('copy').textContent = '복사했습니다', () => $('copy').textContent = '복사 실패: 직접 선택해 복사하세요');
+}
+
+async function processAll() {
+  for (const it of items) { if (state[it.id] && state[it.id].closed) continue; await open(it.id, true); approve(it.id); await wait(120); }
+}
+
+$('inbox').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) open(b.dataset.id); });
+$('tasks').addEventListener('change', e => { const t = tasks[e.target.dataset.i]; if (!t) return; t.done = e.target.checked; t.doneAt = t.done ? TODAY : undefined; renderTasks(); });
+$('reportBtn').onclick = report;
+$('allBtn').onclick = processAll;
+$('addMemo').onclick = () => {
+  const memo = $('memo').value.trim(); if (!memo) return;
+  const it = {id: 'u' + Date.now(), kind: '회의록', date: TODAY, memo: /^\[/.test(memo) ? memo : `[직접 입력한 회의]\n${memo}`};
+  items.unshift(it); $('memo').value = ''; open(it.id);
+};
+
+renderInbox(); renderTasks();
+const play = new URLSearchParams(location.search).get('play');
+(async () => {
+  await wait(400);
+  if (play === '1') { await open('m1'); await wait(900); approve('m1'); }
+  if (play === '2') { await open('e1'); await wait(900); approve('e1'); }
+  if (play === '3') { await processAll(); tasks.find(t => t.text.startsWith('세움건설 견적')).done = true; tasks.find(t => t.text.startsWith('세움건설 견적')).doneAt = TODAY; renderTasks(); await wait(300); report(); }
+})();
+</script>
+</body>
+</html>
