@@ -262,7 +262,7 @@ function steps(it, a) {
       ['공유 메일 초안 작성', '승인하면 할 일이 팀 목록에 등록되고 메일이 발송 처리됩니다'],
     ];
   }
-  const c = a.c, s = [['유형 판단: ' + c.type, c.reasons[0] || '눈에 띄는 표현이 없어 참조로 분류'], ['긴급도: ' + c.priority, c.reasons.slice(1).join(' · ') || (c.priority === '낮음' ? '회신이 필요 없는 메일' : '긴급 표현·주요 고객사 아님')]];
+  const c = a.c, s = [['유형 판단: ' + c.type, c.typeReason || '눈에 띄는 표현이 없어 참조로 분류'], ['긴급도: ' + c.priority, c.reasons.join(' · ') || (c.priority === '낮음' ? '회신이 필요 없는 메일' : '긴급 표현·주요 고객사 아님')]];
   if (c.type === '요청') s.push(c.due ? ['기한: ' + E.fmt(c.due), '본문에서 읽은 날짜'] : ['기한: 없음 → 회신에서 묻기', '기한을 추측하지 않습니다']);
   s.push(c.needsReply ? ['회신 초안 작성', c.task ? '승인하면 회신이 발송 처리되고 할 일로 등록됩니다' : '승인하면 회신이 발송 처리됩니다'] : ['회신 불필요', c.type === '광고' ? '광고함으로 옮깁니다' : '읽음 처리만 합니다']);
   return s;
@@ -327,7 +327,9 @@ function renderResult(it, st) {
 function approve(id) {
   const it = items.find(i => i.id === id), st = state[id], a = st.result;
   if (st.closed) return;
-  if ($('draft')) st.note = $('draft').value;
+  // 화면에 다른 항목이 열려 있으면(재생 중 클릭) 그 초안을 이 항목에 저장하지 않는다
+  const shown = current === id;
+  if (shown && $('draft')) st.note = $('draft').value;
   if (it.kind === '회의록') {
     tasks.push(...a.r.actions.map(x => ({...x})));
     st.closedMsg = `할 일 ${a.r.actions.length}건을 팀 목록에 등록하고 공유 메일을 발송 처리했습니다.`;
@@ -336,7 +338,7 @@ function approve(id) {
     st.closedMsg = '회신을 발송 처리하고 내 할 일로 등록했습니다.';
   } else st.closedMsg = a.draft ? '회신을 발송 처리했습니다.' : a.c.type === '광고' ? '광고함으로 옮겼습니다.' : '읽음 처리했습니다.';
   st.closed = true;
-  renderTasks(); renderInbox(); renderResult(it, st);
+  renderTasks(); renderInbox(); if (shown) renderResult(it, st);
 }
 
 function report() {
