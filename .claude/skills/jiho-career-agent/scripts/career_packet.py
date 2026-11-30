@@ -254,7 +254,10 @@ def validate_company_research(brief: dict, rep: "Report") -> None:
     if not co.get("motivation"):
         rep.err("company.motivation(지원 이유)이 비어 있습니다. 기업 분석에서 무엇을 보고 왜 지원하는지 2~3문장")
     cl = brief.get("cover_letter", [])
-    if cl and cl[0].get("kind") != "motivation":
+    fixed = (brief.get("meta", {}).get("limits") or {}).get("fixed_questions")
+    if cl and fixed and not any(s.get("kind") == "motivation" for s in cl):
+        rep.err("회사가 정한 문항(fixed_questions) 중 지원 동기 문항에 kind: motivation을 달고 기업 분석을 반영하세요")
+    elif cl and not fixed and cl[0].get("kind") != "motivation":
         rep.err("cover_letter[0]은 기업 분석과 지원 이유를 담은 지원 동기 문항이어야 합니다(kind: motivation)")
 
 
