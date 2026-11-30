@@ -358,6 +358,8 @@ def validate(brief: dict, profile: dict | None = None) -> Report:
     if not co:
         rep.warn("company(기업 조사)가 비어 있습니다. 공고 외 기업 정보를 찾지 못했다면 company.note에 이유를 적으세요")
     validate_company_research(brief, rep)
+    import career_site
+    career_site.validate_site(brief, rep)
 
     p = brief.get("portfolio")
     if not p:
@@ -785,6 +787,8 @@ def build(brief_path: Path, out_root: Path, attach: list[Path]) -> Path:
     (d / "자기소개서.md").write_text(render_letter_md(brief, rep), encoding="utf-8")
     (d / "자기소개서.txt").write_text(render_letter_txt(brief), encoding="utf-8")
     (d / "portfolio.html").write_text(html_text, encoding="utf-8")
+    import career_site
+    (d / "site.html").write_text(career_site.render_site(brief, profile, all_projects(brief, profile)[:6]), encoding="utf-8")  # 웹사이트형(기본 생성)
     (d / "공고분석.md").write_text(render_analysis(brief, profile), encoding="utf-8")
     (d / "근거검토.md").write_text(render_evidence(brief, profile, rep, d), encoding="utf-8")
     inp = d / "입력"
@@ -825,7 +829,22 @@ def publish(packet_dir: Path, slug: str, repo_root: Path) -> Path:
     dst = repo_root / "apply" / slug / "index.html"
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src, dst)
-    (packet_dir / "공개주소.txt").write_text(f"{PAGES_BASE}{slug}/\n{REPO_TREE}{slug}\n", encoding="utf-8")
+    site = packet_dir / "site.html"
+    if site.exists():  # 웹사이트형: apply/<slug>/site/ (슬라이드로 돌아가는 링크는 ../)
+        stext = site.read_text(encoding="utf-8")
+        for pat, why in PRIVATE:
+            if why != "퇴사·공백 설명(공개 화면 금지)" and re.search(pat, re.sub(r"<script[^>]*>.*?</script>|<[^>]+>", " ", stext, flags=re.S)):
+                raise SystemExit(f"공개 전 확인 필요: 웹사이트형 포트폴리오에 {why} 형식의 문자열이 있습니다")
+        sres = packet_dir / "checks" / "site-검수.txt"
+        if not sres.exists():
+            raise SystemExit("웹사이트형 화면 검수(check_site.cjs)를 먼저 실행하세요")
+        if re.search(r"^FAIL", sres.read_text(encoding="utf-8"), flags=re.M):
+            raise SystemExit("웹사이트형 화면 검수에 실패 항목이 있어 공개하지 않습니다")
+        sdst = dst.parent / "site" / "index.html"
+        sdst.parent.mkdir(parents=True, exist_ok=True)
+        sdst.write_text(stext.replace('href="portfolio.html"', 'href="../"'), encoding="utf-8")
+        print(f"웹사이트형: {PAGES_BASE}{slug}/site/")
+    (packet_dir / "공개주소.txt").write_text(f"{PAGES_BASE}{slug}/\n" + (f"{PAGES_BASE}{slug}/site/\n" if site.exists() else "") + f"{REPO_TREE}{slug}\n", encoding="utf-8")
     print(f"공개 파일: {dst}\n주소(main 병합·배포 후): {PAGES_BASE}{slug}/\nGitHub: {REPO_TREE}{slug}")
     return dst
 

@@ -104,6 +104,14 @@ class ValidateTest(unittest.TestCase):
         self.assertIn("제 해석", html_text)
         self.assertIn("출처 ·", html_text)
 
+    def test_site_theme_validation(self):
+        b = example()
+        b["portfolio"]["site"]["mode"] = "neon"
+        self.assertTrue(any("site.mode" in e for e in errors_of(b)))
+        b = example()
+        b["portfolio"]["site"].pop("tone_basis")
+        self.assertTrue(any("tone_basis" in w for w in cp.validate(b).warnings))
+
     def test_section_length_warning(self):
         b = example()
         b["meta"]["limits"].pop("section_chars", None)  # 기본값(500~700자) 적용
@@ -240,8 +248,17 @@ class PublishTest(unittest.TestCase):
             (d / "checks" / "검수결과.md").write_text("| 통과 | PC 넘침 |", encoding="utf-8")
             with self.assertRaises(SystemExit):
                 cp.publish(d, "Bad Slug!", Path(tmp))
+            with self.assertRaises(SystemExit):
+                cp.publish(d, "stalab-ax-engineer", Path(tmp))  # 웹사이트형 검수 전
+            (d / "checks" / "site-검수.txt").write_text("FAIL  pc 가로 넘침", encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                cp.publish(d, "stalab-ax-engineer", Path(tmp))
+            (d / "checks" / "site-검수.txt").write_text("PASS  pc 가로 넘침 없음", encoding="utf-8")
             dst = cp.publish(d, "stalab-ax-engineer", Path(tmp))
             self.assertEqual(dst, Path(tmp) / "apply" / "stalab-ax-engineer" / "index.html")
+            site = (Path(tmp) / "apply" / "stalab-ax-engineer" / "site" / "index.html").read_text(encoding="utf-8")
+            self.assertIn('href="../"', site)
+            self.assertIn("Why 스타랩", site)
             self.assertTrue((d / "공개주소.txt").exists())
 
 
