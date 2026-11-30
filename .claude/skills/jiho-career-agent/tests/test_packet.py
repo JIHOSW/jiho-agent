@@ -78,6 +78,32 @@ class ValidateTest(unittest.TestCase):
         b["meta"]["limits"] = {"cover_letter_chars": 1000, "count_spaces": True}
         self.assertTrue(any("제한 1000자" in e for e in errors_of(b)))
 
+    def test_company_research_required(self):
+        b = example()
+        b["company"]["sources"] = [s for s in b["company"]["sources"] if "jobkorea" in s["url"] or "saramin" in s["url"]]
+        b["company"]["analysis"] = [a for a in b["company"]["analysis"] if a.get("type") == "interpretation"]
+        b["company"]["motivation"] = []
+        b["cover_letter"][0].pop("kind")
+        errs = " ".join(errors_of(b))
+        for word in ("채용 플랫폼 밖의 출처", "3개 이상", "motivation", "kind: motivation"):
+            self.assertIn(word, errs)
+        b["company"]["research_blocked"] = "네트워크 차단"
+        errs = " ".join(errors_of(b))
+        self.assertNotIn("채용 플랫폼 밖의 출처", errs)
+
+    def test_analysis_fact_needs_source(self):
+        b = example()
+        b["company"]["analysis"][0]["src"] = []
+        self.assertTrue(any("출처 번호" in e for e in errors_of(b)))
+        b["company"]["analysis"][0]["src"] = [99]
+        self.assertTrue(any("범위를 벗어납니다" in e for e in errors_of(b)))
+
+    def test_analysis_slide_rendered(self):
+        html_text = cp.render_portfolio(example(), cp.load_profile())
+        self.assertIn("기업 분석", html_text)
+        self.assertIn("제 해석", html_text)
+        self.assertIn("출처 ·", html_text)
+
     def test_section_length_warning(self):
         b = example()
         b["meta"]["limits"].pop("section_chars", None)  # 기본값(500~700자) 적용
