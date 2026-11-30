@@ -14,9 +14,15 @@
   const fmt = iso => { const d = toDate(iso); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${DAYS[d.getUTCDay()]})`; };
 
   // 문장 속 기한 표현을 ISO 날짜로. 못 읽으면 null (지어내지 않음).
+  // '3.5%'·'버전 2.1' 같은 숫자는 날짜가 아니다: 앞뒤에 숫자·점·%가 붙으면 제외하고, 점 표기(11.26)는 뒤에 '까지·(·일'이 올 때만 날짜로 본다
+  // (lookbehind는 구형 Safari에서 안 돼서 앞쪽은 문자 하나로 확인)
+  const MD = '(\\d{1,2})\\s*(?:\\/\\s*(\\d{1,2})(?![\\d%.])|\\.\\s*(\\d{1,2})(?=\\s*(?:까지|\\(|일)))';
+  const NUM_DATE = new RegExp('(?:^|[^\\d.])' + MD);
   function parseDue(text, today) {
-    let m = text.match(/(\d{1,2})\s*[\/.]\s*(\d{1,2})/) || text.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
-    if (m) {
+    let m = text.match(NUM_DATE);
+    if (m) m = [m[0], m[1], m[2] || m[3]];
+    else m = text.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+    if (m && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 31) {
       const y = Number(today.slice(0, 4));
       let iso = `${y}-${String(m[1]).padStart(2, '0')}-${String(m[2]).padStart(2, '0')}`;
       if (iso < addDays(today, -180)) iso = `${y + 1}` + iso.slice(4); // 12월에 적은 '1/5'는 다음 해
@@ -35,7 +41,7 @@
   // ---- 1. 회의록 → 결정사항·할 일 ----
   const DECISION = /(확정|결정|하기로|합의)/;
   // 할 일 문장에서 기한 표현을 떼어 내 기한 칸에만 남긴다 (parseDue가 읽는 표현과 같은 범위)
-  const DUE_TEXT = /\s*(\d{1,2}\s*[\/.]\s*\d{1,2}|\d{1,2}\s*월\s*\d{1,2}\s*일|오늘|내일|(이번\s*주|금주|다음\s*주|차주)\s*[월화수목금토일]요일)\s*(까지|중)?/;
+  const DUE_TEXT = new RegExp('(^|[^\\d.])\\s*(' + MD + '|\\d{1,2}\\s*월\\s*\\d{1,2}\\s*일|오늘|내일|(이번\\s*주|금주|다음\\s*주|차주)\\s*[월화수목금토일]요일)\\s*(까지|중)?');
   const ACTION = /(작성|보내|발송|공유|준비|요청|정리|검토|예약|수정|재산정|확인|제출|전달|진행|연락|등록|업데이트)/;
 
   function extractActions(memo, opts) {
@@ -54,7 +60,7 @@
       const isAction = assignee || (!DECISION.test(line) && (due || ACTION.test(line)));
       if (!isAction) { if (DECISION.test(line)) decisions.push(line); continue; }
       let text = line.replace(/@[가-힣A-Za-z]+\s*/, '');
-      if (due) text = text.replace(DUE_TEXT, ' ');
+      if (due) text = text.replace(DUE_TEXT, '$1 ');
       text = text.replace(/\s{2,}/g, ' ').trim();
       const missing = [];
       if (!assignee) missing.push('담당자');
@@ -90,8 +96,9 @@
     const text = `${mail.subject}\n${mail.body}`;
     const hit = TYPES.find(([, re]) => re.test(text));
     const type = hit ? hit[0] : '참조';
+    // 유형 근거와 긴급도 근거를 따로 둔다: 유형 표현이 없을 때 긴급 근거가 유형 근거 자리에 오지 않게
+    const typeReason = hit ? `'${text.match(hit[1])[0]}' 표현 → ${type}` : null;
     const reasons = [];
-    if (hit) reasons.push(`'${text.match(hit[1])[0]}' 표현 → ${type}`);
     let priority = type === '광고' || type === '참조' ? '낮음' : '보통';
     const urgent = text.match(URGENT);
     if (type !== '광고' && urgent) { priority = '긴급'; reasons.push(`'${urgent[0]}' 표현 → 긴급`); }
@@ -102,7 +109,7 @@
     const due = type === '광고' ? null : parseDue(text, today);
     const missing = type === '요청' && !due ? ['희망 기한'] : [];
     const task = type === '요청' ? { text: `[${mail.org}] ${mail.subject}`, assignee: null, due, missing, source: '메일' } : null;
-    return { type, priority, reasons, due, missing, task, needsReply: type === '요청' || type === '일정' };
+    return { type, typeReason, priority, reasons, due, missing, task, needsReply: type === '요청' || type === '일정' };
   }
 
   function replyDraft(mail, cls, sender) {

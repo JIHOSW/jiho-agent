@@ -16,6 +16,16 @@ test('기한 표현을 날짜로 읽고, 못 읽으면 null', () => {
   assert.equal(E.parseDue('빨리 부탁', today), null);
 });
 
+test('소수·버전 번호·없는 날짜는 기한이 아니다', () => {
+  assert.equal(E.parseDue('매출 3.5% 증가', today), null);
+  assert.equal(E.parseDue('버전 2.1 배포', today), null);
+  assert.equal(E.parseDue('13/45까지', today), null);
+  assert.equal(E.parseDue('11.30까지', today), '2026-11-30');
+  assert.equal(E.parseDue('12. 2(수) 오전', today), '2026-12-02');
+  const r = E.extractActions('[t]\n- 매출 3.5% 증가 확인\n- 3.5% 개선안 11/30까지 정리', { members: [], today });
+  assert.deepEqual(r.actions.map(a => [a.text, a.due]), [['매출 3.5% 증가 확인', null], ['3.5% 개선안 정리', '2026-11-30']]);
+});
+
 test('회의록에서 결정사항과 할 일을 나누고, 빈 담당자·기한은 지어내지 않는다', () => {
   const memo = `[11/24 주간 영업회의] 참석: 김민수, 이서연
 - 4분기 신규 고객 목표 12곳으로 확정
@@ -45,6 +55,9 @@ test('메일 유형·긴급도 분류와 근거', () => {
   const vip = E.classifyMail({ org: '한빛물류', subject: '자료 요청', body: '교육 자료 보내 주세요.' }, opts);
   assert.equal(vip.priority, '높음'); assert.deepEqual(vip.missing, ['희망 기한']); assert.equal(vip.task.due, null);
   assert.equal(E.classifyMail({ org: 'A', subject: '참고', body: '자료입니다' }, opts).type, '참조');
+  const ref = E.classifyMail({ org: 'A', subject: '서버 장애 안내', body: '어제 장애가 있었습니다.' }, opts);
+  assert.equal(ref.type, '참조'); assert.equal(ref.typeReason, null); assert.deepEqual(ref.reasons, ["'장애' 표현 → 긴급"]);
+  assert.equal(urgent.typeReason, "'요청' 표현 → 요청");
   assert.equal(E.classifyMail({ org: 'A', subject: '결과 공유드립니다', body: '참고 부탁드립니다.' }, opts).type, '보고');
   assert.equal(E.classifyMail({ org: 'A', subject: '일정 조율', body: '화요일 미팅 가능할까요?' }, opts).type, '일정');
 });
