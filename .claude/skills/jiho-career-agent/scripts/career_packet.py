@@ -526,7 +526,11 @@ def render_portfolio(brief: dict, profile: dict) -> str:
                   '<div class="fit analysis">' + "".join(
                       f'<div class="card{" interp" if a.get("type") == "interpretation" else ""}" data-a><h4>{esc(a.get("label"))}</h4><p>{esc(a.get("finding"))}</p>{src_tag(a)}</div>'
                       for a in analysis[:6]) + "</div>"})
-        co_html = ""  # 기업 정보는 기업 분석 장에서 출처와 함께 보여 준다
+        # 기업 정보는 기업 분석 장에서 출처와 함께 보여 주고, 지원 이유 장 오른쪽에는 공고 업무와 내 경험의 연결을 둔다
+        pairs = cov.get("match") or [{"duty": r.get("duty"), "mine": r.get("experience")} for r in p.get("fit", [])[:3]]
+        co_html = ((f'<div class="card co" data-a="right"><h3>공고 업무와 맞물리는 제 경험</h3><ul>'
+                    + "".join(f"<li><b>{esc(r.get('duty'))}</b> · {esc(r.get('mine'))}</li>" for r in pairs[:3]) + "</ul></div>")
+                   if pairs else "")
     lead = co.get("motivation") or why.get("paragraphs", [])
     sections["why"] = len(S)
     S.append({"title": "지원 이유", "sec": "01", "label": "지원 이유", "h": why.get("title", ""), "html":
@@ -605,6 +609,8 @@ def render_portfolio(brief: dict, profile: dict) -> str:
     # 목차·지도 채우기 (장 번호 = 인덱스+1)
     toc_rows = [("analysis", "기업 분석", "조사한 사실과 제 해석"), ("why", "지원 이유", "회사와 공고 업무"),("glance", "한눈에 보기", "숫자와 맥락"), ("career", "경력", "실무 경력·교육"),
                 ("flow", "일하는 순서", "업무 자동화를 만드는 순서"), ("projects", "프로젝트", f"작업물 {len(projs)}개")]
+    if "analysis" in sections:  # 두 장이 같은 01번이므로 목차에서도 한 줄로 묶어 번호를 맞춘다
+        toc_rows = [("analysis", "기업 분석·지원 이유", "조사한 사실과 지원 이유")] + [r for r in toc_rows if r[0] not in ("analysis", "why")]
     toc_rows = [r for r in toc_rows if r[0] in sections]
     S[toc_i] = {"title": "목차", "cls": "toc", "html":
                 '<div class="l">' + wave("M -60 900 H 300 C 420 900 480 840 480 730 C 480 620 560 560 660 560 H 1000", mix(accent, "#000000", .15), 4, 12, uid="w-toc")
