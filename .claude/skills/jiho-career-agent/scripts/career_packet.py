@@ -215,9 +215,47 @@ def portfolio_texts(brief: dict) -> list[tuple[str, str]]:
     co = brief.get("company") or {}
     for i, x in enumerate(co.get("points", [])):
         out.append((f"company.points[{i}]", x))
+    for i, a in enumerate(co.get("analysis", [])):
+        out.append((f"company.analysis[{i}]", a.get("label", "") + " " + a.get("finding", "")))
+    for i, x in enumerate(co.get("motivation", [])):
+        out.append((f"company.motivation[{i}]", x))
     out.append(("company.title", co.get("title", "")))
     out.append(("company.public_basis", co.get("public_basis", "")))
     return out
+
+
+# 채용 플랫폼 도메인. 기업 분석에는 이 밖의 출처(공식 홈페이지·기사·검색)가 하나 이상 있어야 한다.
+JOB_BOARDS = ("jobkorea.co.kr", "saramin.co.kr", "wanted.co.kr", "rememberapp.co.kr", "incruit.com", "catch.co.kr", "jobplanet.co.kr")
+
+
+def validate_company_research(brief: dict, rep: "Report") -> None:
+    """기업 분석·지원 동기 규칙 (2026-11-30 사용자 결정: 자소서 첫 문항과 포트폴리오 앞부분에 기업 분석과 지원 이유를 넣는다)."""
+    co = brief.get("company") or {}
+    blocked = co.get("research_blocked")
+    srcs = co.get("sources", [])
+    outside = [s for s in srcs if s.get("url") and not any(b in s["url"] for b in JOB_BOARDS)]
+    if not outside:
+        msg = "company.sources에 채용 플랫폼 밖의 출처(공식 홈페이지·기사·검색 결과)가 없습니다. 스킬 1-1대로 조사하세요"
+        (rep.warn if blocked else rep.err)(msg + (f" (조사 막힘: {blocked})" if blocked else ""))
+    analysis = co.get("analysis", [])
+    if len(analysis) < 3:
+        (rep.warn if blocked else rep.err)("company.analysis(기업 분석)는 3개 이상이어야 합니다: 사업·제품, 고객·시장, 최근 움직임, 이 직무가 풀 문제")
+    for i, a in enumerate(analysis):
+        if not a.get("label") or not a.get("finding"):
+            rep.err(f"company.analysis[{i}]: label과 finding이 필요합니다")
+        if a.get("type", "fact") not in {"fact", "interpretation"}:
+            rep.err(f"company.analysis[{i}].type은 fact 또는 interpretation입니다")
+        idx = a.get("src", [])
+        if a.get("type", "fact") == "fact" and not idx:
+            rep.err(f"company.analysis[{i}]: 사실(fact)에는 출처 번호(src)가 필요합니다. 추론이면 type을 interpretation으로")
+        for j in idx:
+            if not isinstance(j, int) or not 0 <= j < len(srcs):
+                rep.err(f"company.analysis[{i}]: 출처 번호 {j}가 company.sources 범위를 벗어납니다")
+    if not co.get("motivation"):
+        rep.err("company.motivation(지원 이유)이 비어 있습니다. 기업 분석에서 무엇을 보고 왜 지원하는지 2~3문장")
+    cl = brief.get("cover_letter", [])
+    if cl and cl[0].get("kind") != "motivation":
+        rep.err("cover_letter[0]은 기업 분석과 지원 이유를 담은 지원 동기 문항이어야 합니다(kind: motivation)")
 
 
 def validate(brief: dict, profile: dict | None = None) -> Report:
@@ -319,6 +357,7 @@ def validate(brief: dict, profile: dict | None = None) -> Report:
             rep.err(f"company.sources[{i}]: url과 read_on(확인일)이 필요합니다")
     if not co:
         rep.warn("company(기업 조사)가 비어 있습니다. 공고 외 기업 정보를 찾지 못했다면 company.note에 이유를 적으세요")
+    validate_company_research(brief, rep)
 
     p = brief.get("portfolio")
     if not p:
@@ -472,9 +511,30 @@ def render_portfolio(brief: dict, profile: dict) -> str:
         co_html = (f'<div class="card co" data-a="right"><h3>{esc(co.get("title") or company + "에 대해 확인한 것")}</h3><ul>'
                    + "".join(f"<li>{esc(x)}</li>" for x in co["points"]) + "</ul>"
                    + (f'<small>{esc(co.get("public_basis"))}</small>' if co.get("public_basis") else "") + "</div>")
+    analysis = co.get("analysis", [])
+    if analysis:
+        srcs = co.get("sources", [])
+
+        def src_tag(a: dict) -> str:
+            if a.get("type") == "interpretation":
+                return '<small class="src">제 해석 · 위 사실을 바탕으로</small>'
+            names = [srcs[j].get("title", "") for j in a.get("src", []) if isinstance(j, int) and 0 <= j < len(srcs)]
+            day = next((srcs[j].get("read_on") for j in a.get("src", []) if isinstance(j, int) and 0 <= j < len(srcs)), "")
+            return f'<small class="src">출처 · {esc(" / ".join(names))}{" · " + esc(day) + " 확인" if day else ""}</small>'
+        sections["analysis"] = len(S)
+        S.append({"title": "기업 분석", "sec": "01", "label": "기업 분석", "h": co.get("analysis_title") or f"{company}를 이렇게 읽었습니다", "html":
+                  '<div class="fit analysis">' + "".join(
+                      f'<div class="card{" interp" if a.get("type") == "interpretation" else ""}" data-a><h4>{esc(a.get("label"))}</h4><p>{esc(a.get("finding"))}</p>{src_tag(a)}</div>'
+                      for a in analysis[:6]) + "</div>"})
+        # 기업 정보는 기업 분석 장에서 출처와 함께 보여 주고, 지원 이유 장 오른쪽에는 공고 업무와 내 경험의 연결을 둔다
+        pairs = cov.get("match") or [{"duty": r.get("duty"), "mine": r.get("experience")} for r in p.get("fit", [])[:3]]
+        co_html = ((f'<div class="card co" data-a="right"><h3>공고 업무와 맞물리는 제 경험</h3><ul>'
+                    + "".join(f"<li><b>{esc(r.get('duty'))}</b> · {esc(r.get('mine'))}</li>" for r in pairs[:3]) + "</ul></div>")
+                   if pairs else "")
+    lead = co.get("motivation") or why.get("paragraphs", [])
     sections["why"] = len(S)
     S.append({"title": "지원 이유", "sec": "01", "label": "지원 이유", "h": why.get("title", ""), "html":
-              f'<div class="why"><div class="lead" data-a>{"".join(f"<p>{esc(x)}</p>" for x in why.get("paragraphs", []))}</div>{co_html}</div>'})
+              f'<div class="why"><div class="lead" data-a>{"".join(f"<p>{esc(x)}</p>" for x in lead)}</div>{co_html}</div>'})
     if p.get("fit"):
         S.append({"title": "공고 업무와 이어지는 경험", "sec": "01", "label": "지원 이유", "h": "공고 업무와 이어지는 경험", "html":
                   '<div class="fit">' + "".join(f'<div class="card" data-a><h4>{esc(r.get("duty"))}</h4><p>{esc(r.get("experience"))}</p></div>' for r in p["fit"][:6]) + "</div>"})
@@ -547,8 +607,10 @@ def render_portfolio(brief: dict, profile: dict) -> str:
               + f'<div class="fine" data-a="fade">AI·HTML 프로젝트는 개인 학습과 실습 작업물이며, 등장하는 고객사와 데이터는 가상입니다. 팀 프로젝트는 역할을 따로 적었습니다. {esc(meta["date"])} 작성, 외부 스크립트·추적 코드 없음.</div>'})
 
     # 목차·지도 채우기 (장 번호 = 인덱스+1)
-    toc_rows = [("why", "지원 이유", "회사와 공고 업무"), ("glance", "한눈에 보기", "숫자와 맥락"), ("career", "경력", "실무 경력·교육"),
+    toc_rows = [("analysis", "기업 분석", "조사한 사실과 제 해석"), ("why", "지원 이유", "회사와 공고 업무"),("glance", "한눈에 보기", "숫자와 맥락"), ("career", "경력", "실무 경력·교육"),
                 ("flow", "일하는 순서", "업무 자동화를 만드는 순서"), ("projects", "프로젝트", f"작업물 {len(projs)}개")]
+    if "analysis" in sections:  # 두 장이 같은 01번이므로 목차에서도 한 줄로 묶어 번호를 맞춘다
+        toc_rows = [("analysis", "기업 분석·지원 이유", "조사한 사실과 지원 이유")] + [r for r in toc_rows if r[0] not in ("analysis", "why")]
     toc_rows = [r for r in toc_rows if r[0] in sections]
     S[toc_i] = {"title": "목차", "cls": "toc", "html":
                 '<div class="l">' + wave("M -60 900 H 300 C 420 900 480 840 480 730 C 480 620 560 560 660 560 H 1000", mix(accent, "#000000", .15), 4, 12, uid="w-toc")
@@ -629,6 +691,15 @@ def render_analysis(brief: dict, profile: dict) -> str:
         if co.get("sources"):
             L += ["", "| 출처 | 확인일 | 확인 방법 |", "|---|---|---|"]
             L += [f"| [{s.get('title', s['url'])}]({s['url']}) | {s.get('read_on', '')} | {s.get('how', '')} |" for s in co["sources"]]
+        if co.get("analysis"):
+            L += ["", "### 기업 분석", "", "| 항목 | 내용 | 구분 | 출처 |", "|---|---|---|---|"]
+            for a in co["analysis"]:
+                kind = "해석" if a.get("type") == "interpretation" else "사실"
+                L.append(f"| {a.get('label', '')} | {a.get('finding', '')} | {kind} | {', '.join(str(j) for j in a.get('src', [])) or '-'} |")
+        if co.get("motivation"):
+            L += ["", "### 지원 이유", ""] + [f"- {x}" for x in co["motivation"]]
+        if co.get("research_blocked"):
+            L += ["", f"조사 막힘: {co['research_blocked']}"]
         if co.get("use_in_letter"):
             L += ["", f"자기소개서·포트폴리오 반영: {co['use_in_letter']}"]
         L.append("")
