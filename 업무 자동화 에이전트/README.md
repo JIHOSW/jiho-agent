@@ -3,7 +3,7 @@
 회사에서 매주 반복하는 사무 업무 세 가지를 하나로 이은 시연입니다. **회의록 → 할 일 추출**, **업무 메일 → 분류·회신 초안**, **쌓인 할 일 → 주간업무보고** 순서로 이어지고, 보내거나 등록하는 일은 사람이 승인해야 실행됩니다.
 
 > 가상 회사 "누리웍스" 사업지원팀(이서연 매니저)의 금요일 업무함을 가정했습니다. 회의록·메일·고객사는 모두 가상 데이터입니다.
-> 분류와 추출은 규칙 기반으로 브라우저 안에서만 동작하며 LLM을 호출하지 않고, 실제로 메일을 보내지도 않습니다.
+> **+ 새 회의록**으로 직접 넣은 메모는 AI(Claude)가 읽어 담당자·기한·근거를 뽑고, 예시 데이터와 메일 분류는 규칙으로 처리합니다. 실제로 메일을 보내지는 않습니다.
 
 ## 바로 보기
 
@@ -51,15 +51,34 @@
 | `index.html` · `meeting.html` · `mail.html` · `tasks.html` · `report.html` | 홈 · 회의록 · 메일함 · 할 일 보드 · 주간보고 페이지 |
 | `app.js` | 페이지 공통: 가상 데이터, 저장 상태, 승인 처리, 메뉴·푸터 |
 | `style.css` | 공통 디자인 |
-| `engine.js` | 규칙 엔진: `extractActions`, `classifyMail`, `replyDraft`, `buildWeeklyReport` |
+| `engine.js` | 규칙 엔진: `extractActions`, `classifyMail`, `replyDraft`, `buildWeeklyReport`, AI 결과 검증 `fromAI` |
+| `api/extract.mjs` | 회의록 AI 추출 서버 함수(Vercel). Claude가 결정사항·할 일·담당·기한·근거를 구조화해 돌려줌 |
+| `package.json` · `vercel.json` | 서버 함수 의존성(`@anthropic-ai/sdk`, `zod`)과 Vercel 설정 |
 | `docs/PRD.md` · `docs/wireframe.html` | 사이트 기획서와 와이어프레임 |
-| `tests/engine.test.mjs` | 규칙 시험 |
+| `tests/engine.test.mjs` · `tests/api.test.mjs` | 규칙·AI 결과 검증 시험, 서버 함수 시험(가짜 client, 실제 API 호출 없음) |
 
 ```bash
-node --test "업무 자동화 에이전트/tests/"*.test.mjs
+cd "업무 자동화 에이전트" && npm install && npm test
 ```
+
+## AI(회의록 읽기) 켜기
+
+회의 메모를 평소 쓰듯 적어도("준호 씨가 견적서를 수요일까지 보내기로 함") 담당자·기한을 찾으려면 AI가 필요합니다. API 키를 브라우저에 둘 수 없어서, 키는 서버 함수(`api/extract.mjs`)에만 둡니다.
+
+1. [Vercel](https://vercel.com)에서 이 저장소로 새 프로젝트를 만들고 **Root Directory**를 `업무 자동화 에이전트`로 정합니다.
+2. Settings → Environment Variables에 넣습니다.
+   - `ANTHROPIC_API_KEY`: Claude API 키
+   - `ALLOWED_ORIGINS`: `https://jihosw.github.io` (GitHub Pages에서 이 API를 부를 수 있게)
+3. 배포가 끝나면 나온 주소(예: `https://work-agent.vercel.app/`)를 `app.js`의 `VERCEL_URL`에 넣고 커밋합니다.
+
+이렇게 하면 Vercel 주소에서는 같은 서버의 API를, GitHub Pages에서는 `VERCEL_URL`의 API를 씁니다. AI 서버에 연결하지 못하면(주소 없음, 키 없음, 시간 초과) 이유를 화면에 보여 주고 규칙으로 처리합니다.
+
+- 모델: Claude Opus 5.5(`effort: low`), 구조화 출력(Zod 스키마). 안전 분류기가 거절하면 서버가 권장 모델로 다시 돌리는 `fallbacks: "default"`를 켜 두었습니다.
+- AI 결과는 그대로 믿지 않습니다. 없는 날짜·빈 할 일은 버리고, 팀원 명단에 없는 담당자와 비어 있는 기한은 '확인 필요'로 표시합니다(`engine.js`의 `fromAI`).
+- 호출 비용을 줄이려고 예시 회의록 3건은 AI를 부르지 않고, 직접 넣은 회의록만 한 번 읽어 결과를 브라우저에 저장합니다. 같은 곳에서 1분 6회·1시간 40회를 넘게 부르면 막습니다.
 
 ## 한계
 
-- 규칙 기반이라 문장 형태가 많이 다르면 놓칩니다(예: "견적은 준호 씨가 맡기로"처럼 `@` 없이 쓴 담당자). 실제로 쓰려면 이 부분을 LLM 추출로 바꾸고, 지금의 규칙은 결과 검증(담당자 명단·기한 형식)에 남기는 구조가 맞다고 봅니다.
+- AI 서버가 연결되지 않으면 규칙으로 읽는데, 규칙은 `@이름`·`11/30까지` 같은 표현만 읽습니다("준호 씨가 맡기로"처럼 쓴 담당자는 놓칩니다).
+- 메일 분류는 아직 규칙입니다.
 - 날짜는 시연 기준일(2026-11-27 금요일)로 고정되어 있습니다.

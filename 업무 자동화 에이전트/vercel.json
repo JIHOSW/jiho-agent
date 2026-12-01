@@ -1,0 +1,5 @@
+{
+  "functions": {
+    "api/extract.mjs": { "maxDuration": 60 }
+  }
+}

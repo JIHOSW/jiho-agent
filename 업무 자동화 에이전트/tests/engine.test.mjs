@@ -86,3 +86,27 @@ test('주간보고: 완료·진행·지연·다음 주 분류와 미정 항목',
   assert.equal(r.unassigned.length, 2);
   assert.match(E.reportText(r), /■ 기한 지남 1건/);
 });
+
+test('AI 결과 검증: 없는 날짜·빈 할 일은 버리고 명단 밖 담당자는 표시', () => {
+  const r = E.fromAI({
+    decisions: ['내년 계획은 1월에 다시 논의', ''],
+    actions: [
+      { task: '세움건설 견적서 정리해서 발송', assignee: '박준호', due: '2026-12-02', evidence: '준호 씨가 수요일까지' },
+      { task: '교육 자료 초안 공유', assignee: '최유나', due: '2026-02-30', evidence: '' },
+      { task: '부스 예약', assignee: null, due: null, evidence: '담당자 미정' },
+      { task: '비용 정리', assignee: '정우성', due: 'next week' },
+      { task: '   ', assignee: '이서연', due: '2026-12-01' },
+    ],
+  }, { members, title: '12/1 주간 회의' });
+  assert.equal(r.by, 'ai');
+  assert.deepEqual(r.decisions, ['내년 계획은 1월에 다시 논의']);
+  assert.equal(r.actions.length, 4);
+  assert.deepEqual(r.actions.map(a => [a.assignee, a.due, a.missing]), [
+    ['박준호', '2026-12-02', []],
+    ['최유나', null, ['기한']],
+    [E.UNKNOWN, null, ['담당자', '기한']],
+    ['정우성', null, ['담당자(팀원 명단에 없음)', '기한']],
+  ]);
+  assert.equal(r.actions[0].source, '12/1 주간 회의');
+  assert.deepEqual(E.fromAI(null, { members }).actions, []);
+});

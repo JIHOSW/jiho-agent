@@ -53,9 +53,34 @@
   const mails = () => items().filter(i => i.kind === '메일');
   const closed = id => S.closed[id] || null;
 
+  // ---- AI(회의록 추출) 서버 주소 ----
+  // Vercel에서 열면 같은 서버의 api/extract, GitHub Pages에서 열면 VERCEL_URL의 API를 부른다.
+  // Vercel 배포 주소가 정해지면 VERCEL_URL을 채운다. 예: 'https://work-agent.vercel.app/'
+  const VERCEL_URL = '';
+  const MAX_MEMO = 6000; // 서버(api/extract.mjs)의 MAX_MEMO와 같게 둔다
+  const onPages = location.hostname.endsWith('github.io');
+  const AI_URL = !location.protocol.startsWith('http') ? '' : onPages ? (VERCEL_URL && VERCEL_URL + 'api/extract') : 'api/extract';
+
+  // 직접 넣은 회의록만 AI로 읽는다(예시 3건은 규칙으로 처리해 호출 비용이 들지 않게).
+  // 실패하면 이유를 it.aiError에 남기고 규칙으로 처리한다.
+  async function aiExtract(it) {
+    if (!AI_URL) { it.aiError = 'AI 서버가 연결되지 않은 주소입니다'; return; }
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 60000);
+    try {
+      const res = await fetch(AI_URL, {method: 'POST', headers: {'Content-Type': 'application/json'}, signal: ctl.signal,
+        body: JSON.stringify({memo: it.memo, date: it.date || TODAY, members: MEMBERS})});
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || `AI 서버 오류 (${res.status})`);
+      it.ai = E.fromAI(body, {members: MEMBERS, title: titleOf(it)});
+      delete it.aiError;
+    } catch (e) {
+      it.aiError = e.name === 'AbortError' ? 'AI 응답이 60초 안에 오지 않았습니다' : (e.message === 'Failed to fetch' ? 'AI 서버에 연결하지 못했습니다' : e.message);
+    } finally { clearTimeout(timer); save(); }
+  }
+
   function analyze(it) {
     if (it.kind === '회의록') {
-      const r = E.extractActions(it.memo, {members: MEMBERS, today: it.date || TODAY});
+      const r = it.ai || E.extractActions(it.memo, {members: MEMBERS, today: it.date || TODAY});
       return {r, draft: E.meetingShareDraft(r, ME)};
     }
     const c = E.classifyMail(it, {vip: VIP, today: TODAY});
@@ -80,9 +105,10 @@
     return msg;
   }
   const processAll = () => items().forEach(it => approve(it.id));
-  function addMemo(memo) {
+  async function addMemo(memo) {
     const it = {id: 'u' + Date.now(), kind: '회의록', date: TODAY, memo: /^\[/.test(memo) ? memo : `[직접 입력한 회의]\n${memo}`};
     S.userItems.unshift(it); save();
+    await aiExtract(it);
     return it;
   }
   function setDone(i, done) {
@@ -107,10 +133,14 @@
   function steps(it, a) {
     if (it.kind === '회의록') {
       const holes = a.r.actions.filter(x => x.missing.length).length;
+      const ai = a.r.by === 'ai';
+      const read = ai ? ['AI(Claude)가 회의 메모 읽기', `${it.memo.split('\n').length - 1}줄, 기준일 ${E.fmt(it.date || TODAY)} · 자연스러운 문장에서 담당자·기한을 찾습니다`]
+        : it.aiError ? ['규칙으로 회의 메모 읽기', `AI를 쓰지 못했습니다: ${it.aiError.replace(/\.$/, '')}. 규칙은 '@이름'과 '11/30까지' 같은 표현만 읽습니다`]
+        : ['회의 메모 읽기 (규칙)', `${it.memo.split('\n').length - 1}줄, 기준일 ${E.fmt(it.date || TODAY)}`];
       return [
-        ['회의 메모 읽기', `${it.memo.split('\n').length - 1}줄, 기준일 ${E.fmt(it.date || TODAY)}`],
-        [`결정사항 ${a.r.decisions.length}건`, "'확정·결정·하기로' 표현이 있고 담당자가 없는 줄"],
-        [`할 일 ${a.r.actions.length}건`, "'@이름'이나 기한이 있거나, '작성·발송·검토' 같은 행동 표현이 있는 줄"],
+        read,
+        [`결정사항 ${a.r.decisions.length}건`, ai ? '정해진 사실, 누가 해야 할 일이 아닌 것' : "'확정·결정·하기로' 표현이 있고 담당자가 없는 줄"],
+        [`할 일 ${a.r.actions.length}건`, ai ? '누군가 해야 하는 일 · 표 아래에 원문 근거' : "'@이름'이나 기한이 있거나, '작성·발송·검토' 같은 행동 표현이 있는 줄"],
         [holes ? `빈 항목 ${holes}건 → '${E.UNKNOWN}'` : '담당자·기한 모두 확인', holes ? '담당자나 기한을 추측하지 않고 비워 둡니다' : '모든 할 일에 담당자와 기한이 있습니다'],
         ['공유 메일 초안 작성', '승인하면 할 일이 팀 목록에 등록되고 메일이 발송 처리됩니다'],
       ];
@@ -130,7 +160,11 @@
     if (matchMedia('(max-width:1100px)').matches) box.closest('.col').scrollIntoView({behavior: 'smooth', block: 'start'});
     const a = analyze(it);
     const src = it.kind === '회의록' ? it.memo : `보낸 사람: ${it.fromName} (${it.org})\n제목: ${it.subject}\n\n${it.body}`;
-    box.innerHTML = `<div class="src">${esc(src)}</div><ol class="steps"></ol><div class="out"></div>`;
+    // 긴 원문은 접어 두고 '더보기'로 펼친다 (기준: 8줄 또는 400자 넘음)
+    const long = src.split('\n').length > 8 || src.length > 400;
+    box.innerHTML = `<div class="src ${long ? 'clip' : ''}">${esc(src)}</div>${long ? '<button class="more-btn" aria-expanded="false">더보기 ▾</button>' : ''}<ol class="steps"></ol><div class="out"></div>`;
+    const more = box.querySelector('.more-btn');
+    if (more) more.onclick = () => { const o = box.querySelector('.src').classList.toggle('clip') === false; more.textContent = o ? '접기 ▴' : '더보기 ▾'; more.setAttribute('aria-expanded', o); };
     const ol = box.querySelector('.steps');
     for (const [i, [h, d]] of steps(it, a).entries()) {
       if (box.dataset.id !== id) return;
@@ -145,7 +179,7 @@
     const st = closed(it.id);
     let html = '';
     if (it.kind === '회의록') {
-      html += `<table><tr><th>할 일</th><th>담당</th><th>기한</th></tr>${a.r.actions.map(x => `<tr><td>${esc(x.text)}</td><td class="${x.missing.some(m => m.startsWith('담당')) ? 'miss' : ''}">${esc(x.assignee)}${x.missing.includes('담당자(팀원 명단에 없음)') ? ' (명단에 없음)' : ''}</td><td class="${x.due ? '' : 'miss'}">${x.due ? E.fmt(x.due) : E.UNKNOWN}</td></tr>`).join('')}</table>`;
+      html += `<table><tr><th>할 일</th><th>담당</th><th>기한</th></tr>${a.r.actions.map(x => `<tr><td>${esc(x.text)}${x.evidence ? `<br><span class="d">근거: ${esc(x.evidence)}</span>` : ''}</td><td class="${x.missing.some(m => m.startsWith('담당')) ? 'miss' : ''}">${esc(x.assignee)}${x.missing.includes('담당자(팀원 명단에 없음)') ? ' (명단에 없음)' : ''}</td><td class="${x.due ? '' : 'miss'}">${x.due ? E.fmt(x.due) : E.UNKNOWN}</td></tr>`).join('')}</table>`;
     }
     if (a.draft) html += `<p class="sec">${it.kind === '회의록' ? '팀 공유 메일 초안' : '회신 초안'} (고칠 수 있음)</p><textarea class="draft" ${st ? 'readonly' : ''} aria-label="초안">${esc(st ? st.note : a.draft)}</textarea>`;
     const label = a.draft ? (it.kind === '회의록' ? `승인: 할 일 ${a.r.actions.length}건 등록 + 공유 메일 발송` : '승인: 회신 발송' + (a.c.task ? ' + 할 일 등록' : '')) : (a.c.type === '광고' ? '광고함으로 이동' : '읽음 처리');
@@ -179,7 +213,7 @@
   }
   function renderFoot() {
     const el = $('foot'); if (!el) return;
-    el.innerHTML = `<div class="wrap"><span>시나리오 재생: <a href="meeting.html?play=1">1. 회의록 → 할 일</a> · <a href="mail.html?play=2">2. 긴급 메일 회신</a> · <a href="report.html?play=3">3. 한 주 업무 → 주간보고</a> · <a href="docs/PRD.md">PRD</a> · <a href="docs/wireframe.html">와이어프레임</a></span><span>가상 데이터 · 규칙 기반 · <button class="reset" id="resetBtn">시연 초기화</button></span></div>`;
+    el.innerHTML = `<div class="wrap"><span>시나리오 재생: <a href="meeting.html?play=1">1. 회의록 → 할 일</a> · <a href="mail.html?play=2">2. 긴급 메일 회신</a> · <a href="report.html?play=3">3. 한 주 업무 → 주간보고</a> · <a href="docs/PRD.md">PRD</a> · <a href="docs/wireframe.html">와이어프레임</a></span><span>가상 데이터 · 규칙 + AI(Claude) · <button class="reset" id="resetBtn">시연 초기화</button></span></div>`;
     $('resetBtn').onclick = () => { reset(); location.href = location.pathname; };
   }
   // ?play=N 은 항상 처음 상태에서 시작
@@ -187,5 +221,5 @@
   if (play) reset();
   document.addEventListener('DOMContentLoaded', () => { renderNav(); renderFoot(); });
 
-  window.App = {E, TODAY, ME, TEAM, MEMBERS, get tasks() { return S.tasks; }, items, byId, meetings, mails, closed, analyze, approve, processAll, addMemo, setDone, counts, reset, esc, $, wait, prBadge, titleOf, showItem, renderNav, play};
+  window.App = {E, TODAY, ME, TEAM, MEMBERS, MAX_MEMO, AI_URL, get tasks() { return S.tasks; }, items, byId, meetings, mails, closed, analyze, approve, processAll, addMemo, setDone, counts, reset, esc, $, wait, prBadge, titleOf, showItem, renderNav, play};
 })();
