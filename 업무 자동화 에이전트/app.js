@@ -8,7 +8,7 @@
   const MEMBERS = ['김민수', '이서연', '박준호', '최유나'];
   const VIP = ['한빛물류', '세움건설'];
   // 가상 메일 주소(.example은 실제로 쓰이지 않는 예시용 도메인)
-  const MEMBER_EMAIL = {'김민수': 'minsu.kim@nuriworks.example', '이서연': 'seoyeon.lee@nuriworks.example', '박준호': 'junho.park@nuriworks.example', '최유나': 'yuna.choi@nuriworks.example'};
+  const MEMBER_EMAIL = {'김민수': 'minsu.kim@jihoit.example', '이서연': 'seoyeon.lee@jihoit.example', '박준호': 'junho.park@jihoit.example', '최유나': 'yuna.choi@jihoit.example'};
 
   const ITEMS = [
     {id:'m1', kind:'회의록', date:'2026-11-24', memo:`[11/24 주간 영업회의] 참석: 김민수, 이서연, 박준호
@@ -29,7 +29,7 @@
     {id:'e1', kind:'메일', org:'세움건설', fromName:'최현우 과장', fromEmail:'hyunwoo.choi@seum.example', subject:'수정 견적서 긴급 요청', body:'오늘 중으로 수정 견적서 보내 주실 수 있을까요? 내일 오전에 내부 보고가 있습니다.'},
     {id:'e2', kind:'메일', org:'한빛물류', fromName:'정다은 대리', fromEmail:'daeun.jung@hanbit.example', subject:'사용자 교육 자료 요청', body:'지난번 말씀하신 사용자 교육 자료 보내 주세요.'},
     {id:'e3', kind:'메일', org:'그린푸드', fromName:'한지민 팀장', fromEmail:'jimin.han@greenfood.example', subject:'다음 주 미팅 일정 조율', body:'다음 주 화요일이나 수요일 오후에 미팅 가능할까요?'},
-    {id:'e4', kind:'메일', org:'경영지원팀', fromName:'오민지 매니저', fromEmail:'minji.oh@nuriworks.example', subject:'11월 법인카드 사용 내역 제출', body:'12월 3일까지 영수증과 함께 제출 부탁드립니다.'},
+    {id:'e4', kind:'메일', org:'경영지원팀', fromName:'오민지 매니저', fromEmail:'minji.oh@jihoit.example', subject:'11월 법인카드 사용 내역 제출', body:'12월 3일까지 영수증과 함께 제출 부탁드립니다.'},
     {id:'e5', kind:'메일', org:'클라우드툴', fromName:'클라우드툴', fromEmail:'promo@cloudtool.example', subject:'(광고) 오늘까지 연간 구독 40% 할인', body:'지금 가입하면 할인 혜택! 수신거부는 하단 링크.'},
     {id:'e6', kind:'메일', org:'모노랩', fromName:'윤도현 책임', fromEmail:'dohyun.yoon@monolab.example', subject:'서비스 도입 결과 공유드립니다', body:'지난달 도입한 문서관리 서비스 사용 결과를 공유드립니다. 참고 부탁드립니다.'},
   ];
