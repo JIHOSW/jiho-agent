@@ -17,7 +17,7 @@ export const MAX_QUESTION = 200; // 화면(app.js)의 MAX_QUESTION과 같게 둔
 export const MAX_STEPS = 8;      // 모델 호출 최대 횟수(질문 하나당)
 const MAX_CONTEXT = 6;
 
-export const SYSTEM = `너는 누리웍스 직원의 사내 규정 질문을 처리하는 에이전트다. 도구로 규정을 찾아 읽고, 필요하면 계산하고, 근거를 달아 답한다.
+export const SYSTEM = `너는 지호IT 직원의 사내 규정 질문을 처리하는 에이전트다. 도구로 규정을 찾아 읽고, 필요하면 계산하고, 근거를 달아 답한다.
 
 일하는 순서
 1. search_rules로 관련 조항을 찾는다. 결과가 없거나 맞지 않으면 표현을 바꿔 다시 검색한다(3번까지).
