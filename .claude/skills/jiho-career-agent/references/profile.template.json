@@ -1,0 +1,76 @@
+{
+  "version": "YYYY-MM-DD",
+  "person": {
+    "name": "홍길동",
+    "location": "거주 도시",
+    "github": "https://github.com/내아이디/내저장소",
+    "contact_note": "전화번호·이메일·생년월일·상세 주소는 이 파일에 넣지 않는다."
+  },
+  "sources": {
+    "resume": "이력서 파일 이름과 날짜",
+    "conversation": "본인이 직접 답한 내용",
+    "personal": "https://github.com/내아이디/내저장소"
+  },
+  "facts": {
+    "work-01": {
+      "text": "회사명 부서 직급, 2024.01~2024.12. 실제로 한 일을 자료에 적힌 그대로 쓴다.",
+      "sources": ["resume"],
+      "limit": "이 사실로 말하면 안 되는 것. 예: 성과 수치는 확인되지 않았다."
+    },
+    "project-01": {
+      "text": "프로젝트 이름, 개인·팀 여부, 내 역할, 사용 기술, 무엇을 만들었는지.",
+      "sources": ["personal"],
+      "limit": "예: 가상 데이터로 만든 시연이며 실제 서비스 운영 경험이 아니다."
+    },
+    "edu-01": {
+      "text": "학교·전공·졸업 연월, 자격증과 취득 연월.",
+      "sources": ["resume"],
+      "limit": "예: 학습한 기술을 실무 경력으로 표현하지 않는다."
+    }
+  },
+  "experience": [
+    {
+      "period": "2024.01 – 2024.12",
+      "org": "회사명",
+      "title": "부서 직급 (고용 형태)",
+      "points": ["맡은 일 한 줄", "맡은 일 한 줄"],
+      "evidence": ["work-01"]
+    }
+  ],
+  "education": ["학교 전공 · 2024.02 졸업", "자격증 이름 · 2024.06"],
+  "projects": {
+    "project-01": {
+      "title": "프로젝트 이름",
+      "kind": "개인 프로젝트",
+      "cat": "분류 (예: 웹 서비스)",
+      "short": "한 줄 요약",
+      "role": "내 역할",
+      "stack": "사용 기술 · 사용 기술",
+      "headline": "이 프로젝트로 보여 주려는 것을 한 문장으로",
+      "summary": "무엇을 만들었는지 두세 문장으로",
+      "scope_note": "한계와 범위. 예: 가상 데이터로 동작합니다.",
+      "flow": ["단계 1", "단계 2", "단계 3"],
+      "chips": ["핵심 단어", "핵심 단어"],
+      "verify": ["직접 확인하거나 고친 것 한 줄"],
+      "links": [{"label": "소스", "url": "https://github.com/내아이디/내저장소"}],
+      "evidence": ["project-01"],
+      "source_files": []
+    }
+  },
+  "highlights": {
+    "example-n": {
+      "n": "00",
+      "u": "단위",
+      "h": "무엇을 센 숫자인지",
+      "p": "숫자의 맥락을 한 문장으로"
+    }
+  },
+  "now": {
+    "period": "2025.01 – 현재",
+    "org": "지금 하는 일 (없으면 이 항목을 지운다)",
+    "title": "과정 또는 직무",
+    "points": ["지금 하는 일 한 줄"]
+  },
+  "unresolved": ["아직 확인하지 못한 것. 예: 입사 가능일은 미확인이다."],
+  "repo_discrepancies": []
+}
