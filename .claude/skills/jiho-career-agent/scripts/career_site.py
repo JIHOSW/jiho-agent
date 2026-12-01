@@ -55,6 +55,8 @@ def render_site(brief: dict, profile: dict, projects: list, deck_href: str = "po
     meta, p = brief["meta"], brief["portfolio"]
     s = site_config(brief)
     company = meta.get("company_display") or meta["company"]
+    gen = meta.get("generic")  # 범용 패킷: 회사 이름 대신 직무로 부른다
+    why_head = meta["role"] if gen else meta["company"]
     cov, hero, co = p.get("cover") or {}, p.get("hero") or {}, brief.get("company") or {}
     dark = s["mode"] == "dark"
     accent = s["accent"]
@@ -83,13 +85,13 @@ def render_site(brief: dict, profile: dict, projects: list, deck_href: str = "po
         return f'<small>출처 · {esc(" / ".join(o.get("title", "") for o in ok))}{" · " + esc(ok[0].get("read_on", "")) + " 확인" if ok else ""}</small>'
     why = ""
     if co.get("analysis"):
-        why += (f'<h2 id="why">Why {esc(meta["company"])}</h2><p class="big">{esc(co.get("analysis_title") or company + "를 이렇게 읽었습니다")}</p><div class="cards">'
+        why += (f'<h2 id="why">Why {esc(why_head)}</h2><p class="big">{esc(co.get("analysis_title") or company + "를 이렇게 읽었습니다")}</p><div class="cards">'
                 + "".join(f'<div class="card rv{" interp" if x.get("type") == "interpretation" else ""}"><h3>{esc(x.get("label"))}</h3><p>{esc(x.get("finding"))}</p>{src_tag(x)}</div>' for x in co["analysis"][:6]) + "</div>")
     lead = co.get("motivation") or (p.get("why") or {}).get("paragraphs", [])
     rows = cov.get("match") or [{"duty": r.get("duty"), "mine": r.get("experience")} for r in p.get("fit", [])[:3]]
     if lead or rows:
         if not why:
-            why = f'<h2 id="why">Why {esc(meta["company"])}</h2>'
+            why = f'<h2 id="why">Why {esc(why_head)}</h2>'
         why += (f'<p class="big" style="margin-top:44px">{esc((p.get("why") or {}).get("title", "지원 이유"))}</p><div class="why rv"><div class="lead">'
                 + "".join(f"<p>{esc(x)}</p>" for x in lead) + '</div><ul class="match">'
                 + "".join(f'<li><b>{esc(r.get("duty"))}</b><span>{esc(r.get("mine"))}</span></li>' for r in rows[:3]) + "</ul></div>")
@@ -109,10 +111,10 @@ def render_site(brief: dict, profile: dict, projects: list, deck_href: str = "po
 
     values = {
         "MODE": s["mode"], "FONT": s["font"], "RADIUS": str(SHAPES[s["shape"]]), "C_A": a, "C_A2": a2,
-        "PAGE_TITLE": esc(f"김지호 · {company} {meta['role']} 지원 포트폴리오"), "DECK_HREF": esc(deck_href),
+        "PAGE_TITLE": esc(f"김지호 · {meta['role']} 포트폴리오" if gen else f"김지호 · {company} {meta['role']} 지원 포트폴리오"), "DECK_HREF": esc(deck_href),
         "KICKER": esc(cov.get("kicker") or hero.get("eyebrow", "")), "H1": h1, "LEAD": esc(hero.get("lead", "")), "KPIS": kpis, "WHY": why,
         "TABS": "".join(tabs), "CAREER": "".join(career), "STACK": "".join(f"<span>{esc(x)}</span>" for x in STACK),
-        "FOOT": esc(f"{company} {meta['role']} 지원을 위해 만들었습니다 · AI·HTML 프로젝트는 개인 학습·실습 작업물이며 고객사와 데이터는 가상입니다 · 팀 프로젝트는 역할을 따로 적었습니다 · {meta['date']} 작성, 외부 스크립트·추적 코드 없음"),
+        "FOOT": esc(("" if gen else f"{company} {meta['role']} 지원을 위해 만들었습니다 · ") + f" AI·HTML 프로젝트는 개인 학습·실습 작업물이며 고객사와 데이터는 가상입니다 · 팀 프로젝트는 역할을 따로 적었습니다 · {meta['date']} 작성, 외부 스크립트·추적 코드 없음"),
         "PDATA": json.dumps(pdata, ensure_ascii=False).replace("</", "<\\/"),
     }
     out = SITE_TEMPLATE.read_text(encoding="utf-8")
