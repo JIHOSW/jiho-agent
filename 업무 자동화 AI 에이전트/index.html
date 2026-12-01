@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>누리 · AI 업무 비서</title>
+<meta name="description" content="대화하는 AI 업무 비서 에이전트: 받은편지함·회의록·할 일 보드를 스스로 살피고 처리하며, 메일 발송은 사람 승인을 거칩니다">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="mesh" aria-hidden="true"></div>
+<nav class="top" aria-label="머리글"><div class="wrap">
+  <a class="brand" href="./"><span class="logo">누리</span>AI 업무 비서</a>
+  <div class="menu">
+    <button class="btn sm" id="newChat">새 대화</button>
+    <button class="btn sm" id="resetAll">처음 상태로</button>
+    <a class="btn sm" href="https://jihosw.github.io/jiho-agent/work-agent/" title="사람이 버튼으로 하나씩 처리하는 버전">도구 버전 ↗</a>
+  </div>
+</div></nav>
+
+<main class="wrap desk">
+  <section class="chat" aria-label="누리와 대화">
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="chips" id="quick"></div>
+    <form class="say" id="sayForm">
+      <textarea id="sayInput" rows="1" maxlength="2000" placeholder="누리에게 말하기 (예: 급한 메일부터 처리해 줘)" aria-label="누리에게 할 말"></textarea>
+      <button class="btn pri" id="sendBtn" type="submit">보내기</button>
+      <button class="btn" id="stopBtn" type="button" hidden>멈추기</button>
+    </form>
+    <p class="d status" id="status"></p>
+  </section>
+
+  <aside class="ws" aria-label="작업 공간">
+    <div class="gbar" id="gbar"></div>
+    <div class="tabs" role="tablist" id="wsTabs">
+      <button role="tab" data-tab="tasks" aria-selected="true">할 일 <b id="cTasks"></b></button>
+      <button role="tab" data-tab="mails" aria-selected="false">메일 <b id="cMails"></b></button>
+      <button role="tab" data-tab="meetings" aria-selected="false">회의록 <b id="cMeetings"></b></button>
+    </div>
+    <div class="wsbody" id="wsBody"></div>
+    <p class="d">누리가 일하는 대로 여기가 바뀝니다. 가상 회사 '누리웍스 사업지원팀'(이서연 매니저)의 데이터이며, Gmail을 연결하면 메일은 실제 받은편지함으로 바뀝니다.</p>
+  </aside>
+</main>
+
+<script src="engine.js"></script>
+<script src="gmail.js"></script>
+<script src="data.js"></script>
+<script src="agent.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const rich = s => esc(s).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>'); // 굵게(**)만 살린다
+const {E} = Store;
+const URL_ = WorkAgent.url;
+const LABEL = {
+  list_inbox: ['📥', '받은편지함 확인'], read_mail: ['📖', '메일 읽기'], list_meetings: ['🗂', '회의록 목록 확인'], read_meeting: ['📝', '회의록 읽기'],
+  list_tasks: ['📋', '할 일 보드 확인'], add_task: ['✅', '할 일 등록'], complete_task: ['☑️', '할 일 완료'], draft_reply: ['✏️', '회신 초안 작성'],
+  request_send: ['📨', '보내기 승인 요청'], mark_done: ['✔️', '처리 완료 표시'],
+};
+const QUICK = ['급한 것부터 처리해 줘', '회의록 정리해서 할 일 등록해 줘', '이번 주 업무 정리해 줘'];
+
+// ---- 대화 그리기: 기록(S.chat)에 쌓고, 화면에는 덧붙이기만 한다(승인 카드에 쓰던 내용이 지워지지 않게) ----
+const chat = () => Store.S.chat;
+const scroll = () => { const l = $('log'); l.scrollTop = l.scrollHeight; };
+function nodeFor(e) {
+  const d = document.createElement('div');
+  if (e.who === 'nuri' || e.who === 'greet') { d.className = 'msg nuri'; d.innerHTML = `<span class="av">누리</span><p>${rich(e.text)}</p>`; }
+  else if (e.who === 'me') { d.className = 'msg me'; d.innerHTML = `<p>${esc(e.text)}</p>`; }
+  else if (e.who === 'step') { d.className = 'step' + (e.err ? ' err' : ''); d.innerHTML = `<span>${e.icon}</span><b>${esc(e.label)}</b>${e.detail ? ` <span class="d">${esc(e.detail)}</span>` : ''} <span class="res">${e.result == null ? '…' : esc(e.result)}</span>`; }
+  else if (e.who === 'error') { d.className = 'step err'; d.innerHTML = `<span>⚠</span><span>${esc(e.text)}</span>`; }
+  else if (e.who === 'approval') d.className = 'approval', d.innerHTML = approvalHtml(e);
+  return d;
+}
+function push(e) { chat().push(e); Store.save(); const n = nodeFor(e); $('log').appendChild(n); scroll(); return n; }
+function renderLog() {
+  $('log').innerHTML = '';
+  if (!chat().length) push({who: 'greet', text: Store.greeting()});
+  else chat().forEach(e => $('log').appendChild(nodeFor(e)));
+  scroll();
+}
+
+function describe(name, input) {
+  const t = id => { const it = Store.byId(id); return it ? Store.titleOf(it) : id; };
+  if (name === 'read_mail' || name === 'draft_reply') return t(input.mail_id);
+  if (name === 'read_meeting') return t(input.meeting_id);
+  if (name === 'mark_done') return `${t(input.item_id)} — ${input.summary || ''}`;
+  if (name === 'add_task') return `${input.task} · ${input.assignee || '담당 미정'} · ${input.due ? E.fmt(input.due) : '기한 미정'}`;
+  if (name === 'complete_task') return `${input.task_no}번`;
+  if (name === 'request_send') return input.subject || '';
+  return '';
+}
+function summarize(name, out, isErr) {
+  if (isErr) return '⚠ ' + out.error;
+  if (Array.isArray(out)) return `${out.length}건`;
+  if (name.startsWith('read_')) return '읽음';
+  if (name === 'add_task') return out.needs_check && out.needs_check.length ? '등록 · 확인 필요: ' + out.needs_check.join(', ') : '등록';
+  if (name === 'request_send') return out.approved ? (out.via === 'gmail' ? '보냄' : '메일 앱 열림') : '보내지 않음';
+  if (name === 'mark_done') return out.changed ? '표시함' : '이미 처리됨';
+  return '완료';
+}
+
+// ---- 보내기 승인 카드: 받는 사람·제목·본문을 고친 뒤 보내거나 거절 ----
+const pending = new Map(); // chat 순번 → resolve
+function approvalHtml(e) {
+  const r = e.final || e.req, done = e.state !== 'pending', ro = done ? 'readonly' : '';
+  const stateText = {sent: '✓ Gmail로 보냈습니다', opened: '✓ 메일 앱을 열었습니다(실제 발송은 메일 앱에서)', rejected: '보내지 않기로 했습니다', expired: '새로고침으로 승인 요청이 끝났습니다'}[e.state] || '';
+  return `<div class="ah"><b>📨 메일을 보낼까요?</b> <span class="d">누리가 승인을 요청했어요. 확인하고 고친 뒤 보내 주세요.</span></div>
+    <label><span>받는 사람</span><input class="to" ${ro} value="${esc(r.to.join(', '))}" placeholder="name@company.com"></label>
+    <label><span>참조</span><input class="cc" ${ro} value="${esc((r.cc || []).join(', '))}" placeholder="(선택)"></label>
+    <label><span>제목</span><input class="subj" ${ro} value="${esc(r.subject)}"></label>
+    <textarea class="body" ${ro} rows="6">${esc(r.body)}</textarea>
+    <p class="rcpt-err" role="alert" hidden></p>
+    ${done ? `<p class="ok">${stateText}</p>` : `<div class="actions">${Gmail.configured ? '<button class="btn pri" data-act="gmail">📨 Gmail로 보내기</button>' : ''}<button class="btn ${Gmail.configured ? '' : 'pri'}" data-act="app">✉ 메일 앱으로 열기</button><button class="btn" data-act="no">보내지 않기</button></div>`}`;
+}
+function approval(req) {
+  const idx = chat().length;
+  const node = push({who: 'approval', req, state: 'pending'});
+  return new Promise(resolve => {
+    pending.set(idx, resolve);
+    node.addEventListener('click', async ev => {
+      const act = ev.target.dataset && ev.target.dataset.act; if (!act) return;
+      const entry = chat()[idx], err = node.querySelector('.rcpt-err');
+      const split = v => v.split(/[,;\s]+/).map(x => x.trim()).filter(Boolean);
+      const r = {to: split(node.querySelector('.to').value), cc: split(node.querySelector('.cc').value), subject: node.querySelector('.subj').value.trim(), body: node.querySelector('.body').value};
+      const finish = (state, result) => { entry.state = state; entry.final = r; Store.save(); node.innerHTML = approvalHtml(entry); pending.delete(idx); resolve(result); };
+      if (act === 'no') return finish('rejected', {approved: false});
+      const bad = [...r.to, ...r.cc].filter(x => !WorkAgent.EMAIL.test(x)), fake = [...r.to, ...r.cc].filter(x => /\.example$/i.test(x));
+      const msg = !r.to.length ? '받는 사람을 한 명 이상 적어 주세요.' : bad.length ? `메일 주소 형식이 아닙니다: ${bad.join(', ')}`
+        : fake.length ? `${fake.join(', ')}은(는) 시연용 예시 주소라 보낼 수 없어요. 실제 주소(예: 내 Gmail)로 바꾼 뒤 다시 눌러 주세요.` : !r.subject ? '제목을 적어 주세요.' : '';
+      if (msg) { err.textContent = msg; err.hidden = false; node.querySelector(fake.length || bad.length || !r.to.length ? '.to' : '.subj').focus(); return; }
+      if (act === 'app') {
+        const q = [r.cc.length ? 'cc=' + r.cc.map(encodeURIComponent).join(',') : '', 'subject=' + encodeURIComponent(r.subject), 'body=' + encodeURIComponent(r.body)].filter(Boolean).join('&');
+        location.href = `mailto:${r.to.map(encodeURIComponent).join(',')}?${q}`;
+        return finish('opened', {approved: true, via: 'mail_app', ...r});
+      }
+      ev.target.disabled = true; ev.target.textContent = '보내는 중…'; err.hidden = true;
+      try { await Gmail.send({...r, ...(req.threadId ? {threadId: req.threadId, inReplyTo: req.inReplyTo} : {})}); finish('sent', {approved: true, via: 'gmail', ...r}); }
+      catch (x) { err.textContent = '보내지 못했어요: ' + x.message; err.hidden = false; ev.target.disabled = false; ev.target.textContent = '📨 Gmail로 보내기'; }
+    });
+  });
+}
+
+// ---- 누리와 말하기 ----
+let ctl = null, used = {turns: 0, input: 0, cached: 0, output: 0};
+const ui = {
+  nuri: text => push({who: 'nuri', text}),
+  error: text => push({who: 'error', text}),
+  step: (name, input) => {
+    const [icon, label] = LABEL[name] || ['🔧', name], idx = chat().length;
+    const node = push({who: 'step', icon, label, detail: describe(name, input), result: null});
+    return {done: (out, isErr) => { const e = chat()[idx]; e.result = summarize(name, out, isErr); e.err = isErr; Store.save(); node.replaceWith(nodeFor(e)); }};
+  },
+  approval,
+  usage: u => {
+    used.turns++; used.input += u.input_tokens || 0; used.cached += u.cache_read_input_tokens || 0; used.output += u.output_tokens || 0;
+    $('status').textContent = `이번 대화에서 Claude 호출 ${used.turns}번 · 입력 ${used.input.toLocaleString()} 토큰(캐시 ${used.cached.toLocaleString()}) · 출력 ${used.output.toLocaleString()} 토큰`;
+  },
+};
+async function talk(text) {
+  text = text.trim(); if (!text || ctl || !URL_) return;
+  push({who: 'me', text}); $('sayInput').value = ''; $('quick').innerHTML = '';
+  ctl = new AbortController(); busy(true);
+  try { await WorkAgent.say(text, {url: URL_, Store, ui, signal: ctl.signal}); }
+  finally { ctl = null; busy(false); }
+}
+function busy(on) {
+  $('sendBtn').hidden = on; $('stopBtn').hidden = !on; $('sayInput').disabled = on;
+  if (on) $('status').textContent = '누리가 생각하는 중…';
+}
+$('sayForm').onsubmit = e => { e.preventDefault(); talk($('sayInput').value); };
+$('sayInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); talk($('sayInput').value); } });
+$('stopBtn').onclick = () => {
+  if (ctl) ctl.abort();
+  pending.forEach((resolve, idx) => { chat()[idx].state = 'rejected'; resolve({approved: false, note: '사람이 멈췄습니다.'}); });
+  pending.clear(); Store.save(); renderLog();
+};
+$('quick').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) talk(b.textContent); });
+$('newChat').onclick = () => { if (ctl) return; if (!confirm('대화 기록을 지우고 새로 시작할까요? (할 일·초안 등 처리한 내용은 남습니다)')) return; Store.S.messages = []; Store.S.chat = []; Store.save(); used = {turns: 0, input: 0, cached: 0, output: 0}; $('status').textContent = ''; boot(); };
+$('resetAll').onclick = () => { if (ctl) return; if (!confirm('대화와 처리한 내용을 모두 지우고 처음 상태로 돌릴까요?')) return; Store.reset(); boot(); };
+
+// ---- 작업 공간 ----
+let tab = 'tasks';
+const badge = (t, c = '') => `<span class="badge ${c}">${t}</span>`;
+function renderWs() {
+  const S = Store.S, n = Store.counts();
+  $('cTasks').textContent = n.open; $('cMails').textContent = n.mails; $('cMeetings').textContent = n.meetings;
+  let html = '';
+  if (tab === 'tasks') {
+    const list = S.tasks.map((t, i) => ({...t, no: i + 1})).sort((a, b) => (a.done - b.done) || (a.due || '9999').localeCompare(b.due || '9999'));
+    html = list.map(t => `<li class="${t.done ? 'done' : ''}"><span class="t">${t.no}. ${esc(t.text)}</span><span class="d">${esc(t.assignee || E.UNKNOWN)} · ${t.due ? E.fmt(t.due) : '기한 ' + E.UNKNOWN}</span><span>${t.by === 'ai' ? badge('누리 등록', 'b-ac') : ''}${!t.done && t.due && t.due < Store.TODAY ? badge('기한 지남', 'b-red') : ''}${E.isUnsettled(t) ? badge('미정', 'b-amber') : ''}${t.done ? badge('완료', 'b-teal') : ''}</span></li>`).join('');
+  } else if (tab === 'mails') {
+    html = Store.mails().map(m => { const c = Store.classify(m); return `<li class="${S.closed[m.id] ? 'done' : ''}"><span class="t">${esc(m.subject)}</span><span class="d">${esc(m.fromName)} · ${esc(m.org)}</span><span>${S.sent[m.id] ? badge('보냄', 'b-teal') : S.closed[m.id] ? badge('처리됨', 'b-teal') : c.priority === '긴급' ? badge('긴급', 'b-red') : c.priority === '높음' ? badge('높음', 'b-amber') : ''}${S.drafts[m.id] && !S.sent[m.id] ? badge('초안 있음', 'b-ac') : ''}</span></li>`; }).join('');
+  } else {
+    html = Store.meetings().map(m => `<li class="${S.closed[m.id] ? 'done' : ''}"><span class="t">${esc(Store.titleOf(m))}</span><span class="d">${E.fmt(m.date)}</span><span>${S.closed[m.id] ? badge('처리됨', 'b-teal') : badge('대기', 'b-ac')}</span></li>`).join('');
+  }
+  $('wsBody').innerHTML = `<ul class="wslist">${html || '<li class="d">없음</li>'}</ul>`;
+}
+$('wsTabs').addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (!b) return; tab = b.dataset.tab; [...$('wsTabs').children].forEach(x => x.setAttribute('aria-selected', x === b)); renderWs(); });
+Store.onChange(renderWs);
+
+function renderGbar(msg) {
+  const c = Gmail.cached();
+  if (!Gmail.configured) $('gbar').innerHTML = '<span class="d">📮 가상 메일함 · Gmail 연결 준비 중</span>';
+  else if (!c) $('gbar').innerHTML = `<span class="d">📮 가상 메일함</span><button class="btn sm" id="gOn">Gmail 연결</button>${msg ? `<span class="gmsg">${esc(msg)}</span>` : ''}`;
+  else $('gbar').innerHTML = `<span>📬 <b>${esc(c.email)}</b> ${c.items.length}통</span><button class="btn sm" id="gOff">연결 해제</button>${msg ? `<span class="gmsg">${esc(msg)}</span>` : ''}`;
+  if ($('gOn')) $('gOn').onclick = async () => { $('gOn').disabled = true; $('gOn').textContent = '불러오는 중…'; try { await Gmail.fetchInbox(); renderGbar('실제 받은편지함으로 바꿨어요. 누리에게 "메일 확인해 줘"라고 해 보세요.'); renderWs(); } catch (e) { renderGbar('연결하지 못했어요: ' + e.message + ' (포트폴리오 시연이라 등록된 계정만 연결됩니다)'); } };
+  if ($('gOff')) $('gOff').onclick = () => { Gmail.disconnect(); renderGbar('Gmail 연결을 해제했어요.'); renderWs(); };
+}
+
+function boot() {
+  chat().forEach(e => { if (e.who === 'approval' && e.state === 'pending') e.state = 'expired'; }); // 새로고침 전 승인 대기는 끝난 것으로
+  Store.save();
+  renderLog(); renderWs(); renderGbar();
+  $('quick').innerHTML = chat().length <= 1 ? QUICK.map(q => `<button class="chip">${q}</button>`).join('') : '';
+  if (!URL_) {
+    $('sayInput').disabled = true; $('sendBtn').disabled = true;
+    $('status').innerHTML = 'AI 서버가 아직 연결되지 않아 누리와 대화할 수 없어요. Vercel에 배포하고 <code>agent.js</code>의 <code>VERCEL_URL</code>을 채우면 켜집니다(README의 \'켜는 방법\').';
+  }
+}
+boot();
+</script>
+</body>
+</html>

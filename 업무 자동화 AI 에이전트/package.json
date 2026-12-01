@@ -1,0 +1,15 @@
+{
+  "name": "work-ai-agent",
+  "private": true,
+  "description": "업무 자동화 AI 에이전트: 대화하는 AI 비서(Claude)와 서버 함수(Vercel)",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
+    "zod": "^4.6.7"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}
