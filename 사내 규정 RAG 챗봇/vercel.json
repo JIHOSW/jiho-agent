@@ -1,0 +1,5 @@
+{
+  "functions": {
+    "api/answer.mjs": { "maxDuration": 60, "includeFiles": "{rules.js,rag.js}" }
+  }
+}

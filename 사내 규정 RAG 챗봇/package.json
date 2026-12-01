@@ -1,0 +1,17 @@
+{
+  "name": "rule-bot",
+  "private": true,
+  "description": "사내 규정 RAG 챗봇: 규정 답변 서버 함수(Vercel)와 정적 페이지",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
+    "zod": "^4.6.7"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "eval": "node eval/run.mjs",
+    "eval:ai": "node eval/run.mjs --ai"
+  }
+}
