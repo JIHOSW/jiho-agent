@@ -52,10 +52,11 @@
 | `app.js` | 페이지 공통: 가상 데이터, 저장 상태, 승인 처리, 메뉴·푸터 |
 | `style.css` | 공통 디자인 |
 | `engine.js` | 규칙 엔진: `extractActions`, `classifyMail`, `replyDraft`, `buildWeeklyReport`, AI 결과 검증 `fromAI` |
+| `gmail.js` | Gmail 연동: Google 로그인, 받은편지함 읽기, 회신·공유 메일 발송(브라우저에서 Gmail API 직접 호출) |
 | `api/extract.mjs` | 회의록 AI 추출 서버 함수(Vercel). Claude가 결정사항·할 일·담당·기한·근거를 구조화해 돌려줌 |
 | `package.json` · `vercel.json` | 서버 함수 의존성(`@anthropic-ai/sdk`, `zod`)과 Vercel 설정 |
 | `docs/PRD.md` · `docs/wireframe.html` | 사이트 기획서와 와이어프레임 |
-| `tests/engine.test.mjs` · `tests/api.test.mjs` | 규칙·AI 결과 검증 시험, 서버 함수 시험(가짜 client, 실제 API 호출 없음) |
+| `tests/engine.test.mjs` · `tests/api.test.mjs` · `tests/gmail.test.mjs` | 규칙·AI 결과 검증 시험, 서버 함수 시험(가짜 client), Gmail 메시지 해석·보낼 메일 만들기 시험(실제 API 호출 없음) |
 
 ```bash
 cd "업무 자동화 에이전트" && npm install && npm test
@@ -77,8 +78,25 @@ cd "업무 자동화 에이전트" && npm install && npm test
 - AI 결과는 그대로 믿지 않습니다. 없는 날짜·빈 할 일은 버리고, 팀원 명단에 없는 담당자와 비어 있는 기한은 '확인 필요'로 표시합니다(`engine.js`의 `fromAI`).
 - 호출 비용을 줄이려고 예시 회의록 3건은 AI를 부르지 않고, 직접 넣은 회의록만 한 번 읽어 결과를 브라우저에 저장합니다. 같은 곳에서 1분 6회·1시간 40회를 넘게 부르면 막습니다.
 
+## Gmail 연결하기
+
+메일함에서 **Gmail 연결**을 누르면 내 Gmail 받은편지함(최근 14일, 최대 20통, 프로모션·소셜 제외)을 읽어 분류하고, 승인한 회신·공유 메일을 **Gmail로 보내기**로 실제 발송합니다. 답장은 원래 메일과 같은 스레드로 묶입니다.
+
+- 서버를 거치지 않습니다. 브라우저가 Google 로그인으로 받은 토큰으로 Gmail API를 직접 부르므로 메일 내용이 다른 곳에 저장되지 않습니다.
+- 토큰은 메모리에만(약 1시간), 불러온 메일 목록은 이 탭의 sessionStorage에만 둡니다(탭을 닫으면 사라짐). **연결 해제**를 누르면 목록을 지우고 권한을 돌려줍니다.
+- 보내기 전에 받는 사람·제목을 확인창으로 한 번 더 묻고, 예시 주소(`.example`)로는 보내지 않습니다.
+
+### 설정 (한 번만)
+
+1. [Google Cloud Console](https://console.cloud.google.com)에서 프로젝트를 만들고 **API 및 서비스 → 라이브러리**에서 **Gmail API**를 사용 설정합니다.
+2. **OAuth 동의 화면**: 사용자 유형 *외부*, 앱 이름·지원 메일 입력, 범위에 `gmail.readonly`·`gmail.send` 추가, **테스트 사용자**에 쓸 Gmail 주소를 넣습니다(테스트 모드에서는 여기 넣은 사람만 로그인할 수 있습니다, 최대 100명).
+3. **사용자 인증 정보 → 사용자 인증 정보 만들기 → OAuth 클라이언트 ID** → 애플리케이션 유형 *웹 애플리케이션*, **승인된 JavaScript 원본**에 `https://jihosw.github.io`를 넣습니다(로컬에서 시험하려면 `http://localhost:8080`도).
+4. 만들어진 **클라이언트 ID**(`…apps.googleusercontent.com`)를 `gmail.js`의 `GOOGLE_CLIENT_ID`에 넣고 커밋합니다. 클라이언트 ID는 비밀 값이 아닙니다(클라이언트 보안 비밀번호는 쓰지 않으니 넣지 마세요).
+
+처음 로그인하면 "Google에서 확인하지 않은 앱" 경고가 나옵니다. 테스트 모드 앱이라 정상이며, *고급 → (앱 이름)(으)로 이동*을 눌러 진행합니다. 테스트 사용자 말고 누구나 쓰게 하려면 Google의 앱 검토(메일 읽기 권한은 보안 평가 포함)를 받아야 합니다.
+
 ## 한계
 
 - AI 서버가 연결되지 않으면 규칙으로 읽는데, 규칙은 `@이름`·`11/30까지` 같은 표현만 읽습니다("준호 씨가 맡기로"처럼 쓴 담당자는 놓칩니다).
-- 메일 분류는 아직 규칙입니다.
+- 메일 분류는 아직 규칙입니다. Gmail에서 읽어 온 실제 메일도 같은 규칙으로 분류하므로, 표현이 다양한 실제 메일은 유형·긴급도를 놓칠 수 있습니다.
 - 날짜는 시연 기준일(2026-11-27 금요일)로 고정되어 있습니다.

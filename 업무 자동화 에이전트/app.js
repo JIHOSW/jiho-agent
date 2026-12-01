@@ -2,6 +2,7 @@
 // 규칙(분류·추출·보고서)은 engine.js, 이 파일은 화면과 상태만 다룬다.
 (function () {
   'use strict';
+  const g = window;
   const E = window.WorkEngine;
   const TODAY = '2026-11-27', ME = '이서연', TEAM = '사업지원팀';
   const MEMBERS = ['김민수', '이서연', '박준호', '최유나'];
@@ -50,7 +51,12 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 저장이 막힌 브라우저: 이 페이지 안에서만 유지 */ } };
   const reset = () => { S = fresh(); save(); };
 
-  const items = () => [...S.userItems, ...ITEMS.filter(i => !S.hidden.includes(i.id))];
+  // Gmail을 연결했으면 메일함은 실제 받은편지함(gmail.js가 이 탭에 둔 목록), 아니면 가상 메일
+  const live = () => (g.Gmail && g.Gmail.cached()) || null;
+  const items = () => {
+    const keep = ITEMS.filter(i => !S.hidden.includes(i.id)), inbox = live();
+    return [...S.userItems, ...keep.filter(i => i.kind === '회의록'), ...(inbox ? inbox.items : keep.filter(i => i.kind === '메일'))];
+  };
   const byId = id => items().find(i => i.id === id);
   const meetings = () => items().filter(i => i.kind === '회의록');
   const mails = () => items().filter(i => i.kind === '메일');
@@ -245,7 +251,7 @@
     const label = a.draft ? (it.kind === '회의록' ? `승인: 할 일 ${a.r.actions.length}건 등록 + 메일 준비` : '승인: 회신 준비' + (a.c.task ? ' + 할 일 등록' : '')) : (a.c.type === '광고' ? '광고함으로 이동' : '읽음 처리');
     const addsTask = it.kind === '회의록' ? a.r.actions.length : a.c.task;
     html += `<div class="approvebar">${st
-      ? `<p class="ok">✓ ${esc(st.msg)}</p>${st.to ? `<a class="btn pri" href="${esc(mailtoHref(rc, mailParts(it, st.note)))}">✉ 메일 앱에서 보내기</a><button class="btn sm copyMail">메일 내용 복사</button>` : ''}${addsTask ? '<a class="btn sm" href="tasks.html">할 일 보드에서 보기 →</a>' : ''}${st.to ? `<span class="d">받는 사람: ${esc(st.to.join(', '))}${st.cc && st.cc.length ? ' · 참조: ' + esc(st.cc.join(', ')) : ''}</span>` : ''}`
+      ? `<p class="ok">✓ ${esc(st.msg)}</p>${st.sentAt ? `<p class="ok">✓ Gmail로 보냈습니다 (${new Date(st.sentAt).toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'})})</p>` : st.to ? `${g.Gmail && g.Gmail.configured ? '<button class="btn pri gsend">📨 Gmail로 보내기</button>' : ''}<a class="btn ${g.Gmail && g.Gmail.configured ? '' : 'pri'}" href="${esc(mailtoHref(rc, mailParts(it, st.note)))}">✉ 메일 앱에서 보내기</a><button class="btn sm copyMail">메일 내용 복사</button><p class="rcpt-err gerr" role="alert" hidden></p>` : ''}${addsTask ? '<a class="btn sm" href="tasks.html">할 일 보드에서 보기 →</a>' : ''}${st.to ? `<span class="d">받는 사람: ${esc(st.to.join(', '))}${st.cc && st.cc.length ? ' · 참조: ' + esc(st.cc.join(', ')) : ''}</span>` : ''}`
       : `<button class="btn pri approve">${label}</button><span class="d">${a.draft ? '승인하면 할 일이 등록되고, 메일은 내 메일 앱에서 직접 확인하고 보냅니다' : '승인 전에는 아무것도 바뀌지 않습니다'}</span>`}</div>`;
     const out = box.querySelector('.out');
     out.innerHTML = html;
@@ -257,6 +263,19 @@
     out.querySelectorAll('.more-btn').forEach(more => more.onclick = () => { const o = more.previousElementSibling.classList.toggle('clip') === false; more.textContent = o ? '접기 ▴' : '더보기 ▾'; more.setAttribute('aria-expanded', o); });
     const btn = out.querySelector('.approve');
     if (btn) btn.onclick = () => approveShown(box, it.id, onChange);
+    const gs = out.querySelector('.gsend');
+    if (gs) gs.onclick = async () => {
+      const err = out.querySelector('.gerr'), p = mailParts(it, st.note);
+      const fake = [...st.to, ...(st.cc || [])].filter(x => /\.example$/i.test(x));
+      if (fake.length) { err.textContent = `예시 주소(${fake.join(', ')})로는 보낼 수 없습니다. 승인 전에 받는 사람을 실제 주소로 바꿔야 합니다.`; err.hidden = false; return; }
+      if (!confirm(`Gmail로 실제로 보냅니다.\n\n받는 사람: ${st.to.join(', ')}${st.cc && st.cc.length ? '\n참조: ' + st.cc.join(', ') : ''}\n제목: ${p.subject}`)) return;
+      gs.disabled = true; gs.textContent = '보내는 중…'; err.hidden = true;
+      try {
+        await g.Gmail.send({to: st.to, cc: st.cc || [], subject: p.subject, body: p.body, ...(it.live ? {inReplyTo: it.messageId, threadId: it.threadId} : {})});
+        st.sentAt = Date.now(); save();
+        renderResult(box, it, a, onChange);
+      } catch (e) { err.textContent = '보내지 못했습니다: ' + e.message; err.hidden = false; gs.disabled = false; gs.textContent = '📨 Gmail로 보내기'; }
+    };
     const cp = out.querySelector('.copyMail');
     if (cp) cp.onclick = () => { const p = mailParts(it, st.note); navigator.clipboard.writeText(`받는 사람: ${st.to.join(', ')}${st.cc && st.cc.length ? '\n참조: ' + st.cc.join(', ') : ''}\n제목: ${p.subject}\n\n${p.body}`).then(() => cp.textContent = '복사했습니다', () => cp.textContent = '복사 실패'); };
   }
