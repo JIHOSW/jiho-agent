@@ -21,9 +21,9 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://jihosw.github.io/jiho-agent/rule-bot/"><img src=".github/assets/card-rulebot.svg" width="100%" alt="사내 규정 RAG 챗봇"></a>
+      <a href="https://jihosw.github.io/jiho-agent/rule-agent/"><img src=".github/assets/card-rulebot.svg" width="100%" alt="사내 규정 RAG 에이전트"></a>
       <p align="center">
-        <a href="https://jihosw.github.io/jiho-agent/rule-bot/"><img src="https://img.shields.io/badge/%E2%96%B6%20%EC%8B%9C%EC%97%B0%20%EB%B3%B4%EA%B8%B0-5B54F0?style=for-the-badge" alt="▶ 시연 보기" height="28"></a>&nbsp;<a href="https://jihosw.github.io/jiho-agent/rule-bot/?play=1"><img src="https://img.shields.io/badge/%EA%B0%9C%EC%A0%95%EB%90%9C%20%EA%B7%9C%EC%A0%95-1E293B?style=for-the-badge" alt="개정된 규정 시연" height="28"></a>&nbsp;<a href="https://jihosw.github.io/jiho-agent/rule-bot/eval.html"><img src="https://img.shields.io/badge/%EC%84%B1%EB%8A%A5%2040%EB%AC%B8%ED%95%AD-1E293B?style=for-the-badge" alt="성능 40문항" height="28"></a>&nbsp;<a href="%EC%82%AC%EB%82%B4%20%EA%B7%9C%EC%A0%95%20RAG%20%EC%B1%97%EB%B4%87/"><img src="https://img.shields.io/badge/%ED%8F%B4%EB%8D%94-1E293B?style=for-the-badge&logo=github&logoColor=white" alt="폴더" height="28"></a>
+        <a href="https://jihosw.github.io/jiho-agent/rule-agent/"><img src="https://img.shields.io/badge/%E2%96%B6%20%EC%8B%9C%EC%97%B0%20%EB%B3%B4%EA%B8%B0-5B54F0?style=for-the-badge" alt="▶ 시연 보기" height="28"></a>&nbsp;<a href="https://jihosw.github.io/jiho-agent/rule-agent/?play=1"><img src="https://img.shields.io/badge/%EC%97%AC%EB%9F%AC%20%EB%8B%A8%EA%B3%84%20%2B%20%EA%B3%84%EC%82%B0-1E293B?style=for-the-badge" alt="여러 단계 + 계산 시연" height="28"></a>&nbsp;<a href="https://jihosw.github.io/jiho-agent/rule-agent/eval.html"><img src="https://img.shields.io/badge/%EC%84%B1%EB%8A%A5%2040%EB%AC%B8%ED%95%AD-1E293B?style=for-the-badge" alt="성능 40문항" height="28"></a>&nbsp;<a href="%EC%82%AC%EB%82%B4%20%EA%B7%9C%EC%A0%95%20RAG%20%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8/"><img src="https://img.shields.io/badge/%ED%8F%B4%EB%8D%94-1E293B?style=for-the-badge&logo=github&logoColor=white" alt="폴더" height="28"></a>
       </p>
     </td>
     <td width="50%" valign="top">

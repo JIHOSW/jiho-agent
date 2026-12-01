@@ -84,7 +84,7 @@ h1,h2,h3{letter-spacing:-.02em;line-height:1.3}
 .change{display:flex;gap:8px;align-items:flex-start;padding:10px 14px;margin-bottom:10px;border-radius:14px;background:var(--warn-bg);color:var(--warn);font-size:13.5px}
 .change svg{flex:none;width:16px;height:16px;margin-top:3px}
 .text p{margin:0 0 6px}
-.fresh .text p,.fresh .sources,.fresh .meta{animation:up .45s ease both;animation-delay:var(--d,0s)}
+
 .cite{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin:0 2px;border-radius:7px;border:0;background:var(--accent-soft);color:var(--accent);font-size:11.5px;font-weight:700;vertical-align:2px}
 .cite:hover,.cite.on{background:var(--accent);color:#fff}
 .sources{display:flex;gap:8px;overflow-x:auto;padding:4px 0 6px;margin-top:8px;scrollbar-width:thin}
@@ -182,3 +182,40 @@ mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px}
   .doc{padding:20px}.bar{grid-template-columns:110px 1fr 24px}
   .bubble-me{max-width:88%}
 }
+
+/* 에이전트 작업 기록·되묻기·문의 초안 */
+.trace{border:1px solid var(--line);border-radius:16px;background:var(--card);margin-bottom:10px;overflow:hidden}
+.trace summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;font-size:13.5px;color:var(--ink2);list-style:none}
+.trace summary::-webkit-details-marker{display:none}
+.trace summary .ic{width:22px;height:22px;border-radius:7px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.trace summary .ic svg{width:13px;height:13px}
+.trace summary .pill{margin-left:auto}
+.trace ol{list-style:none;margin:0;padding:4px 14px 12px;position:relative}
+.trace ol::before{content:"";position:absolute;left:25px;top:4px;bottom:22px;width:2px;background:var(--line)}
+.trace li{position:relative;display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:13.5px;animation:up .3s ease both}
+.trace li .ic{flex:none;z-index:1;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.trace li .ic svg{width:13px;height:13px}
+.trace li .grow{flex:1;min-width:0;text-align:left;color:var(--ink2)}
+.trace li .grow b{color:var(--ink);font-weight:600}
+.trace li small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+.trace li .n{font-size:12px;color:var(--muted);white-space:nowrap}
+.trace li.ok .ic{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
+.trace li.bad .ic{background:var(--bad-bg);border-color:transparent;color:var(--bad)}
+.trace li.on .ic{border-color:var(--accent)}
+.trace .link{background:none;border:0;padding:0;font:inherit}
+.trace .link:hover b{color:var(--accent);text-decoration:underline}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(.5);opacity:.4}}
+.fresh .text p,.fresh .sources,.fresh .meta,.fresh .inq,.fresh .replies{animation:up .45s ease both;animation-delay:var(--d,0s)}
+.replies{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.replies button{border:1px solid var(--accent);background:var(--card);color:var(--accent);border-radius:999px;padding:6px 14px;font-weight:600;font-size:13.5px}
+.replies button:hover{background:var(--accent);color:#fff}
+.replies button:disabled{opacity:.45;cursor:default;background:var(--card);color:var(--accent)}
+.inq{padding:16px 18px}
+.inq-h{display:flex;align-items:center;gap:8px}.inq-h svg{width:17px;height:17px;color:var(--accent)}.inq-h .pill{margin-left:auto}
+.field{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:start;margin-top:8px;font-size:14px}
+.field>span{color:var(--muted);padding-top:7px;font-size:13px}.field>b{padding-top:6px;font-weight:600}
+.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:7px 12px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical}
+.field input[readonly],.field textarea[readonly]{background:transparent;border-style:dashed}
+.inq-b{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+@media (max-width:760px){.field{grid-template-columns:1fr;gap:2px}.field>span{padding:0}}

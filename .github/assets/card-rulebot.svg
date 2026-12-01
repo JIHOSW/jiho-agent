@@ -6,8 +6,8 @@
 <text x="566" y="124" fill="#FFFFFF" fill-opacity="0.07" font-size="140" font-weight="800" text-anchor="end">11</text>
 <circle cx="45" cy="45" r="5" fill="#5B54F0"/>
 <text x="60" y="51" fill="#94A3B8" font-size="16" font-weight="700" letter-spacing="1">11 · 개인 기획·구현</text>
-<text x="40" y="120" fill="#FFFFFF" font-size="34" font-weight="800">사내 규정 RAG 챗봇</text>
-<text x="40" y="170" fill="#CBD5E1" font-size="20">조항 단위로 인용하고, 인용이 원문과</text>
-<text x="40" y="200" fill="#CBD5E1" font-size="20">맞는지 코드로 검사하는 규정 챗봇</text>
-<g font-size="15" font-weight="700"><rect x="40" y="244" width="58" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.16"/><text x="69" y="266" fill="#E5E7EB" text-anchor="middle">RAG</text><rect x="108" y="244" width="95" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.16"/><text x="155.5" y="266" fill="#E5E7EB" text-anchor="middle">인용 검사</text><rect x="213" y="244" width="113" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.16"/><text x="269.5" y="266" fill="#E5E7EB" text-anchor="middle">평가 40문항</text></g>
+<text x="40" y="120" fill="#FFFFFF" font-size="34" font-weight="800">사내 규정 RAG 에이전트</text>
+<text x="40" y="170" fill="#CBD5E1" font-size="20">규정을 찾아 읽고 계산·되묻기·부서 문의</text>
+<text x="40" y="200" fill="#CBD5E1" font-size="20">까지 스스로 고르는 RAG 에이전트</text>
+<g font-size="15" font-weight="700"><rect x="40" y="244" width="89" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.16"/><text x="84.5" y="266" fill="#E5E7EB" text-anchor="middle">도구 6개</text><rect x="139" y="244" width="95" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.16"/><text x="186.5" y="266" fill="#E5E7EB" text-anchor="middle">인용 검사</text><rect x="244" y="244" width="95" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.16"/><text x="291.5" y="266" fill="#E5E7EB" text-anchor="middle">사람 승인</text></g>
 </g></svg>

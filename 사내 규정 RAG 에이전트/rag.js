@@ -88,7 +88,7 @@
         if (!cites.length) errors.push(`${i + 1}번째 문장에 인용이 없음`);
         for (const c of cites) {
           const cl = byId[c.id];
-          if (!cl || !retrievedIds.includes(c.id)) errors.push(`검색되지 않은 조항 인용: ${c.id}`);
+          if (!cl || !retrievedIds.includes(c.id)) errors.push(`근거로 받지 않은 조항 인용: ${c.id}`);
           else if (norm(c.quote).length < 4 || !norm(cl.text).includes(norm(c.quote))) errors.push(`원문에 없는 인용 문구: ${c.id} "${c.quote}"`);
         }
       });

@@ -1,14 +1,15 @@
 // 평가: eval/questions.json 40문항을 돌려 결과를 eval/result.js(성능 페이지가 읽음)에 쓴다.
-//   node eval/run.mjs        발췌 모드(AI 없이 검색 + 문장 인용)
-//   node eval/run.mjs --ai   AI 모드(api/answer.mjs와 같은 경로, ANTHROPIC_API_KEY 필요)
+//   node eval/run.mjs        발췌 모드(AI 없이 같은 도구를 정해진 순서로: 검색 → 읽기 → 원문 발췌 답, 없으면 문의 초안)
+//   node eval/run.mjs --ai   AI 에이전트 모드(api/agent.mjs와 같은 루프, ANTHROPIC_API_KEY 필요). 되묻기는 '놓침'으로 센다
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-require('../rules.js'); require('../rag.js');
+require('../rules.js'); require('../rag.js'); require('../tools.js');
 const { items, today } = JSON.parse(readFileSync(new URL('./questions.json', import.meta.url), 'utf8'));
 const useAI = process.argv.includes('--ai');
 const ix = globalThis.RuleRag.build(globalThis.RuleData.RULES, today);
-const { answer } = useAI ? await import('../api/answer.mjs') : {};
+const T = globalThis.RuleTools.create(ix);
+const { agent } = useAI ? await import('../api/agent.mjs') : {};
 
 export function grade(item, res, hitIds) {
   const cited = [...new Set((res.sentences || []).flatMap(s => s.cites.map(c => c.id)))];
@@ -24,9 +25,10 @@ let ms = 0;
 for (const item of items) {
   const t0 = Date.now();
   const hits = ix.search(item.q);
-  let res;
-  if (useAI) { const [status, body] = await answer({ question: item.q }, process.env); if (status !== 200) throw new Error(`${status} ${body.error}`); res = body; }
-  else res = ix.extractive(item.q, hits);
+  let out;
+  if (useAI) { const [status, body] = await agent({ question: item.q }, process.env, null, today); if (status !== 200) throw new Error(`${status} ${body.error}`); out = body; }
+  else out = T.offline(item.q).result;
+  const res = out.kind === 'answer' ? out.answer : { found: false, sentences: [] };
   ms += Date.now() - t0;
   rows.push(grade(item, res, hits.map(h => h.clause.id)));
 }

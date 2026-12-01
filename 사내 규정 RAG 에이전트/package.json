@@ -1,7 +1,7 @@
 {
-  "name": "rule-bot",
+  "name": "rule-agent",
   "private": true,
-  "description": "사내 규정 RAG 챗봇: 규정 답변 서버 함수(Vercel)와 정적 페이지",
+  "description": "사내 규정 RAG 에이전트: 도구를 쓰는 에이전트 서버 함수(Vercel)와 정적 페이지",
   "engines": {
     "node": ">=20"
   },

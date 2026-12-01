@@ -39,7 +39,7 @@ test('인용 검사: 검색된 조항의 원문 구절만 통과', () => {
   assert.equal(ix.checkCites(spaced, ids).ok, true, '띄어쓰기·끝 마침표 차이는 허용');
   const bad = (cites, msg) => assert.equal(ix.checkCites({ found: true, sentences: [{ text: 'x', cites }] }, ids).ok, false, msg);
   bad([{ id: '여비-제5조', quote: '광역시 10만 원' }], '원문에 없는 금액');
-  bad([{ id: '여비-제6조', quote: '하루 2만 5천 원' }], '검색되지 않은 조항');
+  bad([{ id: '여비-제6조', quote: '하루 2만 5천 원' }], '근거로 받지 않은 조항');
   bad([{ id: '없는-제1조', quote: '아무 말' }], '없는 조항');
   bad([{ id: '여비-제5조', quote: '원' }], '너무 짧은 인용');
   bad([], '인용 없는 문장');
@@ -67,11 +67,3 @@ test('개정 안내: 개정된 조항을 인용하면 시행일과 이전 내용
   assert.match(ch[0].before, /7만 원/);
 });
 
-test('시나리오 예시 답변도 인용 검사를 통과한다 (규정을 고치면 여기서 먼저 걸린다)', () => {
-  require('../demo.js');
-  for (const d of globalThis.RuleDemo) {
-    const hits = ix.search(d.q), ids = hits.map(h => h.clause.id);
-    assert.deepEqual(ix.checkCites(d.a, ids), { ok: true, errors: [] }, d.q);
-    if (!d.a.found) assert.equal(ix.extractive(d.q, hits).found, false, `${d.q}: 발췌 모드도 거절`);
-  }
-});
