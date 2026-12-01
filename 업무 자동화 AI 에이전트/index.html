@@ -14,12 +14,15 @@
 <nav class="top" aria-label="머리글"><div class="wrap">
   <a class="brand" href="./"><span class="logo">누리</span>AI 업무 비서</a>
   <div class="menu">
+    <a class="btn sm pri" id="replayBtn" href="?replay">▶ 녹화본 보기</a>
+    <button class="btn sm" id="saveRec" title="지금 대화를 녹화본 파일(JSON)로 내려받기">녹화본 저장</button>
     <button class="btn sm" id="newChat">새 대화</button>
     <button class="btn sm" id="resetAll">처음 상태로</button>
     <a class="btn sm" href="https://jihosw.github.io/jiho-agent/work-agent/" title="사람이 버튼으로 하나씩 처리하는 버전">도구 버전 ↗</a>
   </div>
 </div></nav>
 
+<div class="wrap"><p class="rbanner" id="banner" hidden></p></div>
 <main class="wrap desk">
   <section class="chat" aria-label="누리와 대화">
     <div class="log" id="log" aria-live="polite"></div>
@@ -73,7 +76,7 @@ function nodeFor(e) {
   else if (e.who === 'approval') d.className = 'approval', d.innerHTML = approvalHtml(e);
   return d;
 }
-function push(e) { chat().push(e); Store.save(); const n = nodeFor(e); $('log').appendChild(n); scroll(); return n; }
+function push(e) { chat().push(e); Store.save(); Store.record('push', chat().length - 1); const n = nodeFor(e); $('log').appendChild(n); scroll(); return n; }
 function renderLog() {
   $('log').innerHTML = '';
   if (!chat().length) push({who: 'greet', text: Store.greeting()});
@@ -124,7 +127,7 @@ function approval(req) {
       const entry = chat()[idx], err = node.querySelector('.rcpt-err');
       const split = v => v.split(/[,;\s]+/).map(x => x.trim()).filter(Boolean);
       const r = {to: split(node.querySelector('.to').value), cc: split(node.querySelector('.cc').value), subject: node.querySelector('.subj').value.trim(), body: node.querySelector('.body').value};
-      const finish = (state, result) => { entry.state = state; entry.final = r; Store.save(); node.innerHTML = approvalHtml(entry); pending.delete(idx); resolve(result); };
+      const finish = (state, result) => { entry.state = state; entry.final = r; Store.save(); Store.record('update', idx); node.innerHTML = approvalHtml(entry); pending.delete(idx); resolve(result); };
       if (act === 'no') return finish('rejected', {approved: false});
       const bad = [...r.to, ...r.cc].filter(x => !WorkAgent.EMAIL.test(x)), fake = [...r.to, ...r.cc].filter(x => /\.example$/i.test(x));
       const msg = !r.to.length ? '받는 사람을 한 명 이상 적어 주세요.' : bad.length ? `메일 주소 형식이 아닙니다: ${bad.join(', ')}`
@@ -150,7 +153,7 @@ const ui = {
   step: (name, input) => {
     const [icon, label] = LABEL[name] || ['🔧', name], idx = chat().length;
     const node = push({who: 'step', icon, label, detail: describe(name, input), result: null});
-    return {done: (out, isErr) => { const e = chat()[idx]; e.result = summarize(name, out, isErr); e.err = isErr; Store.save(); node.replaceWith(nodeFor(e)); }};
+    return {done: (out, isErr) => { const e = chat()[idx]; e.result = summarize(name, out, isErr); e.err = isErr; Store.save(); Store.record('update', idx); node.replaceWith(nodeFor(e)); }};
   },
   approval,
   usage: u => {
@@ -177,7 +180,7 @@ $('stopBtn').onclick = () => {
   pending.clear(); Store.save(); renderLog();
 };
 $('quick').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) talk(b.textContent); });
-$('newChat').onclick = () => { if (ctl) return; if (!confirm('대화 기록을 지우고 새로 시작할까요? (할 일·초안 등 처리한 내용은 남습니다)')) return; Store.S.messages = []; Store.S.chat = []; Store.save(); used = {turns: 0, input: 0, cached: 0, output: 0}; $('status').textContent = ''; boot(); };
+$('newChat').onclick = () => { if (ctl) return; if (!confirm('대화 기록을 지우고 새로 시작할까요? (할 일·초안 등 처리한 내용은 남습니다)')) return; Store.S.messages = []; Store.S.chat = []; Store.S.rec = []; Store.save(); used = {turns: 0, input: 0, cached: 0, output: 0}; $('status').textContent = ''; boot(); };
 $('resetAll').onclick = () => { if (ctl) return; if (!confirm('대화와 처리한 내용을 모두 지우고 처음 상태로 돌릴까요?')) return; Store.reset(); boot(); };
 
 // ---- 작업 공간 ----
@@ -209,6 +212,46 @@ function renderGbar(msg) {
   if ($('gOff')) $('gOff').onclick = () => { Gmail.disconnect(); renderGbar('Gmail 연결을 해제했어요.'); renderWs(); };
 }
 
+// ---- 녹화본: 저장(지금 대화를 JSON으로) · 재생(recording.json을 시간 순서대로) ----
+$('saveRec').onclick = () => {
+  const rec = Store.recording();
+  if (!rec || rec.events.length < 3) return alert('녹화할 대화가 아직 없어요. 누리와 대화한 뒤 저장해 주세요.');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(rec, null, 1)], {type: 'application/json'}));
+  a.download = `nuri-recording-${rec.recordedAt.slice(0, 10)}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let stopReplay = false;
+async function replay() {
+  let rec;
+  try { rec = await fetch('recording.json', {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  catch (e) { $('status').textContent = '녹화본(recording.json)을 불러오지 못했어요. 파일로 연 경우에는 재생할 수 없습니다.'; return; }
+  if (!rec || !Array.isArray(rec.events) || !rec.events.length) { $('status').textContent = '녹화본이 비어 있어요.'; return; }
+  document.body.classList.add('replaying');
+  const when = new Date(rec.recordedAt).toLocaleDateString('ko-KR');
+  $('banner').innerHTML = `<b>▶ 녹화본 재생 중</b> <span>${rec.real ? `실제 Claude와 나눈 대화 녹화본 (${esc(when)})` : `<b class="warn-txt">예시 시나리오</b> — 실제 Claude 응답이 아니라 누리가 일하는 흐름을 보여 주는 예시입니다`}${rec.note ? ' · ' + esc(rec.note) : ''}. 저장된 내 데이터는 바뀌지 않아요.</span> <button class="btn sm" id="rpSkip">끝으로 건너뛰기</button> <a class="btn sm" href="./">재생 끝내기</a>`;
+  $('banner').hidden = false;
+  $('sayInput').disabled = true; $('sendBtn').disabled = true; $('quick').innerHTML = '';
+  $('rpSkip').onclick = () => { stopReplay = true; };
+  $('log').innerHTML = '';
+  const nodes = new Map();
+  let prev = 0, last = null;
+  for (const ev of rec.events) {
+    // 실제 간격을 0.35~1.8초로 줄이되, 누리의 말은 읽을 시간을, 승인 카드는 볼 시간을 준다
+    let wait = Math.min(1800, Math.max(350, ev.t - prev));
+    if (last && (last.who === 'nuri' || last.who === 'greet')) wait = Math.max(wait, Math.min(3500, 600 + last.text.length * 25));
+    if (ev.kind === 'update' && ev.entry.who === 'approval') wait = Math.max(wait, 2500);
+    if (!stopReplay) await sleep(wait);
+    prev = ev.t; last = ev.entry;
+    Store.replayState(ev.state);
+    const n = nodeFor(ev.entry);
+    if (ev.kind === 'update' && nodes.has(ev.idx)) nodes.get(ev.idx).replaceWith(n); else $('log').appendChild(n);
+    nodes.set(ev.idx, n); scroll();
+  }
+  $('status').textContent = '녹화본 재생이 끝났어요. 위 배너의 "재생 끝내기"를 누르면 내 화면으로 돌아갑니다.';
+}
+
 function boot() {
   chat().forEach(e => { if (e.who === 'approval' && e.state === 'pending') e.state = 'expired'; }); // 새로고침 전 승인 대기는 끝난 것으로
   Store.save();
@@ -216,10 +259,11 @@ function boot() {
   $('quick').innerHTML = chat().length <= 1 ? QUICK.map(q => `<button class="chip">${q}</button>`).join('') : '';
   if (!URL_) {
     $('sayInput').disabled = true; $('sendBtn').disabled = true;
-    $('status').innerHTML = 'AI 서버가 아직 연결되지 않아 누리와 대화할 수 없어요. Vercel에 배포하고 <code>agent.js</code>의 <code>VERCEL_URL</code>을 채우면 켜집니다(README의 \'켜는 방법\').';
+    $('status').innerHTML = 'AI 서버가 아직 연결되지 않아 누리와 대화할 수 없어요. <a href="?replay">▶ 녹화본으로 누리가 일하는 모습 보기</a> · 켜는 방법은 README의 \'켜는 방법\'.';
   }
 }
 boot();
+if (new URLSearchParams(location.search).has('replay')) replay();
 </script>
 </body>
 </html>

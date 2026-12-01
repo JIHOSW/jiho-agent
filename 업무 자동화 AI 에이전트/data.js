@@ -43,18 +43,20 @@
   // ---- 저장 상태 ----
   // messages: Claude와 주고받은 대화(생각 블록 포함, 손대지 않고 보관), chat: 화면에 그리는 대화 기록
   const KEY = 'work-ai-agent:v1';
-  const fresh = () => ({tasks: SEED_TASKS.map(t => ({...t})), closed: {}, drafts: {}, sent: {}, messages: [], chat: []});
+  const fresh = () => ({tasks: SEED_TASKS.map(t => ({...t})), closed: {}, drafts: {}, sent: {}, messages: [], chat: [], rec: []});
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
   const ok = S && Array.isArray(S.tasks) && Array.isArray(S.messages) && Array.isArray(S.chat) && S.closed && S.drafts && S.sent;
   if (!ok) S = fresh();
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 저장이 막힌 브라우저: 이 페이지에서만 유지 */ } };
+  if (!Array.isArray(S.rec)) S.rec = []; // 녹화 기능 전에 저장된 상태도 그대로 쓴다
+  let replaying = false; // 녹화본 재생 중에는 저장하지 않고, 메일함도 가상 데이터로 고정
+  const save = () => { if (replaying) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 저장이 막힌 브라우저: 이 페이지에서만 유지 */ } };
   const listeners = [];
   const changed = () => { save(); listeners.forEach(f => f()); };
 
   // Gmail을 연결했으면 받은편지함은 실제 메일(gmail.js가 이 탭에 둔 목록)
   const live = () => (g.Gmail && g.Gmail.cached()) || null;
-  const mails = () => (live() ? live().items : MAILS);
+  const mails = () => (!replaying && live() ? live().items : MAILS);
   const meetings = () => MEETINGS;
   const byId = id => [...meetings(), ...mails()].find(i => i.id === id) || null;
   const titleOf = it => it.kind === '회의록' ? it.memo.split('\n')[0].replace(/^\[|\].*$/g, '') : it.subject;
@@ -114,9 +116,30 @@
   const context = () => `[상황] 오늘: ${E.fmt(TODAY)} (${TODAY}) · 나: ${ME} (${TEAM}) · 팀원 명단: ${MEMBERS.join(', ')} · 팀원 메일: ${MEMBERS.map(m => `${m} ${MEMBER_EMAIL[m]}`).join(', ')} · 메일함: ${live() ? 'Gmail 실제 받은편지함' : '가상 메일함(예시 주소)'}`;
   function reset() { S = fresh(); changed(); }
 
+  // ---- 녹화 · 재생 ----
+  // 화면에 나온 장면(대화 기록 한 칸)과 그때의 작업 공간 상태를 시간과 함께 남긴다
+  const snapshot = () => JSON.parse(JSON.stringify({tasks: S.tasks, closed: S.closed, drafts: S.drafts, sent: S.sent}));
+  function record(kind, idx) {
+    if (replaying) return;
+    if (S.rec.length >= 400) return; // shortcut: 한 대화 400장면까지만 녹화, 더 길면 '새 대화'로 끊어서 녹화
+    S.rec.push({t: Date.now(), kind, idx, entry: JSON.parse(JSON.stringify(S.chat[idx])), state: snapshot()});
+    save();
+  }
+  function recording() {
+    if (!S.rec.length) return null;
+    const t0 = S.rec[0].t;
+    return {version: 1, real: true, recordedAt: new Date(t0).toISOString(), events: S.rec.map(e => ({...e, t: e.t - t0}))};
+  }
+  // 재생: 저장된 내 상태는 건드리지 않고 메모리에서만 녹화본 상태로 바꾼다(재생을 마치면 새로고침으로 돌아감)
+  function replayState(state) {
+    replaying = true;
+    S = {...fresh(), ...JSON.parse(JSON.stringify(state))};
+    listeners.forEach(f => f());
+  }
+
   g.Store = {
     E, TODAY, ME, TEAM, MEMBERS, MEMBER_EMAIL,
-    get S() { return S; }, save, changed, onChange: f => listeners.push(f),
+    get S() { return S; }, save, changed, onChange: f => listeners.push(f), record, recording, replayState, get replaying() { return replaying; },
     mails, meetings, byId, titleOf, classify, live,
     addTask, completeTask, setDraft, markDone, recordSent, counts, greeting, context, reset,
   };
