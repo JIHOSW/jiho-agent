@@ -7,18 +7,21 @@
 
 ## 바로 보기
 
-**[▶ 시연 열기](https://jihosw.github.io/jiho-agent/work-agent/)** — 설치 없이 브라우저에서 열립니다. 폴더를 내려받아 `index.html`을 열어도 똑같이 동작합니다(`engine.js`가 같은 폴더에 있어야 합니다).
+**[▶ 시연 열기](https://jihosw.github.io/jiho-agent/work-agent/)** — 설치 없이 브라우저에서 열립니다. 폴더를 통째로 내려받아 `index.html`을 열어도 똑같이 동작합니다.
+
+홈 · 회의록 · 메일함 · 할 일 · 주간보고 5개 페이지로 나뉘어 있고, 한 페이지에서 승인한 할 일이 할 일 보드와 주간보고에 이어집니다. 화면 구성은 [PRD](docs/PRD.md)와 [와이어프레임](https://jihosw.github.io/jiho-agent/work-agent/docs/wireframe.html)에 정리했습니다.
 
 | 시나리오 | 상황 | 에이전트의 처리 | 바로 재생 |
 |---|---|---|---|
-| 1. 주간 영업회의 | 회의 메모 6줄 | 결정사항 2건, 할 일 3건 추출. 담당자·기한이 없는 1건은 '확인 필요'로 남기고 공유 메일 초안 작성 | [▶](https://jihosw.github.io/jiho-agent/work-agent/?play=1) |
-| 2. 세움건설 긴급 메일 | "오늘 중으로 견적서 보내 주실 수 있을까요?" | 요청·긴급으로 분류, 오늘 기한의 회신 초안, 승인하면 내 할 일로 등록 | [▶](https://jihosw.github.io/jiho-agent/work-agent/?play=2) |
-| 3. 한 주 마감 | 회의록 3건과 메일 6건 | 전부 처리·승인한 뒤 완료·진행·기한 지남·다음 주로 나눈 주간업무보고 작성 | [▶](https://jihosw.github.io/jiho-agent/work-agent/?play=3) |
+| 1. 주간 영업회의 | 회의 메모 6줄 | 결정사항 2건, 할 일 3건 추출. 담당자·기한이 없는 1건은 '확인 필요'로 남기고 공유 메일 초안 작성 | [▶](https://jihosw.github.io/jiho-agent/work-agent/meeting.html?play=1) |
+| 2. 세움건설 긴급 메일 | "오늘 중으로 견적서 보내 주실 수 있을까요?" | 요청·긴급으로 분류, 오늘 기한의 회신 초안, 승인하면 내 할 일로 등록 | [▶](https://jihosw.github.io/jiho-agent/work-agent/mail.html?play=2) |
+| 3. 한 주 마감 | 회의록 3건과 메일 6건 | 전부 처리·승인한 뒤 완료·진행·기한 지남·다음 주로 나눈 주간업무보고 작성 | [▶](https://jihosw.github.io/jiho-agent/work-agent/report.html?play=3) |
 
-3번 주간보고에는 **승인한** 회의록·메일의 할 일만 들어갑니다. 업무함에 처리하지 않은 항목이 남아 있으면 보고서 위에 몇 건이 빠졌는지 알려 줍니다.
-왼쪽 아래 **회의 메모 직접 넣기**에 메모를 붙여 넣으면 같은 과정으로 처리합니다(`@이름`, `11/30까지`, `다음 주 월요일까지` 같은 표현을 읽습니다).
+주간보고에는 **승인한** 회의록·메일의 할 일만 들어갑니다. 처리하지 않은 항목이 남아 있으면 보고서 위에 몇 건이 빠졌는지 알려 줍니다.
+회의록 페이지의 **+ 새 회의록**에 메모를 붙여 넣으면 같은 과정으로 처리합니다(`@이름`, `11/30까지`, `다음 주 월요일까지` 같은 표현을 읽습니다).
+처리 상태는 보는 사람 브라우저에만 저장되며, 아래쪽 **시연 초기화**로 처음 상태로 돌아갑니다. 예전 주소(`/work-agent/?play=1~3`)도 해당 페이지로 이어집니다.
 
-![한 주 업무를 처리한 뒤 만든 주간업무보고 화면](docs/demo.png)
+![업무 자동화 에이전트 홈 화면](docs/demo.png)
 
 ## 왜 이 세 가지를 골랐나
 
@@ -45,8 +48,11 @@
 
 | 파일 | 내용 |
 |---|---|
-| `index.html` | 시연 화면(업무함 · 처리 과정 · 팀 할 일) |
+| `index.html` · `meeting.html` · `mail.html` · `tasks.html` · `report.html` | 홈 · 회의록 · 메일함 · 할 일 보드 · 주간보고 페이지 |
+| `app.js` | 페이지 공통: 가상 데이터, 저장 상태, 승인 처리, 메뉴·푸터 |
+| `style.css` | 공통 디자인 |
 | `engine.js` | 규칙 엔진: `extractActions`, `classifyMail`, `replyDraft`, `buildWeeklyReport` |
+| `docs/PRD.md` · `docs/wireframe.html` | 사이트 기획서와 와이어프레임 |
 | `tests/engine.test.mjs` | 규칙 시험 |
 
 ```bash
