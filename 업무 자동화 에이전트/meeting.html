@@ -20,8 +20,8 @@
       <h2>회의록 <span id="cnt"></span></h2>
       <div class="pad">
         <div class="newform" id="newForm">
-          <textarea id="memo" aria-label="회의 메모" rows="6" placeholder="[회의 제목]&#10;- 결정된 내용은 '확정/결정'으로&#10;- 할 일 @이름 11/30까지"></textarea>
-          <div class="actions" style="margin-top:8px"><button class="btn pri" id="addMemo">목록에 추가</button><span class="d">@이름, 11/30까지, 다음 주 월요일까지 같은 표현을 읽습니다</span></div>
+          <textarea id="memo" aria-label="회의 메모" rows="6" placeholder="[회의 제목]&#10;평소 쓰듯 적어도 됩니다. 예: 준호 씨가 견적서를 수요일까지 정리해서 보내기로 함"></textarea>
+          <div class="actions" style="margin-top:8px"><button class="btn pri" id="addMemo">목록에 추가</button><span class="d" id="aiHint"></span></div>
         </div>
         <div id="list"></div>
       </div>
@@ -50,7 +50,15 @@ function renderList() {
 const open = (id, fast) => { $('detailTitle').textContent = titleOf(App.byId(id)); const p = showItem(box, id, {fast, onChange: renderList}); renderList(); return p; };
 $('list').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) open(b.dataset.id); });
 $('newBtn').onclick = () => { const f = $('newForm'), o = !f.classList.contains('open'); f.classList.toggle('open', o); $('newBtn').setAttribute('aria-expanded', o); if (o) $('memo').focus(); };
-$('addMemo').onclick = () => { const v = $('memo').value.trim(); if (!v) return; const it = App.addMemo(v); $('memo').value = ''; App.renderNav(); open(it.id); };
+$('addMemo').onclick = async () => {
+  const v = $('memo').value.trim(); if (!v) return;
+  if (v.length > App.MAX_MEMO) { alert(`회의 메모는 ${App.MAX_MEMO}자까지 넣을 수 있습니다. (지금 ${v.length}자)`); return; }
+  const btn = $('addMemo'); btn.disabled = true; btn.textContent = App.AI_URL ? 'AI가 읽는 중…' : '추가 중…';
+  if (App.AI_URL) { box.dataset.id = ''; box.innerHTML = '<div class="empty"><b>AI(Claude)가 회의 메모를 읽고 있어요</b>담당자·기한·근거를 찾는 데 10~30초쯤 걸립니다.</div>'; }
+  try { const it = await App.addMemo(v); $('memo').value = ''; App.renderNav(); open(it.id); }
+  finally { btn.disabled = false; btn.textContent = '목록에 추가'; }
+};
+$('aiHint').textContent = App.AI_URL ? 'AI(Claude)가 자연스러운 문장에서 담당자·기한을 찾습니다' : 'AI 서버가 연결되지 않아 규칙으로 읽습니다(@이름, 11/30까지 같은 표현)';
 renderList();
 (async () => {
   if (App.play === '1') { await wait(300); await open('m1'); await wait(900); if (box.dataset.id === 'm1') box.querySelector('.approve').click(); }
