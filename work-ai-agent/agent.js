@@ -5,7 +5,7 @@
   'use strict';
   // AI 서버 주소: Vercel에서 열면 같은 서버의 api/agent, GitHub Pages에서 열면 VERCEL_URL의 API.
   // Vercel 배포 주소가 정해지면 채운다. 예: 'https://work-ai-agent.vercel.app/'
-  const VERCEL_URL = '';
+  const VERCEL_URL = 'https://jiho-agent-work-ai-agent.vercel.app/';
   const URL_ = !g.location || !g.location.protocol.startsWith('http') ? ''
     : g.location.hostname.endsWith('github.io') ? (VERCEL_URL && VERCEL_URL + 'api/agent') : 'api/agent';
   const MAX_STEPS = 15; // 사람 말 하나에 Claude에게 묻는 횟수 상한(무한 반복 방지)

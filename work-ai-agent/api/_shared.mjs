@@ -1,7 +1,7 @@
 // 서버 함수 공통: 호출 제한, CORS, Claude 클라이언트, SDK 오류 → 응답. (이름이 _로 시작해 Vercel이 주소로 내보내지 않는다)
 import Anthropic from '@anthropic-ai/sdk';
 
-export const MODEL = 'claude-opus-5-5';
+export const MODEL = 'claude-haiku-5-5'; // 비용: 입력 100만 토큰당 0.10달러(Opus 5.5의 약 1/40)
 
 // 같은 곳에서 짧은 시간에 너무 많이 부르면 막는다.
 // shortcut: 서버 인스턴스 메모리에 세므로 인스턴스가 여러 개면 합산되지 않음 → 공개 트래픽이 많아지면 KV 저장소로

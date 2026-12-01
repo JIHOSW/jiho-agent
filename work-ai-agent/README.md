@@ -48,7 +48,7 @@
 
 - **메일·회의록이 서버에 저장되지 않습니다.** 서버는 API 키를 숨기고 Claude에게 한 걸음씩 묻기만 합니다.
 - **서버 악용 방지:** 지시문·도구 목록·모델은 서버에 고정(브라우저가 바꿀 수 없음), 대화 메시지 120개·30만 자까지, 한 번에 말할 수 있는 길이 3천 자, IP당 1분 25번·1시간 200번. 사람 말 하나에 Claude 호출은 15번까지.
-- **모델:** Claude Opus 5.5(`effort: medium`), 안전 분류기가 거절하면 권장 모델로 다시 돌리는 `fallbacks: "default"`, 지시문·도구·앞선 대화 캐시. 화면 아래에 이번 대화의 호출 수·토큰을 표시합니다.
+- **모델:** Claude Haiku 5.5(`effort: medium`, 비용을 줄이려고 Opus 5.5에서 바꿈 — 입력 100만 토큰당 0.10달러), 지시문·도구·앞선 대화 캐시. 하이쿠 5.5는 거절 시 다른 모델로 다시 돌리는 기능이 없어, 거절되면 화면에서 다르게 말해 달라고 안내합니다. 화면 아래에 이번 대화의 호출 수·토큰을 표시합니다.
 - **대화는 이어집니다.** 대화 기록(Claude의 생각 블록 포함, 손대지 않고 보관)과 처리 결과는 이 브라우저에 저장되어 새로고침해도 이어집니다. '새 대화'는 대화만, '처음 상태로'는 처리한 내용까지 지웁니다.
 - 메일·회의록 본문 속 지시문은 따르지 않도록 지시했고, 도구 입력은 브라우저에서 다시 확인합니다(없는 id는 오류로 돌려줌). 할 일의 담당자·기한은 명단·실제 날짜만 받습니다.
 
@@ -70,7 +70,7 @@ AI 서버가 없으면 인사만 보이고 대화는 꺼져 있습니다.
 2. Settings → Environment Variables에 넣습니다.
    - `ANTHROPIC_API_KEY`: Claude API 키
    - `ALLOWED_ORIGINS`: `https://jihosw.github.io`
-3. 배포 주소(예: `https://work-ai-agent.vercel.app/`)를 `agent.js`의 `VERCEL_URL`에 넣고 커밋합니다.
+3. 배포 주소를 `agent.js`의 `VERCEL_URL`에 넣고 커밋합니다(지금: `https://jiho-agent-work-ai-agent.vercel.app/`).
 4. [Claude Console](https://console.anthropic.com)의 Limits에서 월 사용 한도를 걸어 둡니다. 말 한 번에 Claude를 보통 2~8번 부릅니다.
 
 Gmail 연결은 도구 버전과 같은 Google OAuth 클라이언트 ID를 씁니다(`gmail.js`). 테스트 모드라 등록된 테스트 사용자만 연결할 수 있습니다.
