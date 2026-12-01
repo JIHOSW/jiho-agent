@@ -110,3 +110,19 @@ test('AI 결과 검증: 없는 날짜·빈 할 일은 버리고 명단 밖 담�
   assert.equal(r.actions[0].source, '12/1 주간 회의');
   assert.deepEqual(E.fromAI(null, { members }).actions, []);
 });
+
+test('규칙: @ 없이 쓴 담당자(이름·이름+호칭)와 요일만 쓴 기한', () => {
+  assert.equal(E.parseDue('수요일까지', '2026-11-30'), '2026-12-02');
+  assert.equal(E.parseDue('월요일까지', '2026-11-30'), '2026-12-07'); // 같은 요일이면 다음 주
+  const r = E.extractActions(`[12/1 회의]
+준호 씨가 견적서를 수요일까지 다시 정리해서 보내기로 했다.
+서연 매니저는 한빛물류에 일정 확인 메일을 보내야 한다.
+김민수 팀장이 예산안 검토
+내년 계획은 1월에 다시 논의하기로 했다.`, { members, today: '2026-11-30' });
+  assert.deepEqual(r.decisions, ['내년 계획은 1월에 다시 논의하기로 했다.']);
+  assert.deepEqual(r.actions.map(a => [a.text, a.assignee, a.due]), [
+    ['견적서를 다시 정리해서 보내기로 했다.', '박준호', '2026-12-02'],
+    ['한빛물류에 일정 확인 메일을 보내야 한다.', '이서연', null],
+    ['예산안 검토', '김민수', null],
+  ]);
+});

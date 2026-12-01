@@ -6,6 +6,8 @@
   const TODAY = '2026-11-27', ME = '이서연', TEAM = '사업지원팀';
   const MEMBERS = ['김민수', '이서연', '박준호', '최유나'];
   const VIP = ['한빛물류', '세움건설'];
+  // 가상 메일 주소(.example은 실제로 쓰이지 않는 예시용 도메인)
+  const MEMBER_EMAIL = {'김민수': 'minsu.kim@nuriworks.example', '이서연': 'seoyeon.lee@nuriworks.example', '박준호': 'junho.park@nuriworks.example', '최유나': 'yuna.choi@nuriworks.example'};
 
   const ITEMS = [
     {id:'m1', kind:'회의록', date:'2026-11-24', memo:`[11/24 주간 영업회의] 참석: 김민수, 이서연, 박준호
@@ -23,12 +25,12 @@
 - 서버 점검 공지 메일 발송 @김민수 내일까지
 - 비용 절감안 정리 @정우성 12/3까지
 - 업무 툴 교체는 내년에 다시 논의하기로 함`},
-    {id:'e1', kind:'메일', org:'세움건설', fromName:'최현우 과장', subject:'수정 견적서 긴급 요청', body:'오늘 중으로 수정 견적서 보내 주실 수 있을까요? 내일 오전에 내부 보고가 있습니다.'},
-    {id:'e2', kind:'메일', org:'한빛물류', fromName:'정다은 대리', subject:'사용자 교육 자료 요청', body:'지난번 말씀하신 사용자 교육 자료 보내 주세요.'},
-    {id:'e3', kind:'메일', org:'그린푸드', fromName:'한지민 팀장', subject:'다음 주 미팅 일정 조율', body:'다음 주 화요일이나 수요일 오후에 미팅 가능할까요?'},
-    {id:'e4', kind:'메일', org:'경영지원팀', fromName:'오민지 매니저', subject:'11월 법인카드 사용 내역 제출', body:'12월 3일까지 영수증과 함께 제출 부탁드립니다.'},
-    {id:'e5', kind:'메일', org:'클라우드툴', fromName:'클라우드툴', subject:'(광고) 오늘까지 연간 구독 40% 할인', body:'지금 가입하면 할인 혜택! 수신거부는 하단 링크.'},
-    {id:'e6', kind:'메일', org:'모노랩', fromName:'윤도현 책임', subject:'서비스 도입 결과 공유드립니다', body:'지난달 도입한 문서관리 서비스 사용 결과를 공유드립니다. 참고 부탁드립니다.'},
+    {id:'e1', kind:'메일', org:'세움건설', fromName:'최현우 과장', fromEmail:'hyunwoo.choi@seum.example', subject:'수정 견적서 긴급 요청', body:'오늘 중으로 수정 견적서 보내 주실 수 있을까요? 내일 오전에 내부 보고가 있습니다.'},
+    {id:'e2', kind:'메일', org:'한빛물류', fromName:'정다은 대리', fromEmail:'daeun.jung@hanbit.example', subject:'사용자 교육 자료 요청', body:'지난번 말씀하신 사용자 교육 자료 보내 주세요.'},
+    {id:'e3', kind:'메일', org:'그린푸드', fromName:'한지민 팀장', fromEmail:'jimin.han@greenfood.example', subject:'다음 주 미팅 일정 조율', body:'다음 주 화요일이나 수요일 오후에 미팅 가능할까요?'},
+    {id:'e4', kind:'메일', org:'경영지원팀', fromName:'오민지 매니저', fromEmail:'minji.oh@nuriworks.example', subject:'11월 법인카드 사용 내역 제출', body:'12월 3일까지 영수증과 함께 제출 부탁드립니다.'},
+    {id:'e5', kind:'메일', org:'클라우드툴', fromName:'클라우드툴', fromEmail:'promo@cloudtool.example', subject:'(광고) 오늘까지 연간 구독 40% 할인', body:'지금 가입하면 할인 혜택! 수신거부는 하단 링크.'},
+    {id:'e6', kind:'메일', org:'모노랩', fromName:'윤도현 책임', fromEmail:'dohyun.yoon@monolab.example', subject:'서비스 도입 결과 공유드립니다', body:'지난달 도입한 문서관리 서비스 사용 결과를 공유드립니다. 참고 부탁드립니다.'},
   ];
   // 이번 주 초에 이미 있던 할 일
   const SEED_TASKS = [
@@ -87,20 +89,37 @@
     return {c, draft: E.replyDraft(it, c, ME)};
   }
 
-  // 승인: 할 일 등록 + 발송 처리 기록. note는 사용자가 고친 초안(없으면 원래 초안)
-  function approve(id, note) {
+  // 승인: 할 일 등록 + 받는 사람·초안 기록(실제 발송 없음). note는 사용자가 고친 초안(없으면 원래 초안)
+  // ---- 받는 사람 · 메일 앱으로 보내기 ----
+  // 실제 발송은 하지 않는다. 승인하면 받는 사람·제목·본문을 채운 mailto 링크로 사용자의 메일 앱을 연다.
+  const EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
+  const splitEmails = v => String(v || '').split(/[,;\s]+/).map(x => x.trim()).filter(Boolean);
+  function defaultRcpt(it) {
+    if (it.kind !== '회의록') return {to: it.fromEmail ? [it.fromEmail] : [], cc: []};
+    const m = it.memo.match(/참석\s*[:：]\s*([^\n]+)/);
+    const names = m ? m[1].split(/[,、·\s]+/).filter(n => MEMBER_EMAIL[n]) : MEMBERS;
+    return {to: (names.length ? names : MEMBERS).filter(n => n !== ME).map(n => MEMBER_EMAIL[n]), cc: []};
+  }
+  function mailParts(it, note) {
+    if (it.kind !== '회의록') return {subject: 'RE: ' + it.subject, body: note};
+    const lines = note.split('\n');
+    return /^제목\s*:/.test(lines[0]) ? {subject: lines[0].replace(/^제목\s*:\s*/, ''), body: lines.slice(1).join('\n').trim()} : {subject: `[회의 결과 공유] ${titleOf(it)}`, body: note};
+  }
+  const mailtoHref = (r, p) => `mailto:${r.to.map(encodeURIComponent).join(',')}?` + [r.cc.length ? 'cc=' + r.cc.map(encodeURIComponent).join(',') : '', 'subject=' + encodeURIComponent(p.subject), 'body=' + encodeURIComponent(p.body)].filter(Boolean).join('&');
+
+  function approve(id, note, rcpt) {
     const it = byId(id);
     if (!it || S.closed[id]) return null;
     const a = analyze(it);
     let msg;
     if (it.kind === '회의록') {
-      S.tasks.push(...a.r.actions.map(x => ({...x})));
-      msg = `할 일 ${a.r.actions.length}건을 팀 목록에 등록하고 공유 메일을 발송 처리했습니다.`;
+      S.tasks.push(...a.r.actions.map(x => ({...x, addedAt: Date.now()})));
+      msg = `할 일 ${a.r.actions.length}건을 팀 할 일 보드에 등록했습니다. 공유 메일은 아래 버튼으로 메일 앱에서 보내세요.`;
     } else if (a.c.task) {
-      S.tasks.push({...a.c.task, assignee: ME});
-      msg = '회신을 발송 처리하고 내 할 일로 등록했습니다.';
-    } else msg = a.draft ? '회신을 발송 처리했습니다.' : a.c.type === '광고' ? '광고함으로 옮겼습니다.' : '읽음 처리했습니다.';
-    S.closed[id] = {note: note == null ? a.draft : note, msg};
+      S.tasks.push({...a.c.task, assignee: ME, addedAt: Date.now()});
+      msg = '내 할 일로 등록했습니다. 회신은 아래 버튼으로 메일 앱에서 보내세요.';
+    } else msg = a.draft ? '회신 준비가 끝났습니다. 아래 버튼으로 메일 앱에서 보내세요.' : a.c.type === '광고' ? '광고함으로 옮겼습니다.' : '읽음 처리했습니다.';
+    S.closed[id] = {note: note == null ? a.draft : note, msg, ...(a.draft ? rcpt || defaultRcpt(it) : {})};
     save();
     return msg;
   }
@@ -142,12 +161,12 @@
         [`결정사항 ${a.r.decisions.length}건`, ai ? '정해진 사실, 누가 해야 할 일이 아닌 것' : "'확정·결정·하기로' 표현이 있고 담당자가 없는 줄"],
         [`할 일 ${a.r.actions.length}건`, ai ? '누군가 해야 하는 일 · 표 아래에 원문 근거' : "'@이름'이나 기한이 있거나, '작성·발송·검토' 같은 행동 표현이 있는 줄"],
         [holes ? `빈 항목 ${holes}건 → '${E.UNKNOWN}'` : '담당자·기한 모두 확인', holes ? '담당자나 기한을 추측하지 않고 비워 둡니다' : '모든 할 일에 담당자와 기한이 있습니다'],
-        ['공유 메일 초안 작성', '승인하면 할 일이 팀 목록에 등록되고 메일이 발송 처리됩니다'],
+        ['공유 메일 초안 작성', '받는 사람을 정하고 승인하면 할 일이 등록되고, 메일 앱으로 보냅니다'],
       ];
     }
     const c = a.c, s = [['유형 판단: ' + c.type, c.typeReason || '눈에 띄는 표현이 없어 참조로 분류'], ['긴급도: ' + c.priority, c.reasons.join(' · ') || (c.priority === '낮음' ? '회신이 필요 없는 메일' : '긴급 표현·주요 고객사 아님')]];
     if (c.type === '요청') s.push(c.due ? ['기한: ' + E.fmt(c.due), '본문에서 읽은 날짜'] : ['기한: 없음 → 회신에서 묻기', '기한을 추측하지 않습니다']);
-    s.push(c.needsReply ? ['회신 초안 작성', c.task ? '승인하면 회신이 발송 처리되고 할 일로 등록됩니다' : '승인하면 회신이 발송 처리됩니다'] : ['회신 불필요', c.type === '광고' ? '광고함으로 옮깁니다' : '읽음 처리만 합니다']);
+    s.push(c.needsReply ? ['회신 초안 작성', c.task ? '승인하면 할 일로 등록되고, 회신은 메일 앱으로 보냅니다' : '승인하면 회신을 메일 앱으로 보냅니다'] : ['회신 불필요', c.type === '광고' ? '광고함으로 옮깁니다' : '읽음 처리만 합니다']);
     return s;
   }
 
@@ -186,6 +205,8 @@
 
   function renderResult(box, it, a, onChange) {
     const st = closed(it.id);
+    const rc = st && st.to ? {to: st.to, cc: st.cc || []} : defaultRcpt(it);
+    const rcpt = a.draft ? `<div class="rcpt"><label><span>받는 사람</span><input class="to" ${st ? 'readonly' : ''} value="${esc(rc.to.join(', '))}" placeholder="name@company.com, 쉼표로 여러 명" aria-label="받는 사람"></label><label><span>참조</span><input class="cc" ${st ? 'readonly' : ''} value="${esc(rc.cc.join(', '))}" placeholder="(선택)" aria-label="참조"></label><p class="rcpt-err" role="alert" hidden></p></div>` : '';
     const draft = a.draft ? `<textarea class="draft" ${st ? 'readonly' : ''} aria-label="초안">${esc(st ? st.note : a.draft)}</textarea>` : '';
     let html = '';
     if (it.kind === '회의록') {
@@ -197,19 +218,19 @@
       html += warn + `<div class="tabbar"><div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${k === cur}">${l}</button>`).join('')}</div>${by}</div>`
         + `<section class="panel" data-panel="acts" ${cur === 'acts' ? '' : 'hidden'}>${holes ? `<p class="hint">담당자나 기한을 알 수 없는 ${holes}건은 추측하지 않고 <span class="miss">${E.UNKNOWN}</span>으로 남겼습니다.</p>` : ''}<ul class="acts">${r.actions.map(actCard).join('') || '<li class="none">뽑은 할 일이 없습니다</li>'}</ul></section>`
         + `<section class="panel" data-panel="dec" ${cur === 'dec' ? '' : 'hidden'}><ul class="decs">${r.decisions.map(d => `<li>${esc(d)}</li>`).join('') || '<li class="none">결정사항이 없습니다</li>'}</ul></section>`
-        + `<section class="panel" data-panel="mail" ${cur === 'mail' ? '' : 'hidden'}><p class="hint">위 할 일·결정사항으로 <b>정해진 양식에 맞춰 자동으로 채운 초안</b>입니다(AI가 쓴 글이 아님). 보내기 전에 고칠 수 있습니다.</p>${draft}</section>`
+        + `<section class="panel" data-panel="mail" ${cur === 'mail' ? '' : 'hidden'}><p class="hint">위 할 일·결정사항으로 <b>정해진 양식에 맞춰 자동으로 채운 초안</b>입니다(AI가 쓴 글이 아님). 받는 사람과 내용을 고친 뒤 승인하세요.</p>${rcpt}${draft}</section>`
         + `<section class="panel" data-panel="src" ${cur === 'src' ? '' : 'hidden'}>${srcBlock(it.memo)}</section>`;
     } else {
       const why = [a.c.typeReason, ...a.c.reasons].filter(Boolean);
       if (why.length) html += `<p class="hint">판단 근거: ${why.map(esc).join(' · ')}</p>`;
       html += srcBlock(`보낸 사람: ${it.fromName} (${it.org})\n제목: ${it.subject}\n\n${it.body}`);
-      if (draft) html += `<p class="sec">회신 초안 · 정해진 양식으로 자동 작성 (고칠 수 있음)</p>${draft}`;
+      if (draft) html += `<p class="sec">회신 초안 · 정해진 양식으로 자동 작성 (고칠 수 있음)</p>${rcpt}${draft}`;
     }
-    const label = a.draft ? (it.kind === '회의록' ? `승인: 할 일 ${a.r.actions.length}건 등록 + 공유 메일 발송` : '승인: 회신 발송' + (a.c.task ? ' + 할 일 등록' : '')) : (a.c.type === '광고' ? '광고함으로 이동' : '읽음 처리');
+    const label = a.draft ? (it.kind === '회의록' ? `승인: 할 일 ${a.r.actions.length}건 등록 + 메일 준비` : '승인: 회신 준비' + (a.c.task ? ' + 할 일 등록' : '')) : (a.c.type === '광고' ? '광고함으로 이동' : '읽음 처리');
     const addsTask = it.kind === '회의록' ? a.r.actions.length : a.c.task;
     html += `<div class="approvebar">${st
-      ? `<p class="ok">✓ ${esc(st.msg)}</p>${addsTask ? '<a class="btn sm" href="tasks.html">할 일 보드에서 보기 →</a>' : ''}`
-      : `<button class="btn pri approve">${label}</button><span class="d">승인 전에는 아무것도 보내거나 등록하지 않습니다</span>`}</div>`;
+      ? `<p class="ok">✓ ${esc(st.msg)}</p>${st.to ? `<a class="btn pri" href="${esc(mailtoHref(rc, mailParts(it, st.note)))}">✉ 메일 앱에서 보내기</a><button class="btn sm copyMail">메일 내용 복사</button>` : ''}${addsTask ? '<a class="btn sm" href="tasks.html">할 일 보드에서 보기 →</a>' : ''}${st.to ? `<span class="d">받는 사람: ${esc(st.to.join(', '))}${st.cc && st.cc.length ? ' · 참조: ' + esc(st.cc.join(', ')) : ''}</span>` : ''}`
+      : `<button class="btn pri approve">${label}</button><span class="d">${a.draft ? '승인하면 할 일이 등록되고, 메일은 내 메일 앱에서 직접 확인하고 보냅니다' : '승인 전에는 아무것도 바뀌지 않습니다'}</span>`}</div>`;
     const out = box.querySelector('.out');
     out.innerHTML = html;
     out.querySelectorAll('[role=tab]').forEach(t => t.onclick = () => {
@@ -220,12 +241,28 @@
     out.querySelectorAll('.more-btn').forEach(more => more.onclick = () => { const o = more.previousElementSibling.classList.toggle('clip') === false; more.textContent = o ? '접기 ▴' : '더보기 ▾'; more.setAttribute('aria-expanded', o); });
     const btn = out.querySelector('.approve');
     if (btn) btn.onclick = () => approveShown(box, it.id, onChange);
+    const cp = out.querySelector('.copyMail');
+    if (cp) cp.onclick = () => { const p = mailParts(it, st.note); navigator.clipboard.writeText(`받는 사람: ${st.to.join(', ')}${st.cc && st.cc.length ? '\n참조: ' + st.cc.join(', ') : ''}\n제목: ${p.subject}\n\n${p.body}`).then(() => cp.textContent = '복사했습니다', () => cp.textContent = '복사 실패'); };
   }
 
   // 화면에 열린 항목일 때만 고친 초안을 가져와 승인
   function approveShown(box, id, onChange) {
-    const ta = box.dataset.id === id ? box.querySelector('textarea.draft') : null;
-    approve(id, ta ? ta.value : null);
+    const shown = box.dataset.id === id;
+    const ta = shown ? box.querySelector('textarea.draft') : null;
+    let rcpt = null;
+    if (shown && box.querySelector('.rcpt')) {
+      const to = splitEmails(box.querySelector('input.to').value), cc = splitEmails(box.querySelector('input.cc').value);
+      const bad = [...to, ...cc].filter(x => !EMAIL.test(x));
+      const err = !to.length ? '받는 사람을 한 명 이상 적어 주세요.' : bad.length ? `메일 주소 형식이 아닙니다: ${bad.join(', ')}` : '';
+      if (err) {
+        const tab = box.querySelector('[data-tab=mail]'); if (tab) tab.click();
+        const e = box.querySelector('.rcpt-err'); e.textContent = err; e.hidden = false;
+        box.querySelector(!to.length || bad.some(b => to.includes(b)) ? 'input.to' : 'input.cc').focus();
+        return;
+      }
+      rcpt = {to, cc};
+    }
+    approve(id, ta ? ta.value : null, rcpt);
     if (box.dataset.id === id) renderResult(box, byId(id), analyze(byId(id)), onChange);
     renderNav();
     if (onChange) onChange();
