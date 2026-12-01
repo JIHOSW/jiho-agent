@@ -70,7 +70,7 @@ AI 서버가 없으면 인사만 보이고 대화는 꺼져 있습니다.
 2. Settings → Environment Variables에 넣습니다.
    - `ANTHROPIC_API_KEY`: Claude API 키
    - `ALLOWED_ORIGINS`: `https://jihosw.github.io`
-3. 배포 주소(예: `https://work-ai-agent.vercel.app/`)를 `agent.js`의 `VERCEL_URL`에 넣고 커밋합니다.
+3. 배포 주소를 `agent.js`의 `VERCEL_URL`에 넣고 커밋합니다(지금: `https://jiho-agent-work-ai-agent.vercel.app/`).
 4. [Claude Console](https://console.anthropic.com)의 Limits에서 월 사용 한도를 걸어 둡니다. 말 한 번에 Claude를 보통 2~8번 부릅니다.
 
 Gmail 연결은 도구 버전과 같은 Google OAuth 클라이언트 ID를 씁니다(`gmail.js`). 테스트 모드라 등록된 테스트 사용자만 연결할 수 있습니다.
