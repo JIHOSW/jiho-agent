@@ -228,8 +228,10 @@
   function renderResult(box, it, a, onChange) {
     const st = closed(it.id);
     const rc = st && st.to ? {to: st.to, cc: st.cc || []} : defaultRcpt(it);
-    const rcpt = a.draft ? `<div class="rcpt"><label><span>받는 사람</span><input class="to" ${st ? 'readonly' : ''} value="${esc(rc.to.join(', '))}" placeholder="name@company.com, 쉼표로 여러 명" aria-label="받는 사람"></label><label><span>참조</span><input class="cc" ${st ? 'readonly' : ''} value="${esc(rc.cc.join(', '))}" placeholder="(선택)" aria-label="참조"></label><p class="rcpt-err" role="alert" hidden></p></div>` : '';
-    const draft = a.draft ? `<textarea class="draft" ${st ? 'readonly' : ''} aria-label="초안">${esc(st ? st.note : a.draft)}</textarea>` : '';
+    // 받는 사람·본문은 실제로 보내기 전까지 고칠 수 있다(승인 뒤에도)
+    const lock = st && st.sentAt ? 'readonly' : '';
+    const rcpt = a.draft ? `<div class="rcpt"><label><span>받는 사람</span><input class="to" ${lock} value="${esc(rc.to.join(', '))}" placeholder="name@company.com, 쉼표로 여러 명" aria-label="받는 사람"></label><label><span>참조</span><input class="cc" ${lock} value="${esc(rc.cc.join(', '))}" placeholder="(선택)" aria-label="참조"></label><p class="rcpt-err" role="alert" hidden></p></div>` : '';
+    const draft = a.draft ? `<textarea class="draft" ${lock} aria-label="초안">${esc(st ? st.note : a.draft)}</textarea>` : '';
     let html = '';
     if (it.kind === '회의록') {
       const r = a.r, holes = r.actions.filter(x => x.missing.length).length;
@@ -251,7 +253,7 @@
     const label = a.draft ? (it.kind === '회의록' ? `승인: 할 일 ${a.r.actions.length}건 등록 + 메일 준비` : '승인: 회신 준비' + (a.c.task ? ' + 할 일 등록' : '')) : (a.c.type === '광고' ? '광고함으로 이동' : '읽음 처리');
     const addsTask = it.kind === '회의록' ? a.r.actions.length : a.c.task;
     html += `<div class="approvebar">${st
-      ? `<p class="ok">✓ ${esc(st.msg)}</p>${st.sentAt ? `<p class="ok">✓ Gmail로 보냈습니다 (${new Date(st.sentAt).toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'})})</p>` : st.to ? `${g.Gmail && g.Gmail.configured ? '<button class="btn pri gsend">📨 Gmail로 보내기</button>' : ''}<a class="btn ${g.Gmail && g.Gmail.configured ? '' : 'pri'}" href="${esc(mailtoHref(rc, mailParts(it, st.note)))}">✉ 메일 앱에서 보내기</a><button class="btn sm copyMail">메일 내용 복사</button><p class="rcpt-err gerr" role="alert" hidden></p>` : ''}${addsTask ? '<a class="btn sm" href="tasks.html">할 일 보드에서 보기 →</a>' : ''}${st.to ? `<span class="d">받는 사람: ${esc(st.to.join(', '))}${st.cc && st.cc.length ? ' · 참조: ' + esc(st.cc.join(', ')) : ''}</span>` : ''}`
+      ? `<p class="ok">✓ ${esc(st.msg)}</p>${st.sentAt ? `<p class="ok">✓ Gmail로 보냈습니다 (${new Date(st.sentAt).toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'})})</p>` : st.to ? `${g.Gmail && g.Gmail.configured ? '<button class="btn pri gsend">📨 Gmail로 보내기</button>' : ''}<a class="btn mailto ${g.Gmail && g.Gmail.configured ? '' : 'pri'}" href="${esc(mailtoHref(rc, mailParts(it, st.note)))}">✉ 메일 앱에서 보내기</a><button class="btn sm copyMail">메일 내용 복사</button><p class="rcpt-err gerr" role="alert" hidden></p>` : ''}${addsTask ? '<a class="btn sm" href="tasks.html">할 일 보드에서 보기 →</a>' : ''}${st.to ? (st.sentAt ? `<span class="d">받는 사람: ${esc(st.to.join(', '))}${st.cc && st.cc.length ? ' · 참조: ' + esc(st.cc.join(', ')) : ''}</span>` : `<span class="d">받는 사람·본문은 ${it.kind === '회의록' ? "'공유 메일 초안' 탭에서 " : '위에서 '}보내기 전까지 고칠 수 있습니다</span>`) : ''}`
       : `<button class="btn pri approve">${label}</button><span class="d">${a.draft ? '승인하면 할 일이 등록되고, 메일은 내 메일 앱에서 직접 확인하고 보냅니다' : '승인 전에는 아무것도 바뀌지 않습니다'}</span>`}</div>`;
     const out = box.querySelector('.out');
     out.innerHTML = html;
@@ -263,11 +265,20 @@
     out.querySelectorAll('.more-btn').forEach(more => more.onclick = () => { const o = more.previousElementSibling.classList.toggle('clip') === false; more.textContent = o ? '접기 ▴' : '더보기 ▾'; more.setAttribute('aria-expanded', o); });
     const btn = out.querySelector('.approve');
     if (btn) btn.onclick = () => approveShown(box, it.id, onChange);
+    // 보내기 버튼을 누르는 순간의 받는 사람·본문 칸 값을 검사하고 저장한다. real이면 예시 주소(.example)도 막는다
+    const take = real => {
+      const r = readRcpt(box, real); if (!r) return null;
+      const ta = box.querySelector('textarea.draft');
+      st.to = r.to; st.cc = r.cc; if (ta) st.note = ta.value; save();
+      return r;
+    };
+    const mt = out.querySelector('.mailto');
+    if (mt) mt.onclick = e => { const r = take(true); if (!r) return e.preventDefault(); mt.href = mailtoHref(r, mailParts(it, st.note)); };
     const gs = out.querySelector('.gsend');
     if (gs) gs.onclick = async () => {
-      const err = out.querySelector('.gerr'), p = mailParts(it, st.note);
-      const fake = [...st.to, ...(st.cc || [])].filter(x => /\.example$/i.test(x));
-      if (fake.length) { err.textContent = `예시 주소(${fake.join(', ')})로는 보낼 수 없습니다. 승인 전에 받는 사람을 실제 주소로 바꿔야 합니다.`; err.hidden = false; return; }
+      const err = out.querySelector('.gerr');
+      if (!take(true)) return;
+      const p = mailParts(it, st.note);
       if (!confirm(`Gmail로 실제로 보냅니다.\n\n받는 사람: ${st.to.join(', ')}${st.cc && st.cc.length ? '\n참조: ' + st.cc.join(', ') : ''}\n제목: ${p.subject}`)) return;
       gs.disabled = true; gs.textContent = '보내는 중…'; err.hidden = true;
       try {
@@ -277,7 +288,26 @@
       } catch (e) { err.textContent = '보내지 못했습니다: ' + e.message; err.hidden = false; gs.disabled = false; gs.textContent = '📨 Gmail로 보내기'; }
     };
     const cp = out.querySelector('.copyMail');
-    if (cp) cp.onclick = () => { const p = mailParts(it, st.note); navigator.clipboard.writeText(`받는 사람: ${st.to.join(', ')}${st.cc && st.cc.length ? '\n참조: ' + st.cc.join(', ') : ''}\n제목: ${p.subject}\n\n${p.body}`).then(() => cp.textContent = '복사했습니다', () => cp.textContent = '복사 실패'); };
+    if (cp) cp.onclick = () => { if (!take(false)) return; const p = mailParts(it, st.note); navigator.clipboard.writeText(`받는 사람: ${st.to.join(', ')}${st.cc && st.cc.length ? '\n참조: ' + st.cc.join(', ') : ''}\n제목: ${p.subject}\n\n${p.body}`).then(() => cp.textContent = '복사했습니다', () => cp.textContent = '복사 실패'); };
+  }
+
+  // 받는 사람 칸을 읽어 검사한다. 문제가 있으면 칸 아래에 알리고 그 칸으로 옮겨 null.
+  // real이면 시연용 예시 주소(.example)도 막는다(실제로 보낼 때만, 승인·복사는 허용)
+  function readRcpt(box, real) {
+    const to = splitEmails(box.querySelector('input.to').value), cc = splitEmails(box.querySelector('input.cc').value);
+    const bad = [...to, ...cc].filter(x => !EMAIL.test(x));
+    const fake = real ? [...to, ...cc].filter(x => /\.example$/i.test(x)) : [];
+    const err = !to.length ? '받는 사람을 한 명 이상 적어 주세요.'
+      : bad.length ? `메일 주소 형식이 아닙니다: ${bad.join(', ')}`
+      : fake.length ? `${fake.join(', ')}은(는) 시연용 예시 주소라 실제로 보낼 수 없습니다. 받는 사람 칸을 실제 메일 주소(예: 내 Gmail)로 바꾼 뒤 다시 눌러 주세요.` : '';
+    const e = box.querySelector('.rcpt-err');
+    if (!err) { e.hidden = true; return {to, cc}; }
+    const tab = box.querySelector('[data-tab=mail]'); if (tab) tab.click();
+    e.textContent = err; e.hidden = false;
+    const inTo = x => to.includes(x);
+    const field = box.querySelector(!to.length || bad.some(inTo) || fake.some(inTo) ? 'input.to' : 'input.cc');
+    field.focus(); field.select();
+    return null;
   }
 
   // 화면에 열린 항목일 때만 고친 초안을 가져와 승인
@@ -285,18 +315,7 @@
     const shown = box.dataset.id === id;
     const ta = shown ? box.querySelector('textarea.draft') : null;
     let rcpt = null;
-    if (shown && box.querySelector('.rcpt')) {
-      const to = splitEmails(box.querySelector('input.to').value), cc = splitEmails(box.querySelector('input.cc').value);
-      const bad = [...to, ...cc].filter(x => !EMAIL.test(x));
-      const err = !to.length ? '받는 사람을 한 명 이상 적어 주세요.' : bad.length ? `메일 주소 형식이 아닙니다: ${bad.join(', ')}` : '';
-      if (err) {
-        const tab = box.querySelector('[data-tab=mail]'); if (tab) tab.click();
-        const e = box.querySelector('.rcpt-err'); e.textContent = err; e.hidden = false;
-        box.querySelector(!to.length || bad.some(b => to.includes(b)) ? 'input.to' : 'input.cc').focus();
-        return;
-      }
-      rcpt = {to, cc};
-    }
+    if (shown && box.querySelector('.rcpt')) { rcpt = readRcpt(box, false); if (!rcpt) return; }
     approve(id, ta ? ta.value : null, rcpt);
     if (box.dataset.id === id) renderResult(box, byId(id), analyze(byId(id)), onChange);
     renderNav();
