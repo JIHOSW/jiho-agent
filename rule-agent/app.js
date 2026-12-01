@@ -7,13 +7,13 @@
   const TODAY = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10); // 한국 날짜
   const ix = RuleRag.build(RuleData.RULES, TODAY);
   const PAGE = document.body.dataset.page;
-  const MAX_QUESTION = 200; // 서버(api/answer.mjs)의 MAX_QUESTION과 같게 둔다
+  const MAX_QUESTION = 200; // 서버(api/agent.mjs)의 MAX_QUESTION과 같게 둔다
 
-  // ---- AI 서버 주소: Vercel에서 열면 같은 서버의 api/answer, GitHub Pages에서 열면 VERCEL_URL의 API ----
+  // ---- AI 서버 주소: Vercel에서 열면 같은 서버의 api/agent, GitHub Pages에서 열면 VERCEL_URL의 API ----
   // Vercel 배포 주소가 정해지면 VERCEL_URL을 채운다. 예: 'https://rule-agent.vercel.app/'. 비어 있으면 발췌 모드로 답한다.
-  const VERCEL_URL = '';
+  const VERCEL_URL = 'https://rule-agent.vercel.app/';
   const onPages = location.hostname.endsWith('github.io');
-  const AI_URL = !location.protocol.startsWith('http') ? '' : onPages ? (VERCEL_URL && VERCEL_URL + 'api/answer') : 'api/answer';
+  const AI_URL = !location.protocol.startsWith('http') ? '' : onPages ? (VERCEL_URL && VERCEL_URL + 'api/agent') : 'api/agent';
 
   const I = {
     logo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="m9 9.5 2 2 4-4"/></svg>',
@@ -59,7 +59,7 @@
     const links = [['index.html', '챗봇', 'chat'], ['rules.html', '규정', 'rules'], ['admin.html', '관리', 'admin'], ['eval.html', '성능', 'eval']];
     $('#nav').innerHTML = `<header class="nav"><a class="brand" href="index.html"><span class="logo">${I.logo}</span><span>누리웍스 <span class="long">규정 에이전트</span></span></a>
       <nav aria-label="메뉴">${links.map(([h, t, p]) => `<a href="${h}"${p === PAGE ? ' aria-current="page"' : ''}>${t}${p === 'admin' && missing ? `<span class="badge" aria-label="승인 대기 문의 ${missing}건">${missing}</span>` : ''}</a>`).join('')}</nav>
-      <a class="gh" href="https://github.com/JIHOSW/jiho-agent/tree/main/%EC%82%AC%EB%82%B4%20%EA%B7%9C%EC%A0%95%20RAG%20%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8" aria-label="GitHub 폴더">${I.gh}</a></header>`;
+      <a class="gh" href="https://github.com/JIHOSW/jiho-agent/tree/main/rule-agent" aria-label="GitHub 폴더">${I.gh}</a></header>`;
     $('#foot').innerHTML = `<footer class="foot"><span>예시 질문</span>${DEMO.map((d, i) => `<a href="index.html?play=${i + 1}">▶ ${i + 1}. ${esc(d.t)}</a>`).join('')}
       <span class="sp"></span><a href="docs/PRD.md">PRD</a><a href="docs/wireframe.html">와이어프레임</a><button class="linkbtn" id="reset">시연 초기화</button>
       <span>가상 회사 · 가상 규정입니다</span></footer>`;
