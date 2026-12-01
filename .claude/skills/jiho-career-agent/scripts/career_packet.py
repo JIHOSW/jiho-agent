@@ -234,7 +234,7 @@ def validate_company_research(brief: dict, rep: "Report") -> None:
     blocked = co.get("research_blocked")
     srcs = co.get("sources", [])
     outside = [s for s in srcs if s.get("url") and not any(b in s["url"] for b in JOB_BOARDS)]
-    if not outside:
+    if not outside and not brief.get("meta", {}).get("generic"):  # 범용 패킷은 특정 회사가 없다
         msg = "company.sources에 채용 플랫폼 밖의 출처(공식 홈페이지·기사·검색 결과)가 없습니다. 스킬 1-1대로 조사하세요"
         (rep.warn if blocked else rep.err)(msg + (f" (조사 막힘: {blocked})" if blocked else ""))
     analysis = co.get("analysis", [])
@@ -471,6 +471,9 @@ def render_portfolio(brief: dict, profile: dict) -> str:
     meta, p = brief["meta"], brief["portfolio"]
     company = meta.get("company_display") or meta["company"]
     role = meta["role"]
+    gen = meta.get("generic")  # 범용 패킷: 회사 이름 대신 직무로 부른다
+    target = role if gen else f"{company} · {role}"
+    an_label, duty_word = ("직무 분석", "이 직무") if gen else ("기업 분석", "공고 업무")
     accent = p.get("accent", "#2457d6")
     cache: dict = {}
     year_month = meta["date"][:7].replace("-", ".")
@@ -495,12 +498,12 @@ def render_portfolio(brief: dict, profile: dict) -> str:
     match = "".join(f'<li style="--k:{k}"><span class="d">{esc(r.get("duty"))}</span><span class="ln" aria-hidden="true"></span><span class="m">{esc(r.get("mine"))}</span></li>' for k, r in enumerate(rows[:3]))
     S.append({"title": "표지", "cls": "cover", "html": (
         '<div class="grid" aria-hidden="true"></div><div class="glow" aria-hidden="true"></div>'
-        + f'<div class="top" data-a="fade"><span>KIM JIHO · PORTFOLIO</span><span class="tag">{esc(company)} · {esc(role)}</span></div>'
+        + f'<div class="top" data-a="fade"><span>KIM JIHO · PORTFOLIO</span><span class="tag">{esc(target)}</span></div>'
         + f'<div class="main"><div class="kicker" data-a>{esc(cov.get("kicker") or hero.get("eyebrow"))}</div>'
         + f'<h1 data-a style="font-size:{head_px}px">{h1}</h1>'
         + (f'<div class="kw" data-a>{kw}</div>' if kw else "")
         + f'<div class="who" data-a><b>김지호</b><span>{esc(cov.get("who") or "기술지원 · IT 사업 수행 · AI 에이전트 제작")}</span></div></div>'
-        + (f'<div class="match" data-a="right"><h2><span>공고 상세요강</span><span>제 경험</span></h2><ol>{match}</ol>'
+        + (f'<div class="match" data-a="right"><h2><span>{"이 직무의 일" if gen else "공고 상세요강"}</span><span>제 경험</span></h2><ol>{match}</ol>'
            + (f'<small>{esc(cov.get("match_note"))}</small>' if cov.get("match_note") else "") + "</div>" if rows else "")
         + f'<div class="date" data-a="fade"><span>{esc(year_month)}</span><span>github.com/JIHOSW/jiho-agent</span></div>')})
 
@@ -527,13 +530,13 @@ def render_portfolio(brief: dict, profile: dict) -> str:
             day = next((srcs[j].get("read_on") for j in a.get("src", []) if isinstance(j, int) and 0 <= j < len(srcs)), "")
             return f'<small class="src">출처 · {esc(" / ".join(names))}{" · " + esc(day) + " 확인" if day else ""}</small>'
         sections["analysis"] = len(S)
-        S.append({"title": "기업 분석", "sec": "01", "label": "기업 분석", "h": co.get("analysis_title") or f"{company}를 이렇게 읽었습니다", "html":
+        S.append({"title": an_label, "sec": "01", "label": an_label, "h": co.get("analysis_title") or f"{company}를 이렇게 읽었습니다", "html":
                   '<div class="fit analysis">' + "".join(
                       f'<div class="card{" interp" if a.get("type") == "interpretation" else ""}" data-a><h4>{esc(a.get("label"))}</h4><p>{esc(a.get("finding"))}</p>{src_tag(a)}</div>'
                       for a in analysis[:6]) + "</div>"})
         # 기업 정보는 기업 분석 장에서 출처와 함께 보여 주고, 지원 이유 장 오른쪽에는 공고 업무와 내 경험의 연결을 둔다
         pairs = cov.get("match") or [{"duty": r.get("duty"), "mine": r.get("experience")} for r in p.get("fit", [])[:3]]
-        co_html = ((f'<div class="card co" data-a="right"><h3>공고 업무와 맞물리는 제 경험</h3><ul>'
+        co_html = ((f'<div class="card co" data-a="right"><h3>{duty_word}와 맞물리는 제 경험</h3><ul>'
                     + "".join(f"<li><b>{esc(r.get('duty'))}</b> · {esc(r.get('mine'))}</li>" for r in pairs[:3]) + "</ul></div>")
                    if pairs else "")
     lead = co.get("motivation") or why.get("paragraphs", [])
@@ -541,7 +544,7 @@ def render_portfolio(brief: dict, profile: dict) -> str:
     S.append({"title": "지원 이유", "sec": "01", "label": "지원 이유", "h": why.get("title", ""), "html":
               f'<div class="why"><div class="lead" data-a>{"".join(f"<p>{esc(x)}</p>" for x in lead)}</div>{co_html}</div>'})
     if p.get("fit"):
-        S.append({"title": "공고 업무와 이어지는 경험", "sec": "01", "label": "지원 이유", "h": "공고 업무와 이어지는 경험", "html":
+        S.append({"title": f"{duty_word}와 이어지는 경험", "sec": "01", "label": "지원 이유", "h": f"{duty_word}와 이어지는 경험", "html":
                   '<div class="fit">' + "".join(f'<div class="card" data-a><h4>{esc(r.get("duty"))}</h4><p>{esc(r.get("experience"))}</p></div>' for r in p["fit"][:6]) + "</div>"})
     # 한눈에 보기
     n_proj = len(all_projects(brief, profile))
@@ -606,22 +609,22 @@ def render_portfolio(brief: dict, profile: dict) -> str:
     S.append({"title": "마무리", "cls": "end", "html":
               wave("M 2000 280 H 1600 C 1450 280 1370 370 1370 500 V 680 C 1370 820 1460 900 1600 900 H 2000", mix(accent, "#ffffff", .15), uid="w-end")
               + f'<div class="in"><h2 data-a>감사합니다.</h2><p data-a>{esc(p.get("closing", ""))}</p><div class="ct">'
-              + f'<div data-a><small>NAME</small><b>김지호</b></div><div data-a><small>POSITION</small><b>{esc(company)} · {esc(role)}</b></div>'
+              + f'<div data-a><small>NAME</small><b>김지호</b></div><div data-a><small>POSITION</small><b>{esc(target)}</b></div>'
               + '<a data-a href="https://github.com/JIHOSW/jiho-agent" target="_blank" rel="noopener"><small>GITHUB</small><b>github.com/JIHOSW/jiho-agent</b></a></div>'
               + f'<p style="margin:28px 0 0"><a class="home-link" href="#s-1" data-a>처음으로 돌아가기</a></p></div>'
               + f'<div class="fine" data-a="fade">AI·HTML 프로젝트는 개인 학습과 실습 작업물이며, 등장하는 고객사와 데이터는 가상입니다. 팀 프로젝트는 역할을 따로 적었습니다. {esc(meta["date"])} 작성, 외부 스크립트·추적 코드 없음.</div>'})
 
     # 목차·지도 채우기 (장 번호 = 인덱스+1)
-    toc_rows = [("analysis", "기업 분석", "조사한 사실과 제 해석"), ("why", "지원 이유", "회사와 공고 업무"),("glance", "한눈에 보기", "숫자와 맥락"), ("career", "경력", "실무 경력·교육"),
+    toc_rows = [("analysis", an_label, "조사한 사실과 제 해석"), ("why", "지원 이유", "회사와 공고 업무"),("glance", "한눈에 보기", "숫자와 맥락"), ("career", "경력", "실무 경력·교육"),
                 ("flow", "일하는 순서", "업무 자동화를 만드는 순서"), ("projects", "프로젝트", f"작업물 {len(projs)}개")]
     if "analysis" in sections:  # 두 장이 같은 01번이므로 목차에서도 한 줄로 묶어 번호를 맞춘다
-        toc_rows = [("analysis", "기업 분석·지원 이유", "조사한 사실과 지원 이유")] + [r for r in toc_rows if r[0] not in ("analysis", "why")]
+        toc_rows = [("analysis", f"{an_label}·지원 이유", "직무를 읽은 방식과 지원 이유" if gen else "조사한 사실과 지원 이유")] + [r for r in toc_rows if r[0] not in ("analysis", "why")]
     toc_rows = [r for r in toc_rows if r[0] in sections]
     S[toc_i] = {"title": "목차", "cls": "toc", "html":
                 '<div class="l">' + wave("M -60 900 H 300 C 420 900 480 840 480 730 C 480 620 560 560 660 560 H 1000", mix(accent, "#000000", .15), 4, 12, uid="w-toc")
-                + f'<h2 data-a="left">Contents.</h2><p data-a="left">{esc(company)} {esc(role)} 지원을 위해, 공고 업무와 이어지는 경험과 작업물을 골라 담았습니다.</p></div>'
+                + f'<h2 data-a="left">Contents.</h2><p data-a="left">{esc(role + " 직무에 맞춰" if gen else company + " " + role + " 지원을 위해, 공고 업무와")} 이어지는 경험과 작업물을 골라 담았습니다.</p></div>'
                 + '<div class="r"><ol>' + "".join(f'<li data-a><a href="#s-{sections[key] + 1}"><span>{k:02d}</span>{esc(name)}<em>{esc(sub)}</em></a></li>' for k, (key, name, sub) in enumerate(toc_rows, 1)) + "</ol></div>"}
-    cols = 2 if len(projs) <= 4 else 3 if len(projs) <= 6 else 4 if len(projs) <= 12 else 5
+    cols = 2 if len(projs) <= 4 else 3 if len(projs) <= 6 else 4 if len(projs) <= 12 else 5 if len(projs) <= 15 else 6  # 16개부터 4줄이 되어 넘치므로 6칸
     many = " many" if len(projs) > 6 else ""
     S[map_i] = {"title": "프로젝트 한눈에", "sec": "05", "label": "프로젝트", "h": f"작업물 {len(projs)}개를 한눈에", "note":
                 "AI 프로젝트는 개인 학습·실습 작업물이며 고객사와 데이터는 가상입니다. 팀 프로젝트는 역할을 따로 적었습니다.", "html":
@@ -638,13 +641,13 @@ def render_portfolio(brief: dict, profile: dict) -> str:
         else:
             back = f'<a class="back" href="#s-{map_i + 1}">▦ 전체 작업물로</a>' if s.get("back") else ""
             note = f'<div class="note">{esc(s["note"])}</div>' if s.get("note") else ""
-            inner = (f'<div class="brand">KIM JIHO · {esc(company)}</div>'
+            inner = (f'<div class="brand">KIM JIHO · {esc(role if gen else company)}</div>'
                      f'<div class="hd" data-a><div class="no">{esc(s["sec"])}</div><div><small>{esc(s["label"])}</small><h2>{esc(s["h"])}</h2></div>{back}</div>'
                      f'<div class="body">{s["html"]}</div>{note}<div class="pg">{i + 1:02d} / {total:02d}</div>')
         out_slides.append(f'<section class="slide {s.get("cls", "")}" id="s-{i + 1}" tabindex="-1" aria-label="{i + 1}. {esc(s["title"])}">{inner}</section>')
     overview = "".join(f'<li><a href="#s-{i + 1}"><i>{i + 1:02d}</i>{esc(s["title"])}</a></li>' for i, s in enumerate(S))
 
-    values = {"PAGE_TITLE": f"김지호 · {company} {role} 지원 포트폴리오", "C_MAIN": accent, "C_D": mix(accent, "#000000", .2),
+    values = {"PAGE_TITLE": f"김지호 · {role} 포트폴리오" if gen else f"김지호 · {company} {role} 지원 포트폴리오", "C_MAIN": accent, "C_D": mix(accent, "#000000", .2),
               "C_DD": mix(accent, "#000000", .4), "C_L": mix(accent, "#ffffff", .8), "C_LL": mix(accent, "#ffffff", .92)}
     out = tpl
     for k, v in values.items():

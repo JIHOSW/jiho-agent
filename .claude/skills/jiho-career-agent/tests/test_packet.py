@@ -276,6 +276,21 @@ class SkillFileTest(unittest.TestCase):
         for ref in re.findall(r"`((?:references|scripts|assets|examples)/[^`\s]+)`", text):
             self.assertTrue((SKILL / ref).exists(), f"SKILL.md가 가리키는 파일이 없습니다: {ref}")
 
+    def test_generic_packet_skips_company_sources_and_renames_labels(self):
+        b = example()
+        b["meta"].update(generic=True, company="범용", role="AX 개발자")
+        b["meta"].pop("company_display", None)
+        b["company"]["sources"] = []
+        b["company"].pop("points", None)
+        for a in b["company"]["analysis"]:
+            a["type"] = "interpretation"
+            a.pop("src", None)
+        self.assertFalse([e for e in errors_of(b) if "company.sources" in e])
+        html_text = cp.render_portfolio(b, cp.load_profile())
+        self.assertIn("직무 분석", html_text)
+        self.assertNotIn("기업 분석", html_text)
+        self.assertNotIn("범용 ·", html_text)
+
     def test_profile_template_is_blank_and_same_shape(self):
         raw = (SKILL / "references" / "profile.template.json").read_text(encoding="utf-8")
         tpl, real = json.loads(raw), cp.load_profile()
