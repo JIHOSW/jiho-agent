@@ -35,14 +35,28 @@
       const base = /다음|차주/.test(m[1]) ? addDays(mondayOf(today), 7) : mondayOf(today);
       return addDays(base, (DAYS.indexOf(m[2]) + 6) % 7);
     }
+    // "수요일까지"처럼 요일만 있으면 기준일 다음 날부터 가장 가까운 그 요일
+    m = text.match(/([월화수목금토일])요일/);
+    if (m) return addDays(today, ((DAYS.indexOf(m[1]) - weekday(today) + 7) % 7) || 7);
     return null;
   }
 
   // ---- 1. 회의록 → 결정사항·할 일 ----
   const DECISION = /(확정|결정|하기로|합의)/;
   // 할 일 문장에서 기한 표현을 떼어 내 기한 칸에만 남긴다 (parseDue가 읽는 표현과 같은 범위)
-  const DUE_TEXT = new RegExp('(^|[^\\d.])\\s*(' + MD + '|\\d{1,2}\\s*월\\s*\\d{1,2}\\s*일|오늘|내일|(이번\\s*주|금주|다음\\s*주|차주)\\s*[월화수목금토일]요일)\\s*(까지|중)?');
+  const DUE_TEXT = new RegExp('(^|[^\\d.])\\s*(' + MD + '|\\d{1,2}\\s*월\\s*\\d{1,2}\\s*일|오늘|내일|(이번\\s*주|금주|다음\\s*주|차주)\\s*[월화수목금토일]요일|[월화수목금토일]요일)\\s*(까지|중)?');
   const ACTION = /(작성|보내|발송|공유|준비|요청|정리|검토|예약|수정|재산정|확인|제출|전달|진행|연락|등록|업데이트)/;
+  // '@' 없이 쓴 담당자: 명단의 전체 이름("박준호"), 또는 이름+호칭("준호 씨", "서연 매니저")
+  const HONOR = '\\s*(?:씨|님|매니저|대리|과장|차장|부장|팀장|책임|선임|주임)';
+  const given = n => n.length === 3 ? n.slice(1) : n;
+  function findMember(line, members) {
+    for (const m of members) {
+      const re = new RegExp(`(?:${m}|${given(m)}${HONOR})(?:${HONOR})?\\s*(?:께서|이가|가|이|는|은)?\\s*`);
+      const hit = line.match(re);
+      if (hit) return { name: m, said: hit[0] };
+    }
+    return null;
+  }
 
   function extractActions(memo, opts) {
     const { members = [], today } = opts;
@@ -54,12 +68,13 @@
       const line = raw.replace(/^[-*•·]\s*/, '');
       if (/^참석/.test(line)) continue;
       const at = line.match(/@([가-힣A-Za-z]+)/);
-      const assignee = at ? at[1] : null;
+      const named = at ? null : findMember(line, members);
+      const assignee = at ? at[1] : named ? named.name : null;
       const due = parseDue(line, today);
       // 담당자가 없으면 '결정' 표현이 우선: "다음 회의는 12/1로 결정"은 할 일이 아니다
       const isAction = assignee || (!DECISION.test(line) && (due || ACTION.test(line)));
       if (!isAction) { if (DECISION.test(line)) decisions.push(line); continue; }
-      let text = line.replace(/@[가-힣A-Za-z]+\s*/, '');
+      let text = named ? line.replace(named.said, '') : line.replace(/@[가-힣A-Za-z]+\s*/, '');
       if (due) text = text.replace(DUE_TEXT, '$1 ');
       text = text.replace(/\s{2,}/g, ' ').trim();
       const missing = [];

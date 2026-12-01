@@ -16,6 +16,7 @@
   <div class="ph"><div><div class="eyebrow">Tasks</div><h1>할 일 보드</h1><p>회의록·메일에서 승인한 할 일이 모입니다. 체크하면 이번 주 완료로 옮겨지고, 주간보고에 바로 반영됩니다.</p></div>
     <div class="stats" id="stats"></div></div>
   <div class="toolbar"><label for="who" style="color:var(--muted);font-size:14px">담당자</label><select id="who"></select><a class="btn sm" href="report.html" style="margin-left:auto">주간보고 만들기 →</a></div>
+  <div id="fresh"></div>
   <div class="board" id="board"></div>
 </main>
 <footer id="foot"></footer>
@@ -24,6 +25,7 @@
 <script>
 const {$, esc, E, TODAY, TEAM, counts} = App;
 let who = '전체';
+const isNew = t => t.addedAt && Date.now() - t.addedAt < 30 * 60 * 1000; // 30분 안에 들어온 할 일
 function render() {
   const all = App.tasks.map((t, i) => ({...t, i}));
   const names = [...new Set(all.map(t => t.assignee || E.UNKNOWN))];
@@ -32,7 +34,9 @@ function render() {
   const r = E.buildWeeklyReport(mine, {today: TODAY, team: TEAM});
   const n = counts();
   $('stats').innerHTML = [['남은 일', n.open, ''], ['기한 지남', n.late, 'sLate'], ['미정', n.unsettled, 'sMiss']].map(([l, v, id]) => `<div class="stat"><span>${l}</span><b ${id ? `id="${id}"` : ''}>${v}</b></div>`).join('');
-  const card = t => `<label class="tcard ${t.done ? 'done' : ''}"><input type="checkbox" data-i="${t.i}" ${t.done ? 'checked' : ''}><span><span class="t">${esc(t.text)}</span><div class="meta">${esc(t.assignee || E.UNKNOWN)} · ${t.due ? E.fmt(t.due) : `<span class="miss">기한 ${E.UNKNOWN}</span>`} · ${esc(t.source)} ${E.isUnsettled(t) ? '<span class="badge b-amber">미정</span>' : ''}</div></span></label>`;
+  const card = t => `<label class="tcard ${t.done ? 'done' : ''}"><input type="checkbox" data-i="${t.i}" ${t.done ? 'checked' : ''}><span><span class="t">${esc(t.text)}</span><div class="meta">${esc(t.assignee || E.UNKNOWN)} · ${t.due ? E.fmt(t.due) : `<span class="miss">기한 ${E.UNKNOWN}</span>`} · ${esc(t.source)} ${E.isUnsettled(t) ? '<span class="badge b-amber">미정</span>' : ''} ${isNew(t) ? '<span class="badge b-ac">방금 추가</span>' : ''}</div></span></label>`;
+  const fresh = mine.filter(t => isNew(t) && !t.done);
+  $('fresh').innerHTML = fresh.length ? `<p class="notice">회의록·메일에서 승인한 할 일 <b>${fresh.length}건</b>이 들어왔습니다(보라색 '방금 추가'). 시연 기준일이 ${E.fmt(TODAY)}이라, 그 뒤 기한은 '다음 주 이후' 칸에 있습니다.</p>` : '';
   const lane = (cls, h, list) => `<section class="lane ${cls}" aria-label="${h}"><h2>${h}<span>${list.length}</span></h2>${list.map(card).join('') || '<p class="none">없음</p>'}</section>`;
   $('board').innerHTML = lane('late', '기한 지남', r.late) + lane('', '이번 주 (' + r.range.split(' ~ ')[1] + '까지)', r.doing) + lane('', '다음 주 이후', r.next) + lane('done', '이번 주 완료', r.done);
 }
