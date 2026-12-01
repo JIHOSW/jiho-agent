@@ -310,3 +310,9 @@ nav.top .menu{display:flex;gap:6px;align-items:center}
 .wslist .badge{margin-right:4px}
 @media (max-width:1000px){.desk{grid-template-columns:1fr}.ws{position:static}.chat{height:70vh}.wslist{max-height:none}}
 @media (max-width:640px){.msg{max-width:100%}.step,.approval{margin-left:0;max-width:100%}nav.top .menu .btn{padding:4px 8px;font-size:12px}}
+/* 녹화본 재생 */
+.rbanner{margin:14px 0 0;padding:10px 14px;border-radius:14px;background:var(--amber-bg);border:1px solid rgba(251,191,36,.35);color:#fde3a0;font-size:13.5px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.rbanner .warn-txt{color:#fff;background:rgba(251,191,36,.25);padding:0 6px;border-radius:6px}
+body.replaying .approval,body.replaying .say{pointer-events:none}
+body.replaying #saveRec,body.replaying #newChat,body.replaying #resetAll{display:none}
+.chat .status a{color:#b8afff}

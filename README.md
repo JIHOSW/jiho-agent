@@ -29,7 +29,7 @@
     <td width="50%" valign="top">
       <a href="https://jihosw.github.io/jiho-agent/work-ai-agent/"><img src=".github/assets/card-nuri.svg" width="100%" alt="업무 자동화 AI 에이전트 누리"></a>
       <p align="center">
-        <a href="https://jihosw.github.io/jiho-agent/work-ai-agent/"><img src="https://img.shields.io/badge/%E2%96%B6%20%EB%88%84%EB%A6%AC%EC%99%80%20%EB%8C%80%ED%99%94-7C6CFF?style=for-the-badge" alt="▶ 누리와 대화" height="28"></a>&nbsp;<a href="%EC%97%85%EB%AC%B4%20%EC%9E%90%EB%8F%99%ED%99%94%20AI%20%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8/"><img src="https://img.shields.io/badge/%ED%8F%B4%EB%8D%94-1E293B?style=for-the-badge&logo=github&logoColor=white" alt="폴더" height="28"></a>
+        <a href="https://jihosw.github.io/jiho-agent/work-ai-agent/"><img src="https://img.shields.io/badge/%E2%96%B6%20%EB%88%84%EB%A6%AC%EC%99%80%20%EB%8C%80%ED%99%94-7C6CFF?style=for-the-badge" alt="▶ 누리와 대화" height="28"></a>&nbsp;<a href="https://jihosw.github.io/jiho-agent/work-ai-agent/?replay"><img src="https://img.shields.io/badge/%EB%85%B9%ED%99%94%EB%B3%B8%20%EB%B3%B4%EA%B8%B0-1E293B?style=for-the-badge" alt="녹화본 보기" height="28"></a>&nbsp;<a href="%EC%97%85%EB%AC%B4%20%EC%9E%90%EB%8F%99%ED%99%94%20AI%20%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8/"><img src="https://img.shields.io/badge/%ED%8F%B4%EB%8D%94-1E293B?style=for-the-badge&logo=github&logoColor=white" alt="폴더" height="28"></a>
       </p>
     </td>
   </tr>
