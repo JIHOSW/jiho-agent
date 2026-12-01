@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주간업무보고 · 업무 자동화 에이전트</title>
+<meta name="description" content="승인한 할 일로 이번 주 주간업무보고를 만듭니다">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="mesh" aria-hidden="true"></div>
+<nav class="top" id="nav" aria-label="주 메뉴"></nav>
+<main class="wrap page">
+  <div class="ph"><div><div class="eyebrow">Weekly report</div><h1>주간업무보고</h1><p>승인한 할 일을 이번 주 기준으로 나눠 보고서를 만듭니다. 복사해서 메일이나 메신저에 붙여 넣으세요.</p></div>
+    <div class="actions"><a class="btn" href="tasks.html">할 일 보드</a><button class="btn pri" id="copy">텍스트 복사</button></div></div>
+  <div id="warn"></div>
+  <div class="stats" id="stats" style="margin-bottom:16px"></div>
+  <article class="doc" id="doc" aria-label="보고서 미리보기"></article>
+  <details class="raw"><summary>텍스트로 보기</summary><div class="report" id="rep"></div></details>
+</main>
+<footer id="foot"></footer>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+<script>
+const {$, esc, E, TODAY, TEAM, counts} = App;
+if (App.play === '3') {
+  App.processAll();
+  const t = App.tasks.findIndex(x => x.text.startsWith('세움건설 견적'));
+  if (t >= 0) App.setDone(t, true);
+}
+const r = E.buildWeeklyReport(App.tasks, {today: TODAY, team: TEAM});
+const text = E.reportText(r), n = counts();
+const pend = [n.meetings && `<a href="meeting.html">회의록 ${n.meetings}건</a>`, n.mails && `<a href="mail.html">메일 ${n.mails}건</a>`].filter(Boolean);
+$('warn').innerHTML = pend.length ? `<p class="warn">⚠ 아직 처리하지 않은 ${pend.join(' · ')}이 있습니다. 승인하지 않은 항목의 할 일은 보고서에 들어가지 않습니다.</p>` : '';
+$('stats').innerHTML = [['이번 주 완료', r.done.length, ''], ['진행 중', r.doing.length, ''], ['기한 지남', r.late.length, 'sLate'], ['다음 주 예정', r.next.length, '']].map(([l, v, id]) => `<div class="stat"><span>${l}</span><b ${id ? `id="${id}"` : ''}>${v}</b></div>`).join('');
+const li = t => `<li>${esc(t.text)} <small>(${esc(t.assignee || E.UNKNOWN)}${t.due ? ', ' + E.fmt(t.due) : ''})</small></li>`;
+const sec = (h, list, cls = '') => `<h3><span>${h}</span><span>${list.length}건</span></h3><ul class="${cls}">${list.map(li).join('') || '<li>없음</li>'}</ul>`;
+$('doc').innerHTML = `<h2>${esc(TEAM)} 주간업무보고</h2><p class="sub">${esc(r.range)} · 작성 ${esc(App.ME)}</p>` + sec('이번 주 완료', r.done) + sec('진행 중', r.doing) + sec('기한 지남', r.late, 'late') + sec('다음 주 예정', r.next) + (r.unassigned.length ? `<p class="foot-note">※ 담당자·기한 미정 ${r.unassigned.length}건: 팀 회의에서 정해야 합니다.</p>` : '');
+$('rep').textContent = text;
+$('copy').onclick = () => navigator.clipboard.writeText(text).then(() => $('copy').textContent = '복사했습니다', () => $('copy').textContent = '복사 실패: 텍스트로 보기에서 직접 복사하세요');
+</script>
+</body>
+</html>

@@ -59,9 +59,9 @@ jobs:
           # 기술지원 티켓 에이전트(단일 HTML): 짧은 주소(support-agent)
           mkdir -p "$RUNNER_TEMP/jiho-pages/support-agent"
           cp "기술지원 티켓 에이전트/index.html" "$RUNNER_TEMP/jiho-pages/support-agent/index.html"
-          # 업무 자동화 에이전트(index.html + engine.js): 짧은 주소(work-agent)
+          # 업무 자동화 에이전트(여러 페이지 + docs의 PRD·와이어프레임): 짧은 주소(work-agent)
           mkdir -p "$RUNNER_TEMP/jiho-pages/work-agent"
-          cp "업무 자동화 에이전트/index.html" "업무 자동화 에이전트/engine.js" "$RUNNER_TEMP/jiho-pages/work-agent/"
+          cp -a "업무 자동화 에이전트/." "$RUNNER_TEMP/jiho-pages/work-agent/"
           # 포트폴리오 모션 HTML(index.html + assets): 짧은 주소(portfolio)
           mkdir -p "$RUNNER_TEMP/jiho-pages/portfolio"
           cp -a "포트폴리오 html 모션 ppt/." "$RUNNER_TEMP/jiho-pages/portfolio/"

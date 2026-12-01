@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회의록 → 할 일 · 업무 자동화 에이전트</title>
+<meta name="description" content="회의 메모에서 결정사항과 할 일을 뽑아 팀 공유 메일 초안을 만듭니다">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="mesh" aria-hidden="true"></div>
+<nav class="top" id="nav" aria-label="주 메뉴"></nav>
+<main class="wrap page">
+  <div class="ph"><div><div class="eyebrow">Meeting notes</div><h1>회의록 → 할 일</h1><p>회의 메모를 고르면 결정사항과 할 일(담당·기한)을 나누고 팀 공유 메일 초안을 씁니다. 승인하면 할 일 보드에 등록됩니다.</p></div>
+    <button class="btn" id="newBtn" aria-expanded="false" aria-controls="newForm">+ 새 회의록</button></div>
+  <div class="split">
+    <section class="col" aria-label="회의록 목록">
+      <h2>회의록 <span id="cnt"></span></h2>
+      <div class="pad">
+        <div class="newform" id="newForm">
+          <textarea id="memo" aria-label="회의 메모" rows="6" placeholder="[회의 제목]&#10;- 결정된 내용은 '확정/결정'으로&#10;- 할 일 @이름 11/30까지"></textarea>
+          <div class="actions" style="margin-top:8px"><button class="btn pri" id="addMemo">목록에 추가</button><span class="d">@이름, 11/30까지, 다음 주 월요일까지 같은 표현을 읽습니다</span></div>
+        </div>
+        <div id="list"></div>
+      </div>
+    </section>
+    <section class="col" aria-label="처리 과정">
+      <h2 id="detailTitle">처리 과정</h2>
+      <div class="pad" id="detail"><div class="empty"><b>왼쪽에서 회의록을 고르세요</b>원문 → 처리 단계 → 할 일 표 → 공유 메일 초안 순서로 보여 줍니다.</div></div>
+    </section>
+  </div>
+</main>
+<footer id="foot"></footer>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+<script>
+const {$, esc, E, closed, meetings, showItem, titleOf, wait} = App;
+const box = $('detail');
+function renderList() {
+  const ms = meetings();
+  $('cnt').textContent = ms.length;
+  $('list').innerHTML = ms.map(it => {
+    const st = closed(it.id), on = box.dataset.id === it.id;
+    const n = App.analyze(it).r.actions.length;
+    return `<button class="item ${on ? 'on' : ''} ${st ? 'closed' : ''}" data-id="${it.id}"><div class="row"><span class="who">${it.date ? E.fmt(it.date) : ''} · 할 일 ${n}건</span>${st ? '<span class="badge b-teal">승인됨</span>' : '<span class="badge b-ac">대기</span>'}</div><div class="sub">${esc(titleOf(it))}</div></button>`;
+  }).join('');
+}
+const open = (id, fast) => { $('detailTitle').textContent = titleOf(App.byId(id)); const p = showItem(box, id, {fast, onChange: renderList}); renderList(); return p; };
+$('list').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) open(b.dataset.id); });
+$('newBtn').onclick = () => { const f = $('newForm'), o = !f.classList.contains('open'); f.classList.toggle('open', o); $('newBtn').setAttribute('aria-expanded', o); if (o) $('memo').focus(); };
+$('addMemo').onclick = () => { const v = $('memo').value.trim(); if (!v) return; const it = App.addMemo(v); $('memo').value = ''; App.renderNav(); open(it.id); };
+renderList();
+(async () => {
+  if (App.play === '1') { await wait(300); await open('m1'); await wait(900); if (box.dataset.id === 'm1') box.querySelector('.approve').click(); }
+  else { const id = new URLSearchParams(location.search).get('id'); if (id && App.byId(id)) open(id); }
+})();
+</script>
+</body>
+</html>

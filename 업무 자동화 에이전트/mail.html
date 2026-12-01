@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메일함 · 업무 자동화 에이전트</title>
+<meta name="description" content="업무 메일을 유형·긴급도로 분류하고 회신 초안을 만듭니다">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="mesh" aria-hidden="true"></div>
+<nav class="top" id="nav" aria-label="주 메뉴"></nav>
+<main class="wrap page">
+  <div class="ph"><div><div class="eyebrow">Inbox</div><h1>메일함</h1><p>받은 메일을 요청·일정·보고·광고·참조로 나누고, 긴급도와 그 근거를 보여 줍니다. 회신 초안은 승인해야 발송 처리됩니다.</p></div></div>
+  <div class="chips" id="chips" role="group" aria-label="메일 필터"></div>
+  <div class="split">
+    <section class="col" aria-label="메일 목록">
+      <h2>받은 메일 <span id="cnt"></span></h2>
+      <div class="pad" id="list"></div>
+    </section>
+    <section class="col" aria-label="메일 처리">
+      <h2 id="detailTitle">메일 처리</h2>
+      <div class="pad" id="detail"><div class="empty"><b>왼쪽에서 메일을 고르세요</b>유형·긴급도 판단 근거와 회신 초안을 보여 줍니다.</div></div>
+    </section>
+  </div>
+</main>
+<footer id="foot"></footer>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+<script>
+const {$, esc, closed, mails, showItem, analyze, prBadge, wait} = App;
+const box = $('detail');
+const FILTERS = ['전체', '긴급', '요청', '일정', '보고', '광고', '참조'];
+let filter = '전체';
+const match = (c, f) => f === '전체' || c.type === f || (f === '긴급' && c.priority === '긴급');
+function render() {
+  const all = mails().map(it => ({it, c: analyze(it).c}));
+  $('chips').innerHTML = FILTERS.map(f => { const n = all.filter(x => match(x.c, f)).length; return n || f === '전체' ? `<button class="chip" aria-pressed="${f === filter}" data-f="${f}">${f}<b>${n}</b></button>` : ''; }).join('');
+  const shown = all.filter(x => match(x.c, filter));
+  $('cnt').textContent = shown.length;
+  $('list').innerHTML = shown.map(({it, c}) => {
+    const st = closed(it.id);
+    return `<button class="item ${box.dataset.id === it.id ? 'on' : ''} ${st ? 'closed' : ''}" data-id="${it.id}"><div class="row"><span class="who">${esc(it.fromName)} · ${esc(it.org)}</span>${st ? '<span class="badge b-teal">처리됨</span>' : prBadge(c.priority)}</div><div class="sub">${esc(it.subject)}</div><div class="row" style="justify-content:flex-start;margin-top:4px"><span class="badge">${c.type}</span></div></button>`;
+  }).join('') || '<p class="empty">이 분류의 메일이 없습니다</p>';
+}
+const open = id => { $('detailTitle').textContent = App.byId(id).subject; const p = showItem(box, id, {onChange: render}); render(); return p; };
+$('list').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) open(b.dataset.id); });
+$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { filter = b.dataset.f; render(); } });
+render();
+(async () => {
+  if (App.play === '2') { await wait(300); await open('e1'); await wait(900); if (box.dataset.id === 'e1') box.querySelector('.approve').click(); }
+})();
+</script>
+</body>
+</html>

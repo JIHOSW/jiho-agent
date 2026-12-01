@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>할 일 보드 · 업무 자동화 에이전트</title>
+<meta name="description" content="회의록과 메일에서 승인한 할 일을 기한별 보드로 봅니다">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="mesh" aria-hidden="true"></div>
+<nav class="top" id="nav" aria-label="주 메뉴"></nav>
+<main class="wrap page">
+  <div class="ph"><div><div class="eyebrow">Tasks</div><h1>할 일 보드</h1><p>회의록·메일에서 승인한 할 일이 모입니다. 체크하면 이번 주 완료로 옮겨지고, 주간보고에 바로 반영됩니다.</p></div>
+    <div class="stats" id="stats"></div></div>
+  <div class="toolbar"><label for="who" style="color:var(--muted);font-size:14px">담당자</label><select id="who"></select><a class="btn sm" href="report.html" style="margin-left:auto">주간보고 만들기 →</a></div>
+  <div class="board" id="board"></div>
+</main>
+<footer id="foot"></footer>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+<script>
+const {$, esc, E, TODAY, TEAM, counts} = App;
+let who = '전체';
+function render() {
+  const all = App.tasks.map((t, i) => ({...t, i}));
+  const names = [...new Set(all.map(t => t.assignee || E.UNKNOWN))];
+  $('who').innerHTML = ['전체', ...names].map(n => `<option ${n === who ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  const mine = all.filter(t => who === '전체' || (t.assignee || E.UNKNOWN) === who);
+  const r = E.buildWeeklyReport(mine, {today: TODAY, team: TEAM});
+  const n = counts();
+  $('stats').innerHTML = [['남은 일', n.open, ''], ['기한 지남', n.late, 'sLate'], ['미정', n.unsettled, 'sMiss']].map(([l, v, id]) => `<div class="stat"><span>${l}</span><b ${id ? `id="${id}"` : ''}>${v}</b></div>`).join('');
+  const card = t => `<label class="tcard ${t.done ? 'done' : ''}"><input type="checkbox" data-i="${t.i}" ${t.done ? 'checked' : ''}><span><span class="t">${esc(t.text)}</span><div class="meta">${esc(t.assignee || E.UNKNOWN)} · ${t.due ? E.fmt(t.due) : `<span class="miss">기한 ${E.UNKNOWN}</span>`} · ${esc(t.source)} ${E.isUnsettled(t) ? '<span class="badge b-amber">미정</span>' : ''}</div></span></label>`;
+  const lane = (cls, h, list) => `<section class="lane ${cls}" aria-label="${h}"><h2>${h}<span>${list.length}</span></h2>${list.map(card).join('') || '<p class="none">없음</p>'}</section>`;
+  $('board').innerHTML = lane('late', '기한 지남', r.late) + lane('', '이번 주 (' + r.range.split(' ~ ')[1] + '까지)', r.doing) + lane('', '다음 주 이후', r.next) + lane('done', '이번 주 완료', r.done);
+}
+$('board').addEventListener('change', e => { if (e.target.dataset.i == null) return; App.setDone(+e.target.dataset.i, e.target.checked); render(); App.renderNav(); });
+$('who').onchange = e => { who = e.target.value; render(); };
+render();
+</script>
+</body>
+</html>
