@@ -130,7 +130,11 @@
     if (matchMedia('(max-width:1100px)').matches) box.closest('.col').scrollIntoView({behavior: 'smooth', block: 'start'});
     const a = analyze(it);
     const src = it.kind === '회의록' ? it.memo : `보낸 사람: ${it.fromName} (${it.org})\n제목: ${it.subject}\n\n${it.body}`;
-    box.innerHTML = `<div class="src">${esc(src)}</div><ol class="steps"></ol><div class="out"></div>`;
+    // 긴 원문은 접어 두고 '더보기'로 펼친다 (기준: 8줄 또는 400자 넘음)
+    const long = src.split('\n').length > 8 || src.length > 400;
+    box.innerHTML = `<div class="src ${long ? 'clip' : ''}">${esc(src)}</div>${long ? '<button class="more-btn" aria-expanded="false">더보기 ▾</button>' : ''}<ol class="steps"></ol><div class="out"></div>`;
+    const more = box.querySelector('.more-btn');
+    if (more) more.onclick = () => { const o = box.querySelector('.src').classList.toggle('clip') === false; more.textContent = o ? '접기 ▴' : '더보기 ▾'; more.setAttribute('aria-expanded', o); };
     const ol = box.querySelector('.steps');
     for (const [i, [h, d]] of steps(it, a).entries()) {
       if (box.dataset.id !== id) return;

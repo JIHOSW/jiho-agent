@@ -191,3 +191,8 @@ footer .reset{background:none;border:0;color:var(--muted);text-decoration:underl
   nav.top .menu a{white-space:nowrap}
   .board,.kpis,.steps4{grid-template-columns:1fr}
 }
+/* 긴 원문 접기 */
+.src.clip{max-height:184px;overflow:hidden;position:relative;margin-bottom:0}
+.src.clip::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(transparent,rgba(12,14,26,.96));border-radius:0 0 14px 14px}
+.more-btn{display:block;width:100%;margin:6px 0 14px;background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:6px;color:var(--muted);font-size:13px;cursor:pointer}
+.more-btn:hover{color:var(--ink);border-color:var(--line2)}
