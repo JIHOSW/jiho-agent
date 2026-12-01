@@ -151,44 +151,74 @@
     return s;
   }
 
-  // 상세 영역(box)에 원문 → 단계 → 결과 → 승인 버튼을 그린다. box.dataset.id로 "지금 열린 항목"을 기억해,
-  // 재생 중 다른 항목을 누르면 앞의 그리기를 멈추고 그 초안을 섞지 않는다.
+  // 상세 영역(box): 처리 단계(한 줄 칩) → 결과 → 아래에 붙는 승인 바.
+  // 회의록은 결과를 탭(할 일·결정사항·공유 메일 초안·원문)으로 나눠 길이를 줄인다.
+  // box.dataset.id로 "지금 열린 항목"을 기억해, 재생 중 다른 항목을 누르면 앞의 그리기를 멈추고 초안을 섞지 않는다.
   async function showItem(box, id, {fast = false, onChange} = {}) {
     const it = byId(id); if (!it) return;
+    if (box.dataset.id !== id) box.dataset.tab = 'acts'; // 다른 항목을 열면 첫 탭부터
     box.dataset.id = id;
     // 좁은 화면은 상세가 목록 아래에 있으니 그쪽으로 이동
     if (matchMedia('(max-width:1100px)').matches) box.closest('.col').scrollIntoView({behavior: 'smooth', block: 'start'});
     const a = analyze(it);
-    const src = it.kind === '회의록' ? it.memo : `보낸 사람: ${it.fromName} (${it.org})\n제목: ${it.subject}\n\n${it.body}`;
-    // 긴 원문은 접어 두고 '더보기'로 펼친다 (기준: 8줄 또는 400자 넘음)
-    const long = src.split('\n').length > 8 || src.length > 400;
-    box.innerHTML = `<div class="src ${long ? 'clip' : ''}">${esc(src)}</div>${long ? '<button class="more-btn" aria-expanded="false">더보기 ▾</button>' : ''}<ol class="steps"></ol><div class="out"></div>`;
-    const more = box.querySelector('.more-btn');
-    if (more) more.onclick = () => { const o = box.querySelector('.src').classList.toggle('clip') === false; more.textContent = o ? '접기 ▴' : '더보기 ▾'; more.setAttribute('aria-expanded', o); };
-    const ol = box.querySelector('.steps');
-    for (const [i, [h, d]] of steps(it, a).entries()) {
+    box.innerHTML = `<ol class="pipe" aria-label="처리 단계"></ol><div class="out"></div>`;
+    const ol = box.querySelector('.pipe');
+    const all = steps(it, a);
+    for (const [i, [h, d]] of all.entries()) {
       if (box.dataset.id !== id) return;
-      ol.insertAdjacentHTML('beforeend', `<li><span class="n">${i + 1}</span><span>${esc(h)}<br><span class="d">${esc(d)}</span></span></li>`);
-      if (!fast && !closed(id)) await wait(300);
+      const warn = /확인 필요|규칙으로|없음 →/.test(h);
+      ol.insertAdjacentHTML('beforeend', `<li class="${warn ? 'pc-warn' : ''}" title="${esc(d)}"><span class="ic">${warn ? '!' : '✓'}</span>${esc(h)}</li>${i < all.length - 1 ? '<li class="sep" aria-hidden="true">›</li>' : ''}`);
+      if (!fast && !closed(id)) await wait(220);
     }
     if (box.dataset.id !== id) return;
     renderResult(box, it, a, onChange);
   }
 
+  const srcBlock = src => {
+    // 긴 원문은 접어 두고 '더보기'로 펼친다 (기준: 8줄 또는 400자 넘음)
+    const long = src.split('\n').length > 8 || src.length > 400;
+    return `<div class="src ${long ? 'clip' : ''}">${esc(src)}</div>${long ? '<button class="more-btn" aria-expanded="false">더보기 ▾</button>' : ''}`;
+  };
+  const actCard = x => {
+    const noWho = x.missing.some(m => m.startsWith('담당')), outside = x.missing.includes('담당자(팀원 명단에 없음)');
+    return `<li class="act"><b>${esc(x.text)}</b><div class="tags"><span class="tag ${noWho ? 'miss' : ''}">👤 ${esc(x.assignee)}${outside ? ' · 명단에 없음' : ''}</span><span class="tag ${x.due ? '' : 'miss'}">📅 ${x.due ? E.fmt(x.due) : '기한 ' + E.UNKNOWN}</span></div>${x.evidence ? `<p class="ev" title="${esc(x.evidence)}">“${esc(x.evidence)}”</p>` : ''}</li>`;
+  };
+
   function renderResult(box, it, a, onChange) {
     const st = closed(it.id);
+    const draft = a.draft ? `<textarea class="draft" ${st ? 'readonly' : ''} aria-label="초안">${esc(st ? st.note : a.draft)}</textarea>` : '';
     let html = '';
     if (it.kind === '회의록') {
-      html += `<table><tr><th>할 일</th><th>담당</th><th>기한</th></tr>${a.r.actions.map(x => `<tr><td>${esc(x.text)}${x.evidence ? `<br><span class="d">근거: ${esc(x.evidence)}</span>` : ''}</td><td class="${x.missing.some(m => m.startsWith('담당')) ? 'miss' : ''}">${esc(x.assignee)}${x.missing.includes('담당자(팀원 명단에 없음)') ? ' (명단에 없음)' : ''}</td><td class="${x.due ? '' : 'miss'}">${x.due ? E.fmt(x.due) : E.UNKNOWN}</td></tr>`).join('')}</table>`;
+      const r = a.r, holes = r.actions.filter(x => x.missing.length).length;
+      const by = r.by === 'ai' ? '<span class="badge b-ac">AI 추출 · Claude</span>' : '<span class="badge">규칙으로 추출</span>';
+      const warn = it.aiError ? `<p class="warnline">AI를 쓰지 못해 규칙으로 읽었습니다: ${esc(it.aiError.replace(/\.$/, ''))}. 규칙은 '@이름'·'11/30까지' 같은 표현만 읽습니다.</p>` : '';
+      const tabs = [['acts', `할 일 <b>${r.actions.length}</b>`], ['dec', `결정사항 <b>${r.decisions.length}</b>`], ['mail', '공유 메일 초안'], ['src', '원문']];
+      const cur = box.dataset.tab && tabs.some(t => t[0] === box.dataset.tab) ? box.dataset.tab : 'acts';
+      html += warn + `<div class="tabbar"><div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${k === cur}">${l}</button>`).join('')}</div>${by}</div>`
+        + `<section class="panel" data-panel="acts" ${cur === 'acts' ? '' : 'hidden'}>${holes ? `<p class="hint">담당자나 기한을 알 수 없는 ${holes}건은 추측하지 않고 <span class="miss">${E.UNKNOWN}</span>으로 남겼습니다.</p>` : ''}<ul class="acts">${r.actions.map(actCard).join('') || '<li class="none">뽑은 할 일이 없습니다</li>'}</ul></section>`
+        + `<section class="panel" data-panel="dec" ${cur === 'dec' ? '' : 'hidden'}><ul class="decs">${r.decisions.map(d => `<li>${esc(d)}</li>`).join('') || '<li class="none">결정사항이 없습니다</li>'}</ul></section>`
+        + `<section class="panel" data-panel="mail" ${cur === 'mail' ? '' : 'hidden'}><p class="hint">위 할 일·결정사항으로 <b>정해진 양식에 맞춰 자동으로 채운 초안</b>입니다(AI가 쓴 글이 아님). 보내기 전에 고칠 수 있습니다.</p>${draft}</section>`
+        + `<section class="panel" data-panel="src" ${cur === 'src' ? '' : 'hidden'}>${srcBlock(it.memo)}</section>`;
+    } else {
+      const why = [a.c.typeReason, ...a.c.reasons].filter(Boolean);
+      if (why.length) html += `<p class="hint">판단 근거: ${why.map(esc).join(' · ')}</p>`;
+      html += srcBlock(`보낸 사람: ${it.fromName} (${it.org})\n제목: ${it.subject}\n\n${it.body}`);
+      if (draft) html += `<p class="sec">회신 초안 · 정해진 양식으로 자동 작성 (고칠 수 있음)</p>${draft}`;
     }
-    if (a.draft) html += `<p class="sec">${it.kind === '회의록' ? '팀 공유 메일 초안' : '회신 초안'} (고칠 수 있음)</p><textarea class="draft" ${st ? 'readonly' : ''} aria-label="초안">${esc(st ? st.note : a.draft)}</textarea>`;
     const label = a.draft ? (it.kind === '회의록' ? `승인: 할 일 ${a.r.actions.length}건 등록 + 공유 메일 발송` : '승인: 회신 발송' + (a.c.task ? ' + 할 일 등록' : '')) : (a.c.type === '광고' ? '광고함으로 이동' : '읽음 처리');
     const addsTask = it.kind === '회의록' ? a.r.actions.length : a.c.task;
-    html += st
-      ? `<p class="ok">✓ ${esc(st.msg)}</p>${addsTask ? '<p class="after"><a href="tasks.html">할 일 보드에서 보기 →</a></p>' : ''}`
-      : `<div class="actions"><button class="btn pri approve">${label}</button><span class="d">승인 전에는 아무것도 보내거나 등록하지 않습니다</span></div>`;
-    box.querySelector('.out').innerHTML = html;
-    const btn = box.querySelector('.approve');
+    html += `<div class="approvebar">${st
+      ? `<p class="ok">✓ ${esc(st.msg)}</p>${addsTask ? '<a class="btn sm" href="tasks.html">할 일 보드에서 보기 →</a>' : ''}`
+      : `<button class="btn pri approve">${label}</button><span class="d">승인 전에는 아무것도 보내거나 등록하지 않습니다</span>`}</div>`;
+    const out = box.querySelector('.out');
+    out.innerHTML = html;
+    out.querySelectorAll('[role=tab]').forEach(t => t.onclick = () => {
+      box.dataset.tab = t.dataset.tab;
+      out.querySelectorAll('[role=tab]').forEach(x => x.setAttribute('aria-selected', x === t));
+      out.querySelectorAll('.panel').forEach(p => { p.hidden = p.dataset.panel !== t.dataset.tab; });
+    });
+    out.querySelectorAll('.more-btn').forEach(more => more.onclick = () => { const o = more.previousElementSibling.classList.toggle('clip') === false; more.textContent = o ? '접기 ▴' : '더보기 ▾'; more.setAttribute('aria-expanded', o); });
+    const btn = out.querySelector('.approve');
     if (btn) btn.onclick = () => approveShown(box, it.id, onChange);
   }
 

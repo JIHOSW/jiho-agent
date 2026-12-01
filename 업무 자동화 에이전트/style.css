@@ -196,3 +196,31 @@ footer .reset{background:none;border:0;color:var(--muted);text-decoration:underl
 .src.clip::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(transparent,rgba(12,14,26,.96));border-radius:0 0 14px 14px}
 .more-btn{display:block;width:100%;margin:6px 0 14px;background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:6px;color:var(--muted);font-size:13px;cursor:pointer}
 .more-btn:hover{color:var(--ink);border-color:var(--line2)}
+/* 처리 화면 v2.2: 한 줄 단계 · 탭 · 할 일 카드 · 붙는 승인 바 */
+.col{overflow:hidden;overflow:clip} /* clip은 sticky 승인 바를 막지 않음 */
+.pipe{list-style:none;margin:0 0 14px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:14px}
+.pipe li{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#d6d9e6;animation:in .3s ease both;cursor:help}
+.pipe li.sep{color:var(--dim);cursor:default}
+.pipe .ic{width:18px;height:18px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--teal-bg);color:var(--teal)}
+.pipe li.pc-warn .ic{background:var(--amber-bg);color:var(--amber)}
+.warnline{background:var(--amber-bg);border:1px solid rgba(251,191,36,.3);color:#fde3a0;border-radius:12px;padding:8px 12px;font-size:13.5px;margin-bottom:12px}
+.tabbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;color:var(--muted);font-size:14px;cursor:pointer;white-space:nowrap}
+.tabs button b{font-size:12px;margin-left:3px;color:var(--dim)}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ac)}
+.tabs button[aria-selected="true"] b{color:#b8afff}
+.hint{color:var(--muted);font-size:13px;margin-bottom:10px}
+.acts,.decs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.act{background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.act b{font-weight:600;font-size:14.5px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:12.5px;border-radius:999px;padding:1px 10px;background:var(--glass2);border:1px solid var(--line);color:#d6d9e6}
+.tag.miss{background:var(--red-bg);border-color:transparent;color:var(--red);font-weight:600}
+.ev{margin-top:6px;font-size:12.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.decs li{background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px}
+.acts .none,.decs .none{color:var(--dim);text-align:center;background:none;border:0}
+.approvebar{position:sticky;bottom:0;margin:14px -12px -12px;padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:rgba(10,12,24,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.approvebar .d{font-size:12.5px;color:var(--muted)}
+.approvebar .ok{margin:0}
+.draft{min-height:220px}
