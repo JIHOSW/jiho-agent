@@ -12,12 +12,12 @@ const require = createRequire(import.meta.url);
 require('../rules.js'); require('../rag.js'); require('../tools.js');
 const { RuleRag, RuleData, RuleTools } = globalThis;
 
-const MODEL = 'claude-opus-5-5';
+const MODEL = 'claude-haiku-5-5'; // 비용: 입력 100만 토큰당 0.10달러(Opus 5.5의 약 1/40)
 export const MAX_QUESTION = 200; // 화면(app.js)의 MAX_QUESTION과 같게 둔다
 export const MAX_STEPS = 8;      // 모델 호출 최대 횟수(질문 하나당)
 const MAX_CONTEXT = 6;
 
-export const SYSTEM = `너는 누리웍스 직원의 사내 규정 질문을 처리하는 에이전트다. 도구로 규정을 찾아 읽고, 필요하면 계산하고, 근거를 달아 답한다.
+export const SYSTEM = `너는 지호IT 직원의 사내 규정 질문을 처리하는 에이전트다. 도구로 규정을 찾아 읽고, 필요하면 계산하고, 근거를 달아 답한다.
 
 일하는 순서
 1. search_rules로 관련 조항을 찾는다. 결과가 없거나 맞지 않으면 표현을 바꿔 다시 검색한다(3번까지).
@@ -64,12 +64,10 @@ export async function agent(body, env, client, day = today()) {
   const done = result => [200, { ...result, trace: st.trace, read: st.read, mode: 'AI', model, steps: step }];
   try {
     for (step = 1; step <= MAX_STEPS; step++) {
-      const response = await client.beta.messages.create({
+      // Haiku 5.5에는 서버 측 폴백이 없다. 거절(refusal)은 아래에서 문의 초안으로 넘긴다
+      const response = await client.messages.create({
         model: MODEL,
         max_tokens: 16000,
-        // 안전 분류기가 거절하면 서버가 권장 모델로 다시 돌린다
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
         output_config: { effort: 'medium' },
         system: SYSTEM,
         tools: T.DEFS,

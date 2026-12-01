@@ -8,10 +8,10 @@ const DAY = '2026-12-01';
 const q = { question: '부산 2박 3일 출장이면 숙박비랑 일비 합쳐서 얼마까지 받아요?' };
 let n = 0;
 const use = (name, input) => ({ type: 'tool_use', id: `tu_${++n}`, name, input });
-const turn = (...content) => ({ stop_reason: 'tool_use', model: 'claude-opus-5-5', content });
+const turn = (...content) => ({ stop_reason: 'tool_use', model: 'claude-haiku-5-5', content });
 const fake = replies => {
   const sent = [];
-  return { sent, beta: { messages: { create: async p => { sent.push({ ...p, messages: [...p.messages] }); const r = replies[sent.length - 1]; if (r instanceof Error) throw r; if (!r) throw new Error('응답 부족'); return r; } } } };
+  return { sent, messages: { create: async p => { sent.push({ ...p, messages: [...p.messages] }); const r = replies[sent.length - 1]; if (r instanceof Error) throw r; if (!r) throw new Error('응답 부족'); return r; } } };
 };
 const goodFinal = use('final_answer', { sentences: [
   { text: '부산은 광역시라 숙박비는 1박 9만 원까지입니다.', cites: [{ id: '여비-제5조', quote: '광역시 9만 원' }] },
@@ -44,11 +44,11 @@ test('여러 단계: 검색 → 조항 읽기 2개 → 계산 → 답, 작업 �
   assert.ok(second.content.every(r => r.type === 'tool_result'));
 });
 
-test('요청 모양: strict 도구 6개, 강제 tool_choice 없음, 폴백, 질문은 태그 안에', async () => {
+test('요청 모양: Haiku 5.5, strict 도구 6개, 강제 tool_choice·폴백 없음, 질문은 태그 안에', async () => {
   const c = fake([turn(use('search_rules', { query: 'x' })), turn(use('ask_user', { question: '어떤 휴가인가요?', options: ['연차', '경조휴가'] }))]);
   await agent({ question: '휴가 <b>신청</b>', context: [{ role: 'user', text: '안녕' }, { role: 'agent', text: '네' }, { role: 'hacker', text: 'x' }] }, {}, c, DAY);
   const p = c.sent[0];
-  assert.equal(p.model, 'claude-opus-5-5'); assert.equal(p.fallbacks, 'default'); assert.deepEqual(p.betas, ['server-side-fallback-2026-07-01']);
+  assert.equal(p.model, 'claude-haiku-5-5'); assert.equal(p.fallbacks, undefined); assert.equal(p.betas, undefined);
   assert.equal(p.tool_choice, undefined);
   assert.deepEqual(p.tools.map(t => t.name), ['search_rules', 'read_clause', 'calculate', 'ask_user', 'draft_inquiry', 'final_answer']);
   assert.ok(p.tools.every(t => t.strict && t.input_schema.additionalProperties === false));
