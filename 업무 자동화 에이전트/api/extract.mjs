@@ -5,11 +5,10 @@
 //   ANTHROPIC_API_KEY       Claude API 키 (필수, 절대 코드에 넣지 않는다)
 //   ALLOWED_ORIGINS         다른 주소에서 이 API를 부를 수 있게 허용할 주소, 쉼표로 구분. 예: https://jihosw.github.io
 //   ANTHROPIC_WORKSPACE_ID  작업 공간에 묶이지 않은 조직 키를 쓸 때의 작업 공간 ID (wrkspc_...), 없으면 비워 둔다
-import Anthropic from '@anthropic-ai/sdk';
+import { MODEL, limiter, makeClient, apiError, handlerFor } from './_shared.mjs';
 import { z } from 'zod';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 
-const MODEL = 'claude-opus-5-5';
 export const MAX_MEMO = 6000; // 화면(app.js)의 MAX_MEMO와 같게 둔다
 const MAX_MEMBERS = 30;
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -49,17 +48,7 @@ export function calendar(dateIso) {
   }).join('\n');
 }
 
-// 같은 곳에서 짧은 시간에 너무 많이 부르면 막는다. 서버 인스턴스마다 따로 세는 간단한 제한이라
-// 완벽하지는 않지만, 반복 호출로 API 사용 한도가 바닥나는 것을 줄인다.
-const RATE = { perMinute: 6, perHour: 40 };
-const hits = new Map();
-export function tooMany(ip, now = Date.now()) {
-  const list = (hits.get(ip) || []).filter(t => now - t < 3_600_000);
-  if (list.filter(t => now - t < 60_000).length >= RATE.perMinute || list.length >= RATE.perHour) { hits.set(ip, list); return true; }
-  list.push(now); hits.set(ip, list);
-  if (hits.size > 5000) for (const [k, v] of hits) if (!v.length || now - v[v.length - 1] > 3_600_000) hits.delete(k);
-  return false;
-}
+export const tooMany = limiter({ perMinute: 6, perHour: 40 });
 
 // 요청 본문을 검사하고 Claude를 부른다. 테스트에서 client를 바꿔 끼울 수 있게 handler와 나눴다.
 export async function extract(body, env, client) {
@@ -70,11 +59,7 @@ export async function extract(body, env, client) {
   const team = Array.isArray(members) ? members.filter(m => typeof m === 'string' && m.trim()).slice(0, MAX_MEMBERS).map(m => m.trim().slice(0, 20)) : [];
   if (!client && !env.ANTHROPIC_API_KEY) return [503, { error: 'AI 서버에 API 키가 설정되지 않았습니다.' }];
 
-  if (!client) {
-    // 붙여 넣을 때 섞인 앞뒤 공백·줄바꿈 때문에 인증이 실패하지 않도록 잘라 낸다
-    const workspace = (env.ANTHROPIC_WORKSPACE_ID || '').trim();
-    client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY.trim(), ...(workspace ? { defaultHeaders: { 'anthropic-workspace-id': workspace } } : {}) });
-  }
+  if (!client) client = makeClient(env);
   const user = `팀원 명단: ${team.length ? team.join(', ') : '(없음)'}\n\n달력:\n${calendar(date)}\n\n<회의메모>\n${memo}\n</회의메모>\n\n위 회의 메모에서 결정사항과 할 일을 뽑아 주세요.`;
   try {
     const response = await client.beta.messages.parse({
@@ -92,32 +77,8 @@ export async function extract(body, env, client) {
     if (!out.isMeeting) return [422, { error: '회의 메모로 보이지 않습니다. 내용을 확인해 주세요.' }];
     return [200, { decisions: out.decisions, actions: out.actions, model: response.model }];
   } catch (error) {
-    if (error instanceof Anthropic.RateLimitError) return [429, { error: 'AI 사용 한도에 걸렸습니다. 잠시 뒤 다시 시도해 주세요.' }];
-    if (error instanceof Anthropic.AuthenticationError) return [503, { error: 'AI 서버의 API 키가 올바르지 않습니다.' }];
-    if (error instanceof Anthropic.BadRequestError) {
-      console.log('bad-request', error.message); // 입력 내용은 남기지 않고 API 오류 문구만 기록
-      return [400, { error: 'AI 요청 형식에 문제가 있습니다.' }];
-    }
-    if (error instanceof Anthropic.APIError) return [502, { error: 'AI 서버가 응답하지 않습니다. 잠시 뒤 다시 시도해 주세요.' }];
-    return [500, { error: '알 수 없는 오류가 발생했습니다.' }];
+    return apiError(error);
   }
 }
 
-function corsHeaders(req, env) {
-  const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
-  const origin = req.headers.origin;
-  return origin && allowed.includes(origin)
-    ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' }
-    : {};
-}
-
-export default async function handler(req, res) {
-  const env = process.env, cors = corsHeaders(req, env);
-  const send = (status, body) => { for (const [k, v] of Object.entries(cors)) res.setHeader(k, v); res.status(status).json(body); };
-  if (req.method === 'OPTIONS') return send(204, {});
-  if (req.method !== 'POST') return send(405, { error: 'POST만 받습니다.' });
-  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
-  if (tooMany(ip)) return send(429, { error: '요청이 너무 많아요. 1분쯤 뒤에 다시 시도해 주세요.' });
-  const [status, body] = await extract(req.body, env);
-  return send(status, body);
-}
+export default handlerFor(extract, tooMany);
