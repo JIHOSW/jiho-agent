@@ -66,7 +66,7 @@ AI 서버가 꺼져 있어도 방문자가 누리가 일하는 모습을 볼 수
 
 AI 서버가 없으면 인사만 보이고 대화는 꺼져 있습니다.
 
-1. [Vercel](https://vercel.com)에서 이 저장소로 새 프로젝트를 만들고 **Root Directory**를 `업무 자동화 AI 에이전트`로 정합니다.
+1. [Vercel](https://vercel.com)에서 이 저장소로 새 프로젝트를 만들고 **Root Directory**를 `work-ai-agent`로 정합니다(폴더 이름에 공백이 있으면 Vercel 함수 이름 오류가 나서 영문으로 둠).
 2. Settings → Environment Variables에 넣습니다.
    - `ANTHROPIC_API_KEY`: Claude API 키
    - `ALLOWED_ORIGINS`: `https://jihosw.github.io`
@@ -88,7 +88,7 @@ Gmail 연결은 도구 버전과 같은 Google OAuth 클라이언트 ID를 씁�
 | `tests/*.test.mjs` | 서버(지시문·도구 고정, 대화 검사, 생각 블록 왕복), 대화 처리(도구·승인·거절·오류), 규칙·Gmail 시험. 실제 API는 부르지 않음 |
 
 ```bash
-cd "업무 자동화 AI 에이전트" && npm install && npm test
+cd work-ai-agent && npm install && npm test
 ```
 
 ## 한계
