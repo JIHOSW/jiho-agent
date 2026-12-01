@@ -86,24 +86,6 @@
     return { title, decisions, actions };
   }
 
-  // AI(서버의 Claude)가 돌려준 결과를 extractActions와 같은 모양으로 바꾸고 검증한다.
-  // 모델 출력은 믿지 않는다: 없는 날짜·빈 할 일은 버리고, 명단 밖 담당자는 '확인 필요'로 표시한다.
-  function fromAI(out, opts) {
-    const { members = [], title = '회의' } = opts;
-    const realDate = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(toDate(d)) && toIso(toDate(d)) === d;
-    const actions = (Array.isArray(out && out.actions) ? out.actions : []).map(a => {
-      const assignee = typeof a.assignee === 'string' && a.assignee.trim() ? a.assignee.trim() : null;
-      const due = realDate(a.due) ? a.due : null;
-      const missing = [];
-      if (!assignee) missing.push('담당자');
-      else if (members.length && !members.includes(assignee)) missing.push('담당자(팀원 명단에 없음)');
-      if (!due) missing.push('기한');
-      return { text: String(a.task || '').trim(), assignee: assignee || UNKNOWN, due, missing, evidence: String(a.evidence || ''), source: title };
-    }).filter(a => a.text);
-    const decisions = (Array.isArray(out && out.decisions) ? out.decisions : []).map(d => String(d).trim()).filter(Boolean);
-    return { title, decisions, actions, by: 'ai' };
-  }
-
   function meetingShareDraft(result, sender) {
     const ln = [`제목: [회의 결과 공유] ${result.title}`, '', '안녕하세요, 회의 내용 공유드립니다.', '', '■ 결정사항'];
     (result.decisions.length ? result.decisions : ['(없음)']).forEach(d => ln.push(`- ${d}`));
@@ -183,5 +165,5 @@
     return out.join('\n');
   }
 
-  g.WorkEngine = { UNKNOWN, isUnsettled, fromAI, parseDue, fmt, addDays, mondayOf, extractActions, meetingShareDraft, classifyMail, replyDraft, buildWeeklyReport, reportText };
+  g.WorkEngine = { UNKNOWN, isUnsettled, parseDue, fmt, addDays, mondayOf, extractActions, meetingShareDraft, classifyMail, replyDraft, buildWeeklyReport, reportText };
 })(typeof window !== 'undefined' ? window : globalThis);
