@@ -6,7 +6,7 @@
   'use strict';
   // Google Cloud Console에서 만든 OAuth 클라이언트 ID(웹 애플리케이션). 비밀 값이 아니라 코드에 넣어도 된다.
   // 비어 있으면 Gmail 연결 버튼 대신 설정 방법을 보여 준다. 예: '1234-abc.apps.googleusercontent.com'
-  const GOOGLE_CLIENT_ID = '';
+  const GOOGLE_CLIENT_ID = '986083934366-2evuu2nr75qsjhpn33mqd0mjfhan71t9.apps.googleusercontent.com';
   const SCOPES = 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send';
   const API = 'https://gmail.googleapis.com/gmail/v1/users/me';
   const MAX_BODY = 3000; // 화면과 분류에 쓰는 본문 길이
