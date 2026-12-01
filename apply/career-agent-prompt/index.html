@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지원서 에이전트 프롬프트</title>
+<meta name="description" content="채용공고 링크 하나로 기업 조사, 자기소개서, 포트폴리오 구성안까지 만드는 프롬프트 2개와 준비할 정보 목록">
+<style>
+:root{--bg:#fff;--fg:#37352f;--sub:#6b6a66;--line:#e9e9e7;--soft:#f7f6f3;--call:#f1f1ef;--acc:#0b6e99;--code:#f7f6f3;--ok:#0f7b6c}
+@media (prefers-color-scheme:dark){:root{--bg:#191919;--fg:#e6e6e4;--sub:#9b9a97;--line:#2f2f2f;--soft:#202020;--call:#252525;--acc:#6ab7d8;--code:#202020;--ok:#4dab9a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:760px;margin:0 auto;padding:56px 16px 96px}
+h1{font-size:34px;line-height:1.3;margin:0 0 20px;letter-spacing:-.01em}
+h2{font-size:24px;margin:56px 0 12px;padding-top:8px;border-top:1px solid var(--line)}
+h3{font-size:18px;margin:28px 0 8px}
+p{margin:8px 0}
+a{color:var(--acc)}
+.call{background:var(--call);border-radius:6px;padding:16px 18px;margin:16px 0}
+.call ul{margin:0;padding-left:20px}
+.call li+li{margin-top:6px}
+.wrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:520px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600;white-space:nowrap}
+td:first-child{white-space:nowrap;font-weight:600}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);color:var(--sub)}
+.tag.must{color:var(--ok);border-color:var(--ok)}
+.box{position:relative;margin:12px 0}
+pre{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:44px 16px 16px;margin:0;font:13.5px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,"D2Coding",monospace;white-space:pre-wrap;max-height:520px;overflow:auto}
+button.copy{position:absolute;top:8px;right:8px;font:inherit;font-size:13px;padding:4px 12px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+button.copy:hover,button.copy:focus-visible{border-color:var(--acc);color:var(--acc)}
+ol,ul{padding-left:22px}
+li+li{margin-top:4px}
+.note{color:var(--sub);font-size:14px}
+footer{margin-top:64px;padding-top:16px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>채용공고 링크 하나로 자기소개서·포트폴리오까지 — 지원서 에이전트 프롬프트 2개</h1>
+
+<div class="call">
+<ul>
+<li>채용공고를 넣으면 <b>기업 조사 → 적합도 점검 → 자기소개서 → 포트폴리오 구성안</b>까지 한 번에 만드는 프롬프트예요.</li>
+<li>AI에게 그냥 맡기면 없는 경력과 숫자를 지어내요. 그래서 <b>내 정보를 먼저 "사실 카드"로 등록</b>하고, 카드에 없는 내용은 쓰지 못하게 했어요.</li>
+<li>이 페이지에 <b>준비할 정보 목록, 복사해서 쓰는 프롬프트 2개, 쓰는 순서, 주의할 점</b>을 정리했어요.</li>
+</ul>
+</div>
+
+<h2>한눈에 보기</h2>
+<div class="wrap"><table>
+<tr><th>항목</th><th>내용</th></tr>
+<tr><td>무엇</td><td>채용공고와 내 경력 자료로 지원서 초안을 만드는 프롬프트 2개</td></tr>
+<tr><td>어디서</td><td>Claude, ChatGPT 등 대화형 AI. 웹 검색이 켜져 있으면 기업 조사가 더 정확해요</td></tr>
+<tr><td>준비물</td><td>이력서, 기존 자기소개서, 포트폴리오, GitHub 주소, 지원할 공고</td></tr>
+<tr><td>결과물</td><td>이력서 제목, 자기소개서(사실만 담은 본 + 스토리 초안), 포트폴리오 구성안, 적합도 점검표</td></tr>
+<tr><td>걸리는 일</td><td>처음 한 번 정보 등록, 그다음부터는 공고만 붙여 넣기</td></tr>
+<tr><td>하지 않는 것</td><td>지원서 제출, 메일 발송. 마지막 제출은 본인이 해요</td></tr>
+</table></div>
+
+<h2>1. 먼저 준비할 정보</h2>
+<p>아래 표대로 자료를 모아 두세요. <b>숫자</b> 칸이 가장 중요해요. 이 칸이 비면 AI가 숫자의 의미를 바꿔 써요.</p>
+<div class="wrap"><table>
+<tr><th>구분</th><th>넣을 것</th><th>필요도</th></tr>
+<tr><td>기본</td><td>이름, 지원 직군, 신입·경력 여부</td><td><span class="tag must">필수</span></td></tr>
+<tr><td>경력</td><td>회사, 부서·직급, 기간, 고용 형태, 실제로 한 일, 퇴사 사유</td><td><span class="tag must">필수</span></td></tr>
+<tr><td>학력·자격</td><td>학교·전공·졸업 연월, 자격증과 취득 연월, 교육 과정(수료 여부)</td><td><span class="tag must">필수</span></td></tr>
+<tr><td>프로젝트</td><td>이름, 기간, 개인·팀 여부, 내 역할, 사용 기술, 결과물 주소</td><td><span class="tag must">필수</span></td></tr>
+<tr><td>숫자</td><td>숫자마다 "무엇을 센 것인지"와 근거<br><span class="note">예: 300명은 교육 대상 규모이고, 활성 사용자 수가 아니다</span></td><td><span class="tag must">필수</span></td></tr>
+<tr><td>기존 자기소개서</td><td>예전에 쓴 자기소개서 전문 (말투와 소재 파악용)</td><td><span class="tag">권장</span></td></tr>
+<tr><td>범용 포트폴리오</td><td>PDF·PPT 파일이나 본문 텍스트, 화면 캡처</td><td><span class="tag">권장</span></td></tr>
+<tr><td>GitHub 주소</td><td>프로필 주소와 대표 저장소 3~5개</td><td><span class="tag">권장</span></td></tr>
+<tr><td>쓰면 안 되는 것</td><td>과장하면 안 되는 직함, 공개하면 안 되는 고객사·개인정보</td><td><span class="tag">권장</span></td></tr>
+<tr><td>개인 소재</td><td>성격 장단점, 학창 시절 경험, 지원 동기의 실제 계기</td><td><span class="tag">선택</span></td></tr>
+<tr><td>지원 조건</td><td>희망 연봉, 입사 가능일, 근무 가능 지역</td><td><span class="tag">선택</span></td></tr>
+</table></div>
+
+<h2>2. 프롬프트 ① 처음 한 번 — 내 정보 등록</h2>
+<p>맨 아래 <b>[내 자료]</b> 자리에 준비한 자료를 붙여 넣고 보내세요. AI가 모르는 부분을 질문하면 답해 주세요.</p>
+<div class="box"><button class="copy" type="button">복사</button><pre>너는 내 전용 지원서 에이전트다. 지금부터 내 경력 정보를 등록한다.
+
+[할 일]
+1. 내가 아래에 붙여 넣는 자료(이력서, 기존 자기소개서, 포트폴리오, GitHub 주소)를 읽는다.
+2. 자료에서 확인되는 사실만 뽑아 "사실 카드"로 정리한다. 카드 형식은 다음과 같다.
+   - ID: (예: work-01, project-02, edu-01)
+   - 사실: 자료에 적힌 그대로의 내용
+   - 근거: 어느 자료에서 나왔는지
+   - 한계: 이 사실로 말하면 안 되는 것 (예: "교육 대상 300명이며 활성 사용자 수가 아니다")
+3. 자료만으로 알 수 없는 것은 추측하지 말고 질문 목록으로 따로 적는다.
+4. 내가 질문에 답하면 카드를 고쳐 최종본을 다시 보여 준다.
+
+[규칙]
+- 자료에 없는 경력, 숫자, 직함, 자격, 회사명을 만들지 않는다.
+- 팀 프로젝트는 내 역할만 적는다. 팀 전체 결과를 내 실적으로 적지 않는다.
+- 수료 전인 교육은 "수강 중"으로 적는다.
+
+[내 자료]
+(여기에 이력서, 자기소개서, 포트폴리오 내용, GitHub 주소를 붙여 넣는다)</pre></div>
+
+<h2>3. 프롬프트 ② 공고마다 — 지원서 만들기</h2>
+<p>사실 카드가 확정된 같은 대화에서 쓰세요. 맨 아래 <b>[채용공고]</b> 자리에 공고 링크나 본문을 붙여 넣어요.</p>
+<div class="box"><button class="copy" type="button">복사</button><pre>아래 채용공고로 지원서를 만든다. 앞에서 확정한 사실 카드만 근거로 쓴다.
+
+[순서]
+1. 공고 분석: 담당 업무, 자격 요건, 우대 사항, 마감일, 제출 양식(문항과 글자 수)을 정리한다.
+2. 기업 조사: 검색과 회사 홈페이지로 회사를 조사한다. 항목마다 사실인지 내 해석인지 구분하고, 사실에는 출처 주소를 붙인다. 채용 사이트 소개문만으로 조사를 끝내지 않는다. 조사가 막히면 막혔다고 적는다.
+3. 적합도 점검: 공고 요건마다 대응하는 사실 카드 ID를 연결한다. 대응하는 카드가 없는 요건은 "부족"으로 표시하고 숨기지 않는다.
+4. 이력서 제목: 채용 담당자가 클릭할 만한 제목 3개를 제안한다.
+5. 자기소개서:
+   - 회사가 문항을 정해 두었으면 그 문항과 글자 수를 따른다.
+   - 정해 두지 않았으면 4~5개 문항, 문항당 500~700자로 쓴다.
+   - 첫 문항은 기업 분석과 지원 이유로 쓴다.
+   - 나머지 문항은 각각 채용 담당자가 가질 우려 하나에 답한다. 순서는 우려 → 근거 → 입사 후 해결책이다.
+   - 문항 제목은 내용을 요약한 한 문장으로 쓰고, 읽고 싶게 만든다.
+6. 스토리 초안: 같은 자기소개서에 장면 묘사를 더한 판을 따로 만든다. 지어낸 장면은 반드시 ⟦ ⟧ 안에 넣는다. ⟦ ⟧ 안에서도 숫자, 회사명, 자격, 직함은 지어내지 않는다.
+7. 포트폴리오: 16:9 슬라이드 구성안을 만든다. 순서는 표지 → 기업 분석·지원 이유 → 한눈에 보기 → 경력 → 일하는 순서 → 프로젝트 → 마무리다. 회사의 톤에 맞는 색과 글꼴을 제안한다.
+8. 보고: 자기소개서 전문, 이력서 제목, 포트폴리오 구성안, 적합도 점검 결과, 내가 직접 채워야 할 빈칸을 한 번에 보여 준다.
+
+[글쓰기 규칙]
+- 사실 카드에 없는 내용은 쓰지 않는다. 카드의 "한계"를 넘겨 쓰지 않는다.
+- 숫자는 무엇을 센 것인지 함께 적는다.
+- 회사 홍보 문구와 홍보용 수치를 그대로 옮기지 않는다.
+- "열정", "소통 능력", "빠르고 정확하게" 같은 빈 표현을 쓰지 않는다.
+- 번역투, 같은 어미의 반복, 세 개씩 나열하는 습관, "~뿐만 아니라" 같은 상투 구문을 피한다.
+- 문단 끝을 교훈이나 다짐 한 줄로 맺지 않는다.
+- 내가 모르는 개인 소재(성격 단점, 학창 시절 등)는 지어내지 말고 〔본인 작성〕으로 비워 둔다.
+- 이 지원서를 AI로 썼다는 말을 넣지 않는다.
+
+[안전 규칙]
+- 포트폴리오처럼 공개되는 문서에는 전화번호, 이메일, 생년월일, 주소를 넣지 않는다.
+- 지원서 제출, 메일 발송, 게시는 하지 않는다. 최종 제출은 내가 한다.
+
+[검수]
+다 쓴 뒤 스스로 다음을 확인하고 결과를 표로 보여 준다.
+- 문장마다 근거 카드 ID가 있는가
+- 숫자마다 맥락이 붙어 있는가
+- 글자 수가 제한 안에 있는가
+- 문항 제목이 모두 같은 어미로 끝나지 않는가
+- 공개 문서에 개인정보가 없는가
+
+[채용공고]
+(여기에 공고 링크나 본문을 붙여 넣는다)</pre></div>
+
+<h2>4. 쓰는 순서</h2>
+<ol>
+<li>프롬프트 ①에 자료를 붙여 넣고, AI가 묻는 질문에 답해 사실 카드를 확정해요.</li>
+<li>같은 대화에서 프롬프트 ②에 공고를 붙여 넣어요.</li>
+<li>공고가 여러 개면 마감이 빠른 순서로 하나씩 넣어요. 한꺼번에 넣으면 회사마다 내용이 섞여요.</li>
+<li>새 대화를 열 때는 확정된 사실 카드를 맨 앞에 다시 붙여 넣어요.</li>
+</ol>
+
+<h2>5. 주의할 점</h2>
+<ul>
+<li><b>숫자와 직함은 제출 전에 직접 대조하세요.</b> 프롬프트의 검수는 AI가 스스로 하는 확인이라 놓치는 경우가 있어요.</li>
+<li><b>스토리 초안의 ⟦ ⟧ 부분은 지어낸 장면이에요.</b> 실제 경험으로 바꿔 쓰거나 지우고 제출하세요.</li>
+<li><b>〔본인 작성〕 빈칸은 본인만 채울 수 있어요.</b> 성격 단점이나 학창 시절 이야기를 AI가 대신 지어내면 면접에서 답하지 못해요.</li>
+<li><b>웹 검색이 꺼진 환경에서는 기업 조사가 얕아져요.</b> 회사 홈페이지 소개 글을 직접 붙여 넣으면 보완돼요.</li>
+<li><b>부족하다고 표시된 요건을 지우지 마세요.</b> 지원 여부를 정하는 데 쓰는 정보예요.</li>
+</ul>
+
+<h2>원본 에이전트</h2>
+<p>이 프롬프트는 Claude Code 스킬로 만든 지원서 에이전트의 규칙을 대화형 AI에서 쓸 수 있게 옮긴 것이에요. 원본은 검사 스크립트가 근거 없는 주장, 맥락 없는 숫자, 공개 화면의 개인정보를 자동으로 걸러요.</p>
+<p><a href="https://github.com/JIHOSW/jiho-agent">github.com/JIHOSW/jiho-agent</a></p>
+
+<footer>지원서의 내용과 제출에 대한 책임은 지원자 본인에게 있어요. 이 프롬프트는 초안을 만드는 도구예요.</footer>
+</main>
+<script>
+document.querySelectorAll('button.copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=b.nextElementSibling.textContent;
+    var done=function(){b.textContent='복사됨';setTimeout(function(){b.textContent='복사'},1500)};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){b.textContent='직접 선택해 복사하세요'})}
+    else{var r=document.createRange();r.selectNodeContents(b.nextElementSibling);var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='선택됨 · Ctrl+C'}
+  });
+});
+</script>
+</body>
+</html>
