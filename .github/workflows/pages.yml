@@ -11,7 +11,7 @@ on:
       - 'B2B 영업제안서 html 모션 ppt/**'
       - '기술지원 티켓 에이전트/**'
       - '업무 자동화 에이전트/**'
-      - '업무 자동화 AI 에이전트/**'
+      - 'work-ai-agent/**'
       - 'rule-agent/**'
       - '포트폴리오 html 모션 ppt/**'
       - 'apply/**'
@@ -64,9 +64,9 @@ jobs:
           # 업무 자동화 에이전트(여러 페이지 + docs의 PRD·와이어프레임): 짧은 주소(work-agent)
           mkdir -p "$RUNNER_TEMP/jiho-pages/work-agent"
           cp -a "업무 자동화 에이전트/." "$RUNNER_TEMP/jiho-pages/work-agent/"
-          # 업무 자동화 AI 에이전트(대화형 AI 비서 누리): 짧은 주소(work-ai-agent)
+          # 업무 자동화 AI 에이전트(대화형 AI 비서 누리): 폴더 work-ai-agent → 짧은 주소(work-ai-agent)
           mkdir -p "$RUNNER_TEMP/jiho-pages/work-ai-agent"
-          cp -a "업무 자동화 AI 에이전트/." "$RUNNER_TEMP/jiho-pages/work-ai-agent/"
+          cp -a "work-ai-agent/." "$RUNNER_TEMP/jiho-pages/work-ai-agent/"
           # 사내 규정 RAG 에이전트(여러 페이지 + docs의 PRD·와이어프레임, 서버 함수·시험 파일은 빼고): 짧은 주소(rule-agent)
           mkdir -p "$RUNNER_TEMP/jiho-pages/rule-agent"
           (cd "rule-agent" && cp -a *.html *.js *.css docs eval "$RUNNER_TEMP/jiho-pages/rule-agent/")
