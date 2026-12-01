@@ -48,7 +48,6 @@
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
   if (!S || !Array.isArray(S.tasks) || !S.closed || !Array.isArray(S.userItems)) S = fresh();
   if (!Array.isArray(S.hidden)) S.hidden = []; // 삭제 기능 전에 저장된 상태도 그대로 쓴다
-  if (!S.drafts || typeof S.drafts !== 'object') S.drafts = {}; // 에이전트가 쓴 회신 초안(mail id → {body, at})
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 저장이 막힌 브라우저: 이 페이지 안에서만 유지 */ } };
   const reset = () => { S = fresh(); save(); };
 
@@ -63,35 +62,11 @@
   const mails = () => items().filter(i => i.kind === '메일');
   const closed = id => S.closed[id] || null;
 
-  // ---- AI(회의록 추출) 서버 주소 ----
-  // Vercel에서 열면 같은 서버의 api/extract, GitHub Pages에서 열면 VERCEL_URL의 API를 부른다.
-  // Vercel 배포 주소가 정해지면 VERCEL_URL을 채운다. 예: 'https://work-agent.vercel.app/'
-  const VERCEL_URL = '';
-  const MAX_MEMO = 6000; // 서버(api/extract.mjs)의 MAX_MEMO와 같게 둔다
-  const onPages = location.hostname.endsWith('github.io');
-  const apiUrl = path => !location.protocol.startsWith('http') ? '' : onPages ? (VERCEL_URL && VERCEL_URL + path) : path;
-  const AI_URL = apiUrl('api/extract'), AGENT_URL = apiUrl('api/agent');
-
-  // 직접 넣은 회의록만 AI로 읽는다(예시 3건은 규칙으로 처리해 호출 비용이 들지 않게).
-  // 실패하면 이유를 it.aiError에 남기고 규칙으로 처리한다.
-  async function aiExtract(it) {
-    if (!AI_URL) { it.aiError = 'AI 서버가 연결되지 않은 주소입니다'; return; }
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 60000);
-    try {
-      const res = await fetch(AI_URL, {method: 'POST', headers: {'Content-Type': 'application/json'}, signal: ctl.signal,
-        body: JSON.stringify({memo: it.memo, date: it.date || TODAY, members: MEMBERS})});
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error || `AI 서버 오류 (${res.status})`);
-      it.ai = E.fromAI(body, {members: MEMBERS, title: titleOf(it)});
-      delete it.aiError;
-    } catch (e) {
-      it.aiError = e.name === 'AbortError' ? 'AI 응답이 60초 안에 오지 않았습니다' : (e.message === 'Failed to fetch' ? 'AI 서버에 연결하지 못했습니다' : e.message);
-    } finally { clearTimeout(timer); save(); }
-  }
+  const MAX_MEMO = 6000; // 직접 넣는 회의 메모 길이 제한
 
   function analyze(it) {
     if (it.kind === '회의록') {
-      const r = it.ai || E.extractActions(it.memo, {members: MEMBERS, today: it.date || TODAY});
+      const r = E.extractActions(it.memo, {members: MEMBERS, today: it.date || TODAY});
       return {r, draft: E.meetingShareDraft(r, ME)};
     }
     const c = E.classifyMail(it, {vip: VIP, today: TODAY});
@@ -128,44 +103,18 @@
       S.tasks.push({...a.c.task, assignee: ME, addedAt: Date.now()});
       msg = '내 할 일로 등록했습니다. 회신은 아래 버튼으로 메일 앱에서 보내세요.';
     } else msg = a.draft ? '회신 준비가 끝났습니다. 아래 버튼으로 메일 앱에서 보내세요.' : a.c.type === '광고' ? '광고함으로 옮겼습니다.' : '읽음 처리했습니다.';
-    S.closed[id] = {note: note == null ? (S.drafts[id] ? S.drafts[id].body : a.draft) : note, msg, ...(a.draft ? rcpt || defaultRcpt(it) : {})};
+    S.closed[id] = {note: note == null ? a.draft : note, msg, ...(a.draft ? rcpt || defaultRcpt(it) : {})};
     save();
     return msg;
   }
   const processAll = () => items().forEach(it => approve(it.id));
-  async function addMemo(memo) {
+  function addMemo(memo) {
     const it = {id: 'u' + Date.now(), kind: '회의록', date: TODAY, memo: /^\[/.test(memo) ? memo : `[직접 입력한 회의]\n${memo}`};
     S.userItems.unshift(it); save();
-    await aiExtract(it);
     return it;
   }
   // 삭제: 직접 넣은 회의록은 지우고, 예시 데이터는 숨긴다('시연 초기화'로 되돌림).
   // 이미 승인해 보드에 올라간 할 일은 남긴다(할 일 보드에서 따로 지운다).
-  // ---- 에이전트가 쓰는 기능 (agent.js의 도구가 부른다) ----
-  // 할 일 등록: 회의록 AI 결과와 같은 검증(fromAI)을 거쳐 'AI 등록'으로 표시. 사람이 보드에서 지울 수 있다
-  function addTaskAI({task, assignee, due, source_id, evidence}) {
-    const src = byId(source_id);
-    const [t] = E.fromAI({actions: [{task, assignee, due, evidence}]}, {members: MEMBERS, title: src ? titleOf(src) : 'AI 에이전트'}).actions;
-    if (!t) throw new Error('할 일 내용이 비어 있습니다');
-    const added = {...t, by: 'ai', addedAt: Date.now()};
-    S.tasks.push(added); save();
-    return added;
-  }
-  // 회신 초안만 저장한다(보내지 않음). 메일함에서 열면 초안 칸에 채워진다
-  function setDraft(id, body) {
-    const it = byId(id);
-    if (!it || it.kind !== '메일') throw new Error('그런 메일이 없습니다: ' + id);
-    if (closed(id)) throw new Error('이미 처리한 메일입니다');
-    S.drafts[id] = {body: String(body).slice(0, 4000), at: Date.now()}; save();
-  }
-  function markDone(id, summary) {
-    if (!byId(id)) throw new Error('그런 항목이 없습니다: ' + id);
-    if (closed(id)) return false;
-    S.closed[id] = {msg: 'AI 에이전트: ' + String(summary).slice(0, 200), by: 'ai'}; save();
-    return true;
-  }
-  const draftOf = id => S.drafts[id] || null;
-
   function deleteItem(id) {
     const u = S.userItems.findIndex(i => i.id === id);
     if (u >= 0) S.userItems.splice(u, 1);
@@ -201,14 +150,10 @@
   function steps(it, a) {
     if (it.kind === '회의록') {
       const holes = a.r.actions.filter(x => x.missing.length).length;
-      const ai = a.r.by === 'ai';
-      const read = ai ? ['AI(Claude)가 회의 메모 읽기', `${it.memo.split('\n').length - 1}줄, 기준일 ${E.fmt(it.date || TODAY)} · 자연스러운 문장에서 담당자·기한을 찾습니다`]
-        : it.aiError ? ['규칙으로 회의 메모 읽기', `AI를 쓰지 못했습니다: ${it.aiError.replace(/\.$/, '')}. 규칙은 '@이름'과 '11/30까지' 같은 표현만 읽습니다`]
-        : ['회의 메모 읽기 (규칙)', `${it.memo.split('\n').length - 1}줄, 기준일 ${E.fmt(it.date || TODAY)}`];
       return [
-        read,
-        [`결정사항 ${a.r.decisions.length}건`, ai ? '정해진 사실, 누가 해야 할 일이 아닌 것' : "'확정·결정·하기로' 표현이 있고 담당자가 없는 줄"],
-        [`할 일 ${a.r.actions.length}건`, ai ? '누군가 해야 하는 일 · 표 아래에 원문 근거' : "'@이름'이나 기한이 있거나, '작성·발송·검토' 같은 행동 표현이 있는 줄"],
+        ['회의 메모 읽기 (규칙)', `${it.memo.split('\n').length - 1}줄, 기준일 ${E.fmt(it.date || TODAY)}`],
+        [`결정사항 ${a.r.decisions.length}건`, "'확정·결정·하기로' 표현이 있고 담당자가 없는 줄"],
+        [`할 일 ${a.r.actions.length}건`, "'@이름'·'준호 씨' 같은 담당자나 기한이 있거나, '작성·발송·검토' 같은 행동 표현이 있는 줄"],
         [holes ? `빈 항목 ${holes}건 → '${E.UNKNOWN}'` : '담당자·기한 모두 확인', holes ? '담당자나 기한을 추측하지 않고 비워 둡니다' : '모든 할 일에 담당자와 기한이 있습니다'],
         ['공유 메일 초안 작성', '받는 사람을 정하고 승인하면 할 일이 등록되고, 메일 앱으로 보냅니다'],
       ];
@@ -258,16 +203,14 @@
     // 받는 사람·본문은 실제로 보내기 전까지 고칠 수 있다(승인 뒤에도)
     const lock = st && st.sentAt ? 'readonly' : '';
     const rcpt = a.draft ? `<div class="rcpt"><label><span>받는 사람</span><input class="to" ${lock} value="${esc(rc.to.join(', '))}" placeholder="name@company.com, 쉼표로 여러 명" aria-label="받는 사람"></label><label><span>참조</span><input class="cc" ${lock} value="${esc(rc.cc.join(', '))}" placeholder="(선택)" aria-label="참조"></label><p class="rcpt-err" role="alert" hidden></p></div>` : '';
-    const aiDraft = !st && draftOf(it.id);
-    const draft = a.draft ? `<textarea class="draft" ${lock} aria-label="초안">${esc(st ? st.note : aiDraft ? aiDraft.body : a.draft)}</textarea>` : '';
+    const draft = a.draft ? `<textarea class="draft" ${lock} aria-label="초안">${esc(st ? st.note : a.draft)}</textarea>` : '';
     let html = '';
     if (it.kind === '회의록') {
       const r = a.r, holes = r.actions.filter(x => x.missing.length).length;
-      const by = r.by === 'ai' ? '<span class="badge b-ac">AI 추출 · Claude</span>' : '<span class="badge">규칙으로 추출</span>';
-      const warn = it.aiError ? `<p class="warnline">AI를 쓰지 못해 규칙으로 읽었습니다: ${esc(it.aiError.replace(/\.$/, ''))}. 규칙은 '@이름'·'11/30까지' 같은 표현만 읽습니다.</p>` : '';
+      const by = '<span class="badge">규칙으로 추출</span>';
       const tabs = [['acts', `할 일 <b>${r.actions.length}</b>`], ['dec', `결정사항 <b>${r.decisions.length}</b>`], ['mail', '공유 메일 초안'], ['src', '원문']];
       const cur = box.dataset.tab && tabs.some(t => t[0] === box.dataset.tab) ? box.dataset.tab : 'acts';
-      html += warn + `<div class="tabbar"><div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${k === cur}">${l}</button>`).join('')}</div>${by}</div>`
+      html += `<div class="tabbar"><div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${k === cur}">${l}</button>`).join('')}</div>${by}</div>`
         + `<section class="panel" data-panel="acts" ${cur === 'acts' ? '' : 'hidden'}>${holes ? `<p class="hint">담당자나 기한을 알 수 없는 ${holes}건은 추측하지 않고 <span class="miss">${E.UNKNOWN}</span>으로 남겼습니다.</p>` : ''}<ul class="acts">${r.actions.map(actCard).join('') || '<li class="none">뽑은 할 일이 없습니다</li>'}</ul></section>`
         + `<section class="panel" data-panel="dec" ${cur === 'dec' ? '' : 'hidden'}><ul class="decs">${r.decisions.map(d => `<li>${esc(d)}</li>`).join('') || '<li class="none">결정사항이 없습니다</li>'}</ul></section>`
         + `<section class="panel" data-panel="mail" ${cur === 'mail' ? '' : 'hidden'}><p class="hint">위 할 일·결정사항으로 <b>정해진 양식에 맞춰 자동으로 채운 초안</b>입니다(AI가 쓴 글이 아님). 받는 사람과 내용을 고친 뒤 승인하세요.</p>${rcpt}${draft}</section>`
@@ -276,7 +219,7 @@
       const why = [a.c.typeReason, ...a.c.reasons].filter(Boolean);
       if (why.length) html += `<p class="hint">판단 근거: ${why.map(esc).join(' · ')}</p>`;
       html += srcBlock(`보낸 사람: ${it.fromName} (${it.org})\n제목: ${it.subject}\n\n${it.body}`);
-      if (draft) html += `<p class="sec">${aiDraft ? '회신 초안 · <b>AI 에이전트가 쓴 초안</b>' : '회신 초안 · 정해진 양식으로 자동 작성'} (고칠 수 있음)</p>${rcpt}${draft}`;
+      if (draft) html += `<p class="sec">회신 초안 · 정해진 양식으로 자동 작성 (고칠 수 있음)</p>${rcpt}${draft}`;
     }
     const label = a.draft ? (it.kind === '회의록' ? `승인: 할 일 ${a.r.actions.length}건 등록 + 메일 준비` : '승인: 회신 준비' + (a.c.task ? ' + 할 일 등록' : '')) : (a.c.type === '광고' ? '광고함으로 이동' : '읽음 처리');
     const addsTask = it.kind === '회의록' ? a.r.actions.length : a.c.task;
@@ -351,18 +294,18 @@
   }
 
   // ---- 내비게이션 · 푸터 ----
-  const PAGES = [['index.html', '홈'], ['agent.html', 'AI 에이전트'], ['meeting.html', '회의록', 'meetings'], ['mail.html', '메일함', 'mails'], ['tasks.html', '할 일', 'late'], ['report.html', '주간보고']];
+  const PAGES = [['index.html', '홈'], ['meeting.html', '회의록', 'meetings'], ['mail.html', '메일함', 'mails'], ['tasks.html', '할 일', 'late'], ['report.html', '주간보고']];
   const here = () => (location.pathname.split('/').pop() || 'index.html');
   function renderNav() {
     const n = counts(), el = $('nav'); if (!el) return;
     el.innerHTML = `<div class="wrap"><a class="brand" href="index.html"><span class="logo">AI</span>업무 자동화 에이전트</a><div class="menu">${PAGES.map(([href, name, k]) => {
       const c = k && n[k] ? `<span class="cnt ${k === 'late' ? 'red' : ''}" title="${k === 'late' ? '기한 지남' : '처리 대기'}">${n[k]}</span>` : '';
       return `<a href="${href}" ${here() === href ? 'aria-current="page"' : ''}>${name}${c}</a>`;
-    }).join('')}</div></div>`;
+    }).join('')}<a href="https://jihosw.github.io/jiho-agent/work-ai-agent/" title="같은 업무를 AI 비서(Claude)가 맡는 버전">AI 에이전트 버전 ↗</a></div></div>`;
   }
   function renderFoot() {
     const el = $('foot'); if (!el) return;
-    el.innerHTML = `<div class="wrap"><span>시나리오 재생: <a href="meeting.html?play=1">1. 회의록 → 할 일</a> · <a href="mail.html?play=2">2. 긴급 메일 회신</a> · <a href="report.html?play=3">3. 한 주 업무 → 주간보고</a> · <a href="docs/PRD.md">PRD</a> · <a href="docs/wireframe.html">와이어프레임</a></span><span>가상 데이터 · 규칙 + AI(Claude) · <button class="reset" id="resetBtn">시연 초기화</button></span></div>`;
+    el.innerHTML = `<div class="wrap"><span>시나리오 재생: <a href="meeting.html?play=1">1. 회의록 → 할 일</a> · <a href="mail.html?play=2">2. 긴급 메일 회신</a> · <a href="report.html?play=3">3. 한 주 업무 → 주간보고</a> · <a href="docs/PRD.md">PRD</a> · <a href="docs/wireframe.html">와이어프레임</a></span><span>가상 데이터 · 규칙 기반 · <button class="reset" id="resetBtn">시연 초기화</button></span></div>`;
     $('resetBtn').onclick = () => { reset(); location.href = location.pathname; };
   }
   // ?play=N 은 항상 처음 상태에서 시작
@@ -370,5 +313,5 @@
   if (play) reset();
   document.addEventListener('DOMContentLoaded', () => { renderNav(); renderFoot(); });
 
-  window.App = {E, TODAY, ME, TEAM, MEMBERS, MAX_MEMO, AI_URL, AGENT_URL, addTaskAI, setDraft, markDone, draftOf, get tasks() { return S.tasks; }, items, byId, meetings, mails, closed, analyze, approve, processAll, addMemo, setDone, deleteItem, deleteTask, counts, reset, esc, $, wait, prBadge, titleOf, showItem, renderNav, play};
+  window.App = {E, TODAY, ME, TEAM, MEMBERS, MAX_MEMO, get tasks() { return S.tasks; }, items, byId, meetings, mails, closed, analyze, approve, processAll, addMemo, setDone, deleteItem, deleteTask, counts, reset, esc, $, wait, prBadge, titleOf, showItem, renderNav, play};
 })();

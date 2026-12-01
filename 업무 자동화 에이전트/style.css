@@ -244,30 +244,3 @@ footer .reset{background:none;border:0;color:var(--muted);text-decoration:underl
 .gbar .d{font-size:12.5px;color:var(--muted)}
 .gbar .gmsg{width:100%;font-size:13px;color:var(--amber)}
 .approvebar .gerr{width:100%}
-/* AI 에이전트 페이지 */
-.goalbox{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:18px}
-.goalbox textarea{min-height:64px;font-size:15px;margin:6px 0 10px}
-.goalbox .chips{margin-bottom:12px}
-.goalbox .d{font-size:12.5px;color:var(--muted)}
-.goalbox code{font-size:12px;background:rgba(0,0,0,.3);padding:1px 5px;border-radius:5px}
-.timeline{list-style:none;margin:0 0 18px;padding:0 0 0 14px;border-left:2px solid var(--line);display:grid;gap:10px}
-.tl{position:relative;animation:in .3s ease both;font-size:14px}
-.tl::before{content:"";position:absolute;left:-21px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--line2)}
-.tl.think::before,.tl.goal::before{border-color:var(--ac);background:var(--ac-bg)}
-.tl.think p,.tl.goal p{background:var(--ac-bg);border:1px solid rgba(124,108,255,.3);border-radius:14px;padding:10px 14px;white-space:pre-wrap}
-.tl.goal p{background:var(--glass2);border-color:var(--line2)}
-.tl.think.last p{background:linear-gradient(135deg,rgba(124,108,255,.18),rgba(34,211,238,.1));border-color:rgba(124,108,255,.5)}
-.tl .who{display:block;font-size:12px;font-weight:700;color:#b8afff;margin-bottom:4px}
-.tl.goal .who{color:var(--muted)}
-.tl.tool,.tl.error{display:flex;gap:10px;align-items:flex-start;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
-.tl.tool .ic,.tl.error .ic{font-size:16px;line-height:1.4}
-.tl.tool .d{color:var(--muted)}
-.tl.tool .res{color:var(--teal);font-size:13px}
-.tl.tool.err .res,.tl.error .d{color:var(--red)}
-.tl.error{border-color:rgba(251,113,133,.35)}
-.tl details{margin-top:6px}
-.tl summary{cursor:pointer;font-size:12.5px;color:var(--muted)}
-.tl pre{white-space:pre-wrap;font-family:inherit;font-size:13px;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0 0}
-.briefing{background:linear-gradient(120deg,rgba(124,108,255,.18),rgba(34,211,238,.08));border:1px solid var(--line2);border-radius:20px;padding:18px}
-.briefing h2{font-size:20px;margin-bottom:12px}
-.briefing .stats{margin-bottom:14px}
