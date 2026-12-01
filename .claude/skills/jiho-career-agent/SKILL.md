@@ -68,6 +68,7 @@ description: 김지호의 전용 지원서 에이전트. 채용공고(URL·텍�
 - 읽은 repo·ref·commit·날짜·파일을 `sources_read`에, 직접 실행한 검사만 `checks_run`에 적는다. README의 통과 기록을 직접 실행했다고 쓰지 않는다.
 - 저장소에 접근할 수 없으면 "2026-11-24 기준 프로필 스냅샷 사용"이라고 `sources_read`에 쓰고 진행한다.
 - 저장소 문서가 프로필보다 넓게 표현한 부분(예: README의 "PL·PMO")은 프로필의 좁은 표현을 따른다.
+- **새 프로젝트 확인 (2026-12-01 사용자 결정: "깃에서 매번 추가된 프로젝트 추가하는 거 잊지말고")**: 공고를 받을 때마다 `origin/main`의 최상위 폴더와 README를 `references/profile.json`의 `projects`와 대조한다. 프로필에 없는 프로젝트가 있으면 먼저 `facts`와 `projects`에 근거·역할·구현 범위·링크·화면 이미지를 추가한 뒤 포트폴리오와 웹사이트에 싣는다. 추가한 프로젝트는 보고에 적는다.
 
 ### 4. 공고 분석
 - 업무·필수·우대·근무 조건을 나누고, 항목마다 `mapping`에 match / partial / gap / unknown과 근거 fact ID를 붙인다.
