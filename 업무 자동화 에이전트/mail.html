@@ -14,6 +14,7 @@
 <nav class="top" id="nav" aria-label="주 메뉴"></nav>
 <main class="wrap page">
   <div class="ph"><div><div class="eyebrow">Inbox</div><h1>메일함</h1><p>받은 메일을 요청·일정·보고·광고·참조로 나누고, 긴급도와 그 근거를 보여 줍니다. 받는 사람을 확인하고 승인하면 내 메일 앱에서 회신을 보냅니다.</p></div></div>
+  <div class="gbar" id="gbar" aria-live="polite"></div>
   <div class="chips" id="chips" role="group" aria-label="메일 필터"></div>
   <div class="split">
     <section class="col" aria-label="메일 목록">
@@ -28,6 +29,7 @@
 </main>
 <footer id="foot"></footer>
 <script src="engine.js"></script>
+<script src="gmail.js"></script>
 <script src="app.js"></script>
 <script>
 const {$, esc, closed, mails, showItem, analyze, prBadge, wait} = App;
@@ -48,6 +50,31 @@ function render() {
 const open = id => { $('detailTitle').textContent = App.byId(id).subject; const p = showItem(box, id, {onChange: render}); render(); return p; };
 $('list').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) open(b.dataset.id); });
 $('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { filter = b.dataset.f; render(); } });
+
+// ---- Gmail 연결 막대 ----
+const EMPTY = box.innerHTML;
+const resetDetail = () => { box.dataset.id = ''; box.innerHTML = EMPTY; $('detailTitle').textContent = '메일 처리'; };
+function renderGbar(msg) {
+  const c = Gmail.cached();
+  const note = msg ? `<span class="gmsg">${esc(msg)}</span>` : '';
+  if (!Gmail.configured) {
+    $('gbar').innerHTML = `<span>가상 메일 ${mails().length}통을 보고 있습니다.</span><span class="d">Gmail 연결은 준비 중입니다(관리자가 Google 클라이언트 ID를 넣으면 켜집니다).</span>`;
+  } else if (!c) {
+    $('gbar').innerHTML = `<span>가상 메일 ${mails().length}통을 보고 있습니다.</span><button class="btn pri sm" id="gOn">Gmail 연결</button><span class="d">내 Gmail 최근 14일 받은편지함(최대 20통, 프로모션·소셜 제외)을 이 브라우저에서만 읽습니다.</span>${note}`;
+  } else {
+    const at = new Date(c.at).toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'});
+    $('gbar').innerHTML = `<span>📬 <b>${esc(c.email)}</b> 받은편지함 ${c.items.length}통 · ${at}에 불러옴</span><button class="btn sm" id="gReload">새로고침</button><button class="btn sm" id="gOff">연결 해제</button>${note}`;
+  }
+  const load = async btn => {
+    btn.disabled = true; btn.textContent = '불러오는 중…';
+    try { await Gmail.fetchInbox(); resetDetail(); filter = '전체'; render(); App.renderNav(); renderGbar(); }
+    catch (e) { renderGbar('연결하지 못했습니다: ' + e.message); }
+  };
+  if ($('gOn')) $('gOn').onclick = () => load($('gOn'));
+  if ($('gReload')) $('gReload').onclick = () => load($('gReload'));
+  if ($('gOff')) $('gOff').onclick = () => { Gmail.disconnect(); resetDetail(); render(); App.renderNav(); renderGbar('Gmail 연결을 해제했습니다. 가상 메일로 돌아왔습니다.'); };
+}
+renderGbar();
 render();
 (async () => {
   if (App.play === '2') { await wait(300); await open('e1'); await wait(900); if (box.dataset.id === 'e1') box.querySelector('.approve').click(); }
