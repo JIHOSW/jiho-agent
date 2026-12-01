@@ -27,7 +27,7 @@
       </div>
     </section>
     <section class="col" aria-label="처리 과정">
-      <h2 id="detailTitle">처리 과정</h2>
+      <h2><span id="detailTitle">처리 과정</span><button class="btn sm danger" id="delBtn" hidden>삭제</button></h2>
       <div class="pad" id="detail"><div class="empty"><b>왼쪽에서 회의록을 고르세요</b>원문 → 처리 단계 → 할 일 표 → 공유 메일 초안 순서로 보여 줍니다.</div></div>
     </section>
   </div>
@@ -47,7 +47,16 @@ function renderList() {
     return `<button class="item ${on ? 'on' : ''} ${st ? 'closed' : ''}" data-id="${it.id}"><div class="row"><span class="who">${it.date ? E.fmt(it.date) : ''} · 할 일 ${n}건</span>${st ? '<span class="badge b-teal">승인됨</span>' : '<span class="badge b-ac">대기</span>'}</div><div class="sub">${esc(titleOf(it))}</div></button>`;
   }).join('');
 }
-const open = (id, fast) => { $('detailTitle').textContent = titleOf(App.byId(id)); const p = showItem(box, id, {fast, onChange: renderList}); renderList(); return p; };
+const EMPTY = box.innerHTML;
+$('delBtn').onclick = () => {
+  const id = box.dataset.id, it = App.byId(id); if (!it) return;
+  const n = closed(id) ? App.analyze(it).r.actions.length : 0;
+  if (!confirm(`"${titleOf(it)}" 회의록을 삭제할까요?` + (n ? `\n이미 할 일 보드에 등록한 ${n}건은 남습니다(할 일 보드에서 따로 지울 수 있어요).` : ''))) return;
+  App.deleteItem(id);
+  box.dataset.id = ''; box.innerHTML = EMPTY; $('detailTitle').textContent = '처리 과정'; $('delBtn').hidden = true;
+  renderList(); App.renderNav();
+};
+const open = (id, fast) => { $('detailTitle').textContent = titleOf(App.byId(id)); $('delBtn').hidden = false; const p = showItem(box, id, {fast, onChange: renderList}); renderList(); return p; };
 $('list').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) open(b.dataset.id); });
 $('newBtn').onclick = () => { const f = $('newForm'), o = !f.classList.contains('open'); f.classList.toggle('open', o); $('newBtn').setAttribute('aria-expanded', o); if (o) $('memo').focus(); };
 $('addMemo').onclick = async () => {

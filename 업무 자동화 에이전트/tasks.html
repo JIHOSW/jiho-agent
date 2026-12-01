@@ -34,13 +34,19 @@ function render() {
   const r = E.buildWeeklyReport(mine, {today: TODAY, team: TEAM});
   const n = counts();
   $('stats').innerHTML = [['남은 일', n.open, ''], ['기한 지남', n.late, 'sLate'], ['미정', n.unsettled, 'sMiss']].map(([l, v, id]) => `<div class="stat"><span>${l}</span><b ${id ? `id="${id}"` : ''}>${v}</b></div>`).join('');
-  const card = t => `<label class="tcard ${t.done ? 'done' : ''}"><input type="checkbox" data-i="${t.i}" ${t.done ? 'checked' : ''}><span><span class="t">${esc(t.text)}</span><div class="meta">${esc(t.assignee || E.UNKNOWN)} · ${t.due ? E.fmt(t.due) : `<span class="miss">기한 ${E.UNKNOWN}</span>`} · ${esc(t.source)} ${E.isUnsettled(t) ? '<span class="badge b-amber">미정</span>' : ''} ${isNew(t) ? '<span class="badge b-ac">방금 추가</span>' : ''}</div></span></label>`;
+  const card = t => `<label class="tcard ${t.done ? 'done' : ''}"><input type="checkbox" data-i="${t.i}" ${t.done ? 'checked' : ''}><span><span class="t">${esc(t.text)}</span><div class="meta">${esc(t.assignee || E.UNKNOWN)} · ${t.due ? E.fmt(t.due) : `<span class="miss">기한 ${E.UNKNOWN}</span>`} · ${esc(t.source)} ${E.isUnsettled(t) ? '<span class="badge b-amber">미정</span>' : ''} ${isNew(t) ? '<span class="badge b-ac">방금 추가</span>' : ''}</div></span><button type="button" class="del" data-del="${t.i}" aria-label="할 일 삭제: ${esc(t.text)}" title="삭제">✕</button></label>`;
   const fresh = mine.filter(t => isNew(t) && !t.done);
   $('fresh').innerHTML = fresh.length ? `<p class="notice">회의록·메일에서 승인한 할 일 <b>${fresh.length}건</b>이 들어왔습니다(보라색 '방금 추가'). 시연 기준일이 ${E.fmt(TODAY)}이라, 그 뒤 기한은 '다음 주 이후' 칸에 있습니다.</p>` : '';
   const lane = (cls, h, list) => `<section class="lane ${cls}" aria-label="${h}"><h2>${h}<span>${list.length}</span></h2>${list.map(card).join('') || '<p class="none">없음</p>'}</section>`;
   $('board').innerHTML = lane('late', '기한 지남', r.late) + lane('', '이번 주 (' + r.range.split(' ~ ')[1] + '까지)', r.doing) + lane('', '다음 주 이후', r.next) + lane('done', '이번 주 완료', r.done);
 }
 $('board').addEventListener('change', e => { if (e.target.dataset.i == null) return; App.setDone(+e.target.dataset.i, e.target.checked); render(); App.renderNav(); });
+$('board').addEventListener('click', e => {
+  const b = e.target.closest('.del'); if (!b) return;
+  e.preventDefault(); // label 안이라 체크박스가 같이 눌리지 않게
+  const t = App.tasks[+b.dataset.del];
+  if (t && confirm(`할 일 "${t.text}"을(를) 삭제할까요?`)) { App.deleteTask(+b.dataset.del); render(); App.renderNav(); }
+});
 $('who').onchange = e => { who = e.target.value; render(); };
 render();
 </script>

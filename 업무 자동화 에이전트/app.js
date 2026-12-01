@@ -42,14 +42,15 @@
   // ---- 상태: 승인 기록·할 일·직접 넣은 회의록 ----
   // shortcut: 보는 사람 브라우저(localStorage)에만 저장, 팀이 함께 쓰려면 서버 저장소로 옮겨야 함
   const KEY = 'work-agent:v2';
-  const fresh = () => ({closed: {}, tasks: SEED_TASKS.map(t => ({...t})), userItems: []});
+  const fresh = () => ({closed: {}, tasks: SEED_TASKS.map(t => ({...t})), userItems: [], hidden: []});
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
   if (!S || !Array.isArray(S.tasks) || !S.closed || !Array.isArray(S.userItems)) S = fresh();
+  if (!Array.isArray(S.hidden)) S.hidden = []; // 삭제 기능 전에 저장된 상태도 그대로 쓴다
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 저장이 막힌 브라우저: 이 페이지 안에서만 유지 */ } };
   const reset = () => { S = fresh(); save(); };
 
-  const items = () => [...S.userItems, ...ITEMS];
+  const items = () => [...S.userItems, ...ITEMS.filter(i => !S.hidden.includes(i.id))];
   const byId = id => items().find(i => i.id === id);
   const meetings = () => items().filter(i => i.kind === '회의록');
   const mails = () => items().filter(i => i.kind === '메일');
@@ -129,6 +130,21 @@
     S.userItems.unshift(it); save();
     await aiExtract(it);
     return it;
+  }
+  // 삭제: 직접 넣은 회의록은 지우고, 예시 데이터는 숨긴다('시연 초기화'로 되돌림).
+  // 이미 승인해 보드에 올라간 할 일은 남긴다(할 일 보드에서 따로 지운다).
+  function deleteItem(id) {
+    const u = S.userItems.findIndex(i => i.id === id);
+    if (u >= 0) S.userItems.splice(u, 1);
+    else if (ITEMS.some(i => i.id === id) && !S.hidden.includes(id)) S.hidden.push(id);
+    else return false;
+    delete S.closed[id]; save();
+    return true;
+  }
+  function deleteTask(i) {
+    if (!S.tasks[i]) return false;
+    S.tasks.splice(i, 1); save();
+    return true;
   }
   function setDone(i, done) {
     const t = S.tasks[i]; if (!t) return;
@@ -288,5 +304,5 @@
   if (play) reset();
   document.addEventListener('DOMContentLoaded', () => { renderNav(); renderFoot(); });
 
-  window.App = {E, TODAY, ME, TEAM, MEMBERS, MAX_MEMO, AI_URL, get tasks() { return S.tasks; }, items, byId, meetings, mails, closed, analyze, approve, processAll, addMemo, setDone, counts, reset, esc, $, wait, prBadge, titleOf, showItem, renderNav, play};
+  window.App = {E, TODAY, ME, TEAM, MEMBERS, MAX_MEMO, AI_URL, get tasks() { return S.tasks; }, items, byId, meetings, mails, closed, analyze, approve, processAll, addMemo, setDone, deleteItem, deleteTask, counts, reset, esc, $, wait, prBadge, titleOf, showItem, renderNav, play};
 })();

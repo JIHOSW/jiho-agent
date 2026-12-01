@@ -232,3 +232,9 @@ footer .reset{background:none;border:0;color:var(--muted);text-decoration:underl
 .rcpt input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--ink);font:inherit;font-size:13.5px}
 .rcpt-err{grid-column:1/-1;color:var(--red);font-size:13px;margin:0}
 @media (max-width:640px){.rcpt{grid-template-columns:1fr}}
+/* 삭제 */
+.btn.danger{color:var(--red);border-color:rgba(251,113,133,.35);background:var(--red-bg)}
+.btn.danger:hover{border-color:var(--red)}
+.tcard{position:relative;padding-right:34px}
+.tcard .del{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:8px;border:1px solid transparent;background:none;color:var(--dim);cursor:pointer;font-size:12px;line-height:1}
+.tcard .del:hover,.tcard .del:focus-visible{color:var(--red);background:var(--red-bg);border-color:rgba(251,113,133,.35)}
