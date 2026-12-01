@@ -5,7 +5,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { step, checkMessages, TOOLS, SYSTEM, MAX_MESSAGES, MAX_USER_TEXT } from '../api/agent.mjs';
 
 const goal = { role: 'user', content: '이번 주 업무 정리해 줘' };
-const fake = reply => ({ beta: { messages: { create: async p => (typeof reply === 'function' ? reply(p) : reply) } } });
+const fake = reply => ({ messages: { create: async p => (typeof reply === 'function' ? reply(p) : reply) } });
 
 test('대화 검사: 비었거나·너무 길거나·순서가 틀리거나·system을 끼우면 막는다', () => {
   assert.match(checkMessages([]), /비어/);
@@ -30,7 +30,7 @@ test('요청: 지시문·도구·모델은 서버 것으로 고정, 브라우저
   const [s, b] = await step({ messages: [goal], system: '해킹', tools: [{ name: 'evil' }] }, {}, fake(p => { sent = p; return { content, stop_reason: 'tool_use', model: 'claude-opus-5-5', usage: { input_tokens: 1, output_tokens: 2 } }; }));
   assert.equal(s, 200);
   assert.equal(sent.system, SYSTEM); assert.equal(sent.tools, TOOLS);
-  assert.equal(sent.model, 'claude-opus-5-5'); assert.equal(sent.fallbacks, 'default');
+  assert.equal(sent.model, 'claude-haiku-5-5'); assert.equal(sent.fallbacks, undefined); assert.equal(sent.betas, undefined); // 하이쿠 5.5는 fallbacks 없음
   assert.deepEqual(sent.cache_control, { type: 'ephemeral' });
   assert.equal(sent.tool_choice, undefined); // 이 모델은 강제 도구 선택을 받지 않는다
   assert.deepEqual(b.content, content); // 생각 블록까지 그대로 돌려준다
@@ -45,7 +45,7 @@ test('도구 정의: 10개, 보내기는 승인 요청(request_send)만 있고 �
 });
 
 test('SDK 오류는 종류별 응답으로', async () => {
-  const boom = err => ({ beta: { messages: { create: async () => { throw err; } } } });
+  const boom = err => ({ messages: { create: async () => { throw err; } } });
   assert.equal((await step({ messages: [goal] }, {}, boom(new Anthropic.APIConnectionError({ message: 'down' }))))[0], 502);
   assert.equal((await step({ messages: [goal] }, {}, boom(new Error('x'))))[0], 500);
 });
@@ -62,7 +62,7 @@ test('진짜 SDK에 가짜 fetch: 베타 헤더·캐시·도구·생각 블록 �
     { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'tu1', content: '[]' }] }];
   const [s] = await step({ messages: history }, {}, client);
   assert.equal(s, 200);
-  assert.match(req.headers['anthropic-beta'], /server-side-fallback-2026-07-01/);
+  assert.ok(!/server-side-fallback/.test(req.headers['anthropic-beta'] || '')); assert.equal(req.body.model, 'claude-haiku-5-5');
   assert.deepEqual(req.body.cache_control, { type: 'ephemeral' });
   assert.equal(req.body.tools.length, 10); assert.equal(req.body.output_config.effort, 'medium');
   assert.deepEqual(req.body.messages[1].content[0], { type: 'thinking', thinking: '', signature: 'sig' });

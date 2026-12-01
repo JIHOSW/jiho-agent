@@ -79,12 +79,10 @@ export async function step(body, env, client) {
   if (!client && !env.ANTHROPIC_API_KEY) return [503, { error: 'AI 서버에 API 키가 설정되지 않았습니다.' }];
   if (!client) client = makeClient(env);
   try {
-    const response = await client.beta.messages.create({
+    // 하이쿠 5.5는 서버 쪽 대체 모델(fallbacks)이 없어 거절되면 그대로 돌려주고, 화면이 다시 말해 달라고 안내한다
+    const response = await client.messages.create({
       model: MODEL,
       max_tokens: 8000,
-      // 안전 분류기가 거절하면 서버가 권장 모델로 다시 돌린다
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
       output_config: { effort: 'medium' },
       cache_control: { type: 'ephemeral' }, // 지시문·도구·앞선 대화는 매 걸음 같으므로 캐시
       system: SYSTEM,
