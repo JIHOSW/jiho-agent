@@ -43,11 +43,12 @@
   // ---- 상태: 승인 기록·할 일·직접 넣은 회의록 ----
   // shortcut: 보는 사람 브라우저(localStorage)에만 저장, 팀이 함께 쓰려면 서버 저장소로 옮겨야 함
   const KEY = 'work-agent:v2';
-  const fresh = () => ({closed: {}, tasks: SEED_TASKS.map(t => ({...t})), userItems: [], hidden: []});
+  const fresh = () => ({closed: {}, tasks: SEED_TASKS.map(t => ({...t})), userItems: [], hidden: [], drafts: {}});
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
   if (!S || !Array.isArray(S.tasks) || !S.closed || !Array.isArray(S.userItems)) S = fresh();
   if (!Array.isArray(S.hidden)) S.hidden = []; // 삭제 기능 전에 저장된 상태도 그대로 쓴다
+  if (!S.drafts || typeof S.drafts !== 'object') S.drafts = {}; // 에이전트가 쓴 회신 초안(mail id → {body, at})
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 저장이 막힌 브라우저: 이 페이지 안에서만 유지 */ } };
   const reset = () => { S = fresh(); save(); };
 
@@ -68,7 +69,8 @@
   const VERCEL_URL = '';
   const MAX_MEMO = 6000; // 서버(api/extract.mjs)의 MAX_MEMO와 같게 둔다
   const onPages = location.hostname.endsWith('github.io');
-  const AI_URL = !location.protocol.startsWith('http') ? '' : onPages ? (VERCEL_URL && VERCEL_URL + 'api/extract') : 'api/extract';
+  const apiUrl = path => !location.protocol.startsWith('http') ? '' : onPages ? (VERCEL_URL && VERCEL_URL + path) : path;
+  const AI_URL = apiUrl('api/extract'), AGENT_URL = apiUrl('api/agent');
 
   // 직접 넣은 회의록만 AI로 읽는다(예시 3건은 규칙으로 처리해 호출 비용이 들지 않게).
   // 실패하면 이유를 it.aiError에 남기고 규칙으로 처리한다.
@@ -126,7 +128,7 @@
       S.tasks.push({...a.c.task, assignee: ME, addedAt: Date.now()});
       msg = '내 할 일로 등록했습니다. 회신은 아래 버튼으로 메일 앱에서 보내세요.';
     } else msg = a.draft ? '회신 준비가 끝났습니다. 아래 버튼으로 메일 앱에서 보내세요.' : a.c.type === '광고' ? '광고함으로 옮겼습니다.' : '읽음 처리했습니다.';
-    S.closed[id] = {note: note == null ? a.draft : note, msg, ...(a.draft ? rcpt || defaultRcpt(it) : {})};
+    S.closed[id] = {note: note == null ? (S.drafts[id] ? S.drafts[id].body : a.draft) : note, msg, ...(a.draft ? rcpt || defaultRcpt(it) : {})};
     save();
     return msg;
   }
@@ -139,6 +141,31 @@
   }
   // 삭제: 직접 넣은 회의록은 지우고, 예시 데이터는 숨긴다('시연 초기화'로 되돌림).
   // 이미 승인해 보드에 올라간 할 일은 남긴다(할 일 보드에서 따로 지운다).
+  // ---- 에이전트가 쓰는 기능 (agent.js의 도구가 부른다) ----
+  // 할 일 등록: 회의록 AI 결과와 같은 검증(fromAI)을 거쳐 'AI 등록'으로 표시. 사람이 보드에서 지울 수 있다
+  function addTaskAI({task, assignee, due, source_id, evidence}) {
+    const src = byId(source_id);
+    const [t] = E.fromAI({actions: [{task, assignee, due, evidence}]}, {members: MEMBERS, title: src ? titleOf(src) : 'AI 에이전트'}).actions;
+    if (!t) throw new Error('할 일 내용이 비어 있습니다');
+    const added = {...t, by: 'ai', addedAt: Date.now()};
+    S.tasks.push(added); save();
+    return added;
+  }
+  // 회신 초안만 저장한다(보내지 않음). 메일함에서 열면 초안 칸에 채워진다
+  function setDraft(id, body) {
+    const it = byId(id);
+    if (!it || it.kind !== '메일') throw new Error('그런 메일이 없습니다: ' + id);
+    if (closed(id)) throw new Error('이미 처리한 메일입니다');
+    S.drafts[id] = {body: String(body).slice(0, 4000), at: Date.now()}; save();
+  }
+  function markDone(id, summary) {
+    if (!byId(id)) throw new Error('그런 항목이 없습니다: ' + id);
+    if (closed(id)) return false;
+    S.closed[id] = {msg: 'AI 에이전트: ' + String(summary).slice(0, 200), by: 'ai'}; save();
+    return true;
+  }
+  const draftOf = id => S.drafts[id] || null;
+
   function deleteItem(id) {
     const u = S.userItems.findIndex(i => i.id === id);
     if (u >= 0) S.userItems.splice(u, 1);
@@ -231,7 +258,8 @@
     // 받는 사람·본문은 실제로 보내기 전까지 고칠 수 있다(승인 뒤에도)
     const lock = st && st.sentAt ? 'readonly' : '';
     const rcpt = a.draft ? `<div class="rcpt"><label><span>받는 사람</span><input class="to" ${lock} value="${esc(rc.to.join(', '))}" placeholder="name@company.com, 쉼표로 여러 명" aria-label="받는 사람"></label><label><span>참조</span><input class="cc" ${lock} value="${esc(rc.cc.join(', '))}" placeholder="(선택)" aria-label="참조"></label><p class="rcpt-err" role="alert" hidden></p></div>` : '';
-    const draft = a.draft ? `<textarea class="draft" ${lock} aria-label="초안">${esc(st ? st.note : a.draft)}</textarea>` : '';
+    const aiDraft = !st && draftOf(it.id);
+    const draft = a.draft ? `<textarea class="draft" ${lock} aria-label="초안">${esc(st ? st.note : aiDraft ? aiDraft.body : a.draft)}</textarea>` : '';
     let html = '';
     if (it.kind === '회의록') {
       const r = a.r, holes = r.actions.filter(x => x.missing.length).length;
@@ -248,7 +276,7 @@
       const why = [a.c.typeReason, ...a.c.reasons].filter(Boolean);
       if (why.length) html += `<p class="hint">판단 근거: ${why.map(esc).join(' · ')}</p>`;
       html += srcBlock(`보낸 사람: ${it.fromName} (${it.org})\n제목: ${it.subject}\n\n${it.body}`);
-      if (draft) html += `<p class="sec">회신 초안 · 정해진 양식으로 자동 작성 (고칠 수 있음)</p>${rcpt}${draft}`;
+      if (draft) html += `<p class="sec">${aiDraft ? '회신 초안 · <b>AI 에이전트가 쓴 초안</b>' : '회신 초안 · 정해진 양식으로 자동 작성'} (고칠 수 있음)</p>${rcpt}${draft}`;
     }
     const label = a.draft ? (it.kind === '회의록' ? `승인: 할 일 ${a.r.actions.length}건 등록 + 메일 준비` : '승인: 회신 준비' + (a.c.task ? ' + 할 일 등록' : '')) : (a.c.type === '광고' ? '광고함으로 이동' : '읽음 처리');
     const addsTask = it.kind === '회의록' ? a.r.actions.length : a.c.task;
@@ -323,7 +351,7 @@
   }
 
   // ---- 내비게이션 · 푸터 ----
-  const PAGES = [['index.html', '홈'], ['meeting.html', '회의록', 'meetings'], ['mail.html', '메일함', 'mails'], ['tasks.html', '할 일', 'late'], ['report.html', '주간보고']];
+  const PAGES = [['index.html', '홈'], ['agent.html', 'AI 에이전트'], ['meeting.html', '회의록', 'meetings'], ['mail.html', '메일함', 'mails'], ['tasks.html', '할 일', 'late'], ['report.html', '주간보고']];
   const here = () => (location.pathname.split('/').pop() || 'index.html');
   function renderNav() {
     const n = counts(), el = $('nav'); if (!el) return;
@@ -342,5 +370,5 @@
   if (play) reset();
   document.addEventListener('DOMContentLoaded', () => { renderNav(); renderFoot(); });
 
-  window.App = {E, TODAY, ME, TEAM, MEMBERS, MAX_MEMO, AI_URL, get tasks() { return S.tasks; }, items, byId, meetings, mails, closed, analyze, approve, processAll, addMemo, setDone, deleteItem, deleteTask, counts, reset, esc, $, wait, prBadge, titleOf, showItem, renderNav, play};
+  window.App = {E, TODAY, ME, TEAM, MEMBERS, MAX_MEMO, AI_URL, AGENT_URL, addTaskAI, setDraft, markDone, draftOf, get tasks() { return S.tasks; }, items, byId, meetings, mails, closed, analyze, approve, processAll, addMemo, setDone, deleteItem, deleteTask, counts, reset, esc, $, wait, prBadge, titleOf, showItem, renderNav, play};
 })();
