@@ -276,6 +276,15 @@ class SkillFileTest(unittest.TestCase):
         for ref in re.findall(r"`((?:references|scripts|assets|examples)/[^`\s]+)`", text):
             self.assertTrue((SKILL / ref).exists(), f"SKILL.md가 가리키는 파일이 없습니다: {ref}")
 
+    def test_profile_template_is_blank_and_same_shape(self):
+        raw = (SKILL / "references" / "profile.template.json").read_text(encoding="utf-8")
+        tpl, real = json.loads(raw), cp.load_profile()
+        self.assertEqual(set(tpl) - {"now"}, set(real) - {"now"})
+        for word in ("김지호", "JIHOSW", "jihosw", "아이리스닷넷", "엔엔소프트", "서비스탑", "비메이트"):
+            self.assertNotIn(word, raw)
+        for pid, proj in tpl["projects"].items():
+            self.assertTrue(set(proj["evidence"]) <= set(tpl["facts"]), pid)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -159,8 +159,58 @@ footer{margin-top:64px;padding-top:16px;border-top:1px solid var(--line);color:v
 <li><b>부족하다고 표시된 요건을 지우지 마세요.</b> 지원 여부를 정하는 데 쓰는 정보예요.</li>
 </ul>
 
-<h2>원본 에이전트</h2>
-<p>이 프롬프트는 Claude Code 스킬로 만든 지원서 에이전트의 규칙을 대화형 AI에서 쓸 수 있게 옮긴 것이에요. 원본은 검사 스크립트가 근거 없는 주장, 맥락 없는 숫자, 공개 화면의 개인정보를 자동으로 걸러요.</p>
+<h2>6. Claude Code에서 원본 그대로 쓰기</h2>
+<p>위 프롬프트 2개는 규칙만 옮긴 간편판이에요. 원본은 Claude Code 스킬이고, 아래 도구가 함께 들어 있어요.</p>
+<div class="wrap"><table>
+<tr><th>들어 있는 것</th><th>하는 일</th></tr>
+<tr><td>jiho-career-agent 스킬</td><td>공고 분석, 기업 조사, 자기소개서, 포트폴리오까지 순서대로 진행</td></tr>
+<tr><td>humanize-korean 스킬</td><td>번역투와 기계적인 리듬을 걷어 내는 한국어 윤문 (im-not-ai, MIT 라이선스)</td></tr>
+<tr><td>검사 스크립트</td><td>근거 없는 주장, 맥락 없는 숫자, 공개 화면의 개인정보, 화면 넘침을 자동 점검</td></tr>
+<tr><td>포트폴리오 틀</td><td>16:9 모션 슬라이드와 웹사이트형 포트폴리오를 HTML로 생성</td></tr>
+</table></div>
+<p class="note">필요한 것: Claude Code, Python 3, Node.js와 Playwright(화면 검수용). GitHub Pages는 포트폴리오를 공개할 때만 필요해요.</p>
+
+<h3>1) 저장소를 내려받아요</h3>
+<div class="box"><button class="copy" type="button">복사</button><pre>git clone https://github.com/JIHOSW/jiho-agent.git</pre></div>
+
+<h3>2) 스킬과 에이전트만 내 프로젝트로 복사해요</h3>
+<p>내 프로젝트 폴더에서 실행하세요. <code>apply/</code>와 나머지 폴더는 만든 사람의 결과물이니 복사하지 않아요.</p>
+<div class="box"><button class="copy" type="button">복사</button><pre>mkdir -p .claude/skills .claude/agents
+cp -r ../jiho-agent/.claude/skills/jiho-career-agent .claude/skills/
+cp -r ../jiho-agent/.claude/skills/humanize-korean .claude/skills/
+cp ../jiho-agent/.claude/agents/humanize-*.md .claude/agents/</pre></div>
+
+<h3>3) 경력 정보를 내 것으로 바꿔요</h3>
+<p>복사한 스킬에는 만든 사람의 경력이 들어 있어요. 빈 양식으로 덮어쓴 뒤 내 정보를 채우세요.</p>
+<div class="box"><button class="copy" type="button">복사</button><pre>cd .claude/skills/jiho-career-agent
+cp references/profile.template.json references/profile.json</pre></div>
+<p>직접 채우기 어려우면 Claude Code에 이력서를 주고 이렇게 요청하세요.</p>
+<div class="box"><button class="copy" type="button">복사</button><pre>내 이력서와 포트폴리오를 읽고 .claude/skills/jiho-career-agent/references/profile.json을 채워 줘.
+자료에 있는 사실만 넣고, 사실마다 limit(이 사실로 말하면 안 되는 것)을 적어 줘.
+모르는 것은 추측하지 말고 나에게 질문해 줘.</pre></div>
+
+<h3>4) 남아 있는 만든 사람의 흔적을 바꿔요</h3>
+<div class="wrap"><table>
+<tr><th>파일</th><th>할 일</th></tr>
+<tr><td>references/baseline-*.md</td><td>만든 사람의 기본 자기소개서예요. 내 자기소개서로 바꿔요</td></tr>
+<tr><td>scripts, assets, SKILL.md</td><td>이름과 GitHub 주소가 박혀 있어요. 아래 명령으로 한 번에 바꿔요</td></tr>
+<tr><td>scripts/career_statement.py</td><td>만든 사람의 경력기술서 전용이에요. 지우고 쓰지 않아요</td></tr>
+<tr><td>examples/</td><td>만든 사람의 예시 지원서예요. 형식만 참고해요</td></tr>
+</table></div>
+<p>아래에서 <b>홍길동, HONG GILDONG, 내아이디, 내저장소</b>를 내 것으로 고친 뒤 실행하세요. (Linux·WSL·Git Bash 기준이에요. macOS는 <code>sed -i</code>를 <code>sed -i ''</code>로 바꿔요.)</p>
+<div class="box"><button class="copy" type="button">복사</button><pre>sed -i \
+  -e 's#jihosw.github.io/jiho-agent#내아이디.github.io/내저장소#g' \
+  -e 's#JIHOSW/jiho-agent#내아이디/내저장소#g' \
+  -e 's#김지호#홍길동#g' \
+  -e 's#KIM JIHO#HONG GILDONG#g' \
+  scripts/*.py assets/*.html SKILL.md references/*.md</pre></div>
+<p>명령을 돌린 뒤에도 <code>SKILL.md</code>와 <code>references/packet-format.md</code>에는 만든 사람의 해커톤 저장소(<code>JIHOSW/Hackathon</code>)와 해커톤 문항 규칙이 남아 있어요. 내 상황에 맞지 않는 규칙은 지우거나 고쳐서 쓰세요.</p>
+
+<h3>5) 공고 링크를 넣어 실행해요</h3>
+<p>Claude Code를 열고 이렇게 입력해요.</p>
+<div class="box"><button class="copy" type="button">복사</button><pre>/jiho-career-agent 이 공고로 지원서 만들어 줘: (채용공고 링크)</pre></div>
+
+<p class="note">이 스킬은 한 사람이 자기 지원서를 쓰려고 만든 개인 도구예요. 다른 사람의 정보로 끝까지 돌려 본 적은 없어서, 바꿔 쓰는 과정에서 손볼 곳이 더 나올 수 있어요.</p>
 <p><a href="https://github.com/JIHOSW/jiho-agent">github.com/JIHOSW/jiho-agent</a></p>
 
 <footer>지원서의 내용과 제출에 대한 책임은 지원자 본인에게 있어요. 이 프롬프트는 초안을 만드는 도구예요.</footer>
