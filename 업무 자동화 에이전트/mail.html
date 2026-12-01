@@ -60,7 +60,7 @@ function renderGbar(msg) {
   if (!Gmail.configured) {
     $('gbar').innerHTML = `<span>가상 메일 ${mails().length}통을 보고 있습니다.</span><span class="d">Gmail 연결은 준비 중입니다(관리자가 Google 클라이언트 ID를 넣으면 켜집니다).</span>`;
   } else if (!c) {
-    $('gbar').innerHTML = `<span>가상 메일 ${mails().length}통을 보고 있습니다.</span><button class="btn pri sm" id="gOn">Gmail 연결</button><span class="d">내 Gmail 최근 14일 받은편지함(최대 20통, 프로모션·소셜 제외)을 이 브라우저에서만 읽습니다.</span>${note}`;
+    $('gbar').innerHTML = `<span>가상 메일 ${mails().length}통을 보고 있습니다.</span><button class="btn pri sm" id="gOn">Gmail 연결</button><span class="d">내 Gmail 최근 14일 받은편지함(최대 20통, 프로모션·소셜 제외)을 이 브라우저에서만 읽습니다. 포트폴리오 시연이라 등록된 계정만 연결할 수 있고, 그 밖에는 가상 메일로 체험할 수 있습니다.</span>${note}`;
   } else {
     const at = new Date(c.at).toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'});
     $('gbar').innerHTML = `<span>📬 <b>${esc(c.email)}</b> 받은편지함 ${c.items.length}통 · ${at}에 불러옴</span><button class="btn sm" id="gReload">새로고침</button><button class="btn sm" id="gOff">연결 해제</button>${note}`;

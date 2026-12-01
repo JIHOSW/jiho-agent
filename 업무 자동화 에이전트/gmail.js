@@ -93,7 +93,7 @@
       const client = g.google.accounts.oauth2.initTokenClient({
         client_id: GOOGLE_CLIENT_ID, scope: SCOPES,
         callback: r => {
-          if (r.error) return fail(new Error(r.error === 'access_denied' ? 'Google 로그인에서 권한을 허용하지 않았습니다' : 'Google 로그인 실패: ' + r.error));
+          if (r.error) return fail(new Error(r.error === 'access_denied' ? '권한을 허용하지 않았거나, 이 계정이 시연용 테스트 사용자로 등록되어 있지 않습니다' : 'Google 로그인 실패: ' + r.error));
           token = r.access_token; tokenUntil = Date.now() + (Number(r.expires_in) - 60) * 1000;
           ok(token);
         },
