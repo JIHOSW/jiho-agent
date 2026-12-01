@@ -57,7 +57,7 @@
   function chrome() {
     const missing = S.log.filter(l => l.kind === 'inquiry' && l.status === 'pending').length; // 승인 대기 중인 문의 초안
     const links = [['index.html', '챗봇', 'chat'], ['rules.html', '규정', 'rules'], ['admin.html', '관리', 'admin'], ['eval.html', '성능', 'eval']];
-    $('#nav').innerHTML = `<header class="nav"><a class="brand" href="index.html"><span class="logo">${I.logo}</span><span>누리웍스 <span class="long">규정 에이전트</span></span></a>
+    $('#nav').innerHTML = `<header class="nav"><a class="brand" href="index.html"><span class="logo">${I.logo}</span><span>지호IT <span class="long">규정 에이전트</span></span></a>
       <nav aria-label="메뉴">${links.map(([h, t, p]) => `<a href="${h}"${p === PAGE ? ' aria-current="page"' : ''}>${t}${p === 'admin' && missing ? `<span class="badge" aria-label="승인 대기 문의 ${missing}건">${missing}</span>` : ''}</a>`).join('')}</nav>
       <a class="gh" href="https://github.com/JIHOSW/jiho-agent/tree/main/rule-agent" aria-label="GitHub 폴더">${I.gh}</a></header>`;
     $('#foot').innerHTML = `<footer class="foot"><span>예시 질문</span>${DEMO.map((d, i) => `<a href="index.html?play=${i + 1}">▶ ${i + 1}. ${esc(d.t)}</a>`).join('')}
