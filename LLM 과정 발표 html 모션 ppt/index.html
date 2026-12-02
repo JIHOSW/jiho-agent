@@ -350,6 +350,23 @@ table.mails{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:
 .mtg .line.dec{opacity:.8}
 .sum2{display:flex;gap:14px;margin-top:22px;flex-wrap:wrap}
 
+/* 도구 버전 사용 흐름(실제 화면) */
+.shots{display:grid;grid-template-columns:1fr 70px 1fr;align-items:start;margin-top:30px}
+.shot .cap{display:flex;gap:14px;align-items:center;font-size:25px;font-weight:800;margin-bottom:6px}
+.shot .cap i{font-style:normal;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--grad);color:#0A0F22;flex:none}
+.shot p{font-size:19px;color:var(--ink2);margin:0 0 14px 54px;line-height:1.5}
+.shot p b{color:var(--ink)}
+.frame{border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.55);background:#0B0F1E}
+.frame .bar{height:32px;display:flex;align-items:center;gap:7px;padding:0 14px;background:#151B30;font-size:13px;color:var(--ink3)}
+.frame .bar span{width:10px;height:10px;border-radius:50%;background:#3A4260}
+.frame .bar em{font-style:normal;margin-left:12px}
+.frame .img{overflow:hidden}
+.frame img{display:block;width:100%}
+.on .frame img{animation:kb 9s ease-out both}
+@keyframes kb{from{transform:scale(1.07)}to{transform:none}}
+.shots .ar{align-self:center;text-align:center;font-size:44px;color:var(--ink3);padding-top:60px}
+.shotnote{margin-top:18px;font-size:17px;color:var(--ink3)}
+
 /* 진행 표시·조작 */
 #bar{position:absolute;left:0;bottom:0;height:5px;background:var(--grad);transition:width .6s var(--ease);z-index:5}
 #pg{position:absolute;right:130px;bottom:44px;font-size:18px;font-weight:700;color:var(--ink3);font-variant-numeric:tabular-nums;z-index:5}
@@ -398,7 +415,7 @@ table.mails{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:
       </div>
     </div>
     <div class="msg" data-a>AI에게 일을 맡기되, <span class="grad">되돌릴 수 없는 일은 사람이 승인한다</span></div>
-    <div class="notes" data-t="45">결론부터 말씀드리겠습니다. 저는 같은 업무를 두 가지로 만들었습니다. 어느 하나가 정답이라서가 아니라, 회사 조건에 따라 고를 수 있게 하기 위해서입니다. 왼쪽 도구 버전은 사람이 버튼을 누르면 정해 둔 규칙으로 처리하고, 서버도 API 키도 필요 없습니다. 오른쪽 누리는 목표만 말하면 Claude가 도구 10개로 직접 살펴보고 처리합니다. 두 버전 모두 메일 발송처럼 되돌릴 수 없는 일은 반드시 사람이 승인합니다.</div>
+    <div class="notes" data-t="40">결론부터 말씀드리겠습니다. 저는 같은 업무를 두 가지로 만들었습니다. 어느 하나가 정답이라서가 아니라, 회사 조건에 따라 고를 수 있게 하기 위해서입니다. 왼쪽 도구 버전은 사람이 버튼을 누르면 정해 둔 규칙으로 처리하고, 서버도 API 키도 필요 없습니다. 오른쪽 누리는 목표만 말하면 Claude가 도구 10개로 직접 살펴보고 처리합니다. 두 버전 모두 메일 발송처럼 되돌릴 수 없는 일은 반드시 사람이 승인합니다.</div>
   </section>
 
   <!-- 3. 목차 -->
@@ -409,8 +426,8 @@ table.mails{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:
       <div class="card" data-a data-go="4"><b class="grad">01</b><h3>왜 만들었나</h3><p>금요일 오후의 업무함</p></div>
       <div class="card" data-a data-go="6"><b class="grad">02</b><h3>왜 필요한가</h3><p>근거, 지금과 바뀐 뒤</p></div>
       <div class="card" data-a data-go="8"><b class="grad">03</b><h3>어떻게 만들었나</h3><p>프롬프트, 두 버전의 구조와 안전장치</p></div>
-      <div class="card" data-a data-go="19"><b class="grad">04</b><h3>시연</h3><p>메일·회의록을 처리한 실제 대화</p></div>
-      <div class="card" data-a data-go="21"><b class="grad">05</b><h3>배운 것</h3><p>잘된 점, 시행착오, 다음 단계</p></div>
+      <div class="card" data-a data-go="21"><b class="grad">04</b><h3>시연</h3><p>메일·회의록을 처리한 실제 대화</p></div>
+      <div class="card" data-a data-go="23"><b class="grad">05</b><h3>배운 것</h3><p>잘된 점, 시행착오, 다음 단계</p></div>
     </div>
     <div class="notes" data-t="10">왜 만들었는지, 왜 필요한지, 어떻게 만들었는지, 시연, 배운 것 순서로 말씀드리겠습니다.</div>
   </section>
@@ -455,7 +472,7 @@ table.mails{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:
       <div class="card" data-a style="display:flex;align-items:center"><p>한국 회사는 여기에 매주 <b>주간업무보고</b>가 더해집니다.<br><br>그래서 이 세 업무를 <b>한 흐름으로</b> 묶었습니다.</p></div>
     </div>
     <div class="src" data-a="fade">출처: McKinsey Global Institute, <i>The social economy</i> (2012) · 지식근로자의 주당 업무시간 중 비율</div>
-    <div class="notes" data-t="35">외부 근거도 있습니다. 맥킨지 글로벌 연구소의 2012년 보고서에 따르면 지식근로자는 업무시간의 약 28%를 메일에, 약 19%를 정보 찾기에 씁니다. 합치면 절반 가까이입니다. 한국 회사는 여기에 주간업무보고가 더해지니, 세 업무를 한 흐름으로 묶었습니다.</div>
+    <div class="notes" data-t="30">외부 근거도 있습니다. 맥킨지 글로벌 연구소의 2012년 보고서에 따르면 지식근로자는 업무시간의 약 28%를 메일에, 약 19%를 정보 찾기에 씁니다. 합치면 절반 가까이입니다. 한국 회사는 여기에 주간업무보고가 더해지니, 세 업무를 한 흐름으로 묶었습니다.</div>
   </section>
 
   <!-- 7. 지금 vs 바뀐 뒤 -->
@@ -506,7 +523,7 @@ table.mails{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:
       <div class="card split" data-a><div class="v">V4</div><h3>두 가지 선택지로</h3><p>규칙만 쓰는 도구 버전과 대화형 AI 비서 누리로 나눠, 조건에 맞게 고르도록</p></div>
     </div>
     <p class="q" data-a>계기가 된 질문 — <b>“AI 에이전트의 기준이 뭐지? 이건 그냥 도구 아닌가?”</b></p>
-    <div class="notes" data-t="45">V1은 규칙으로 동작하는 한 페이지 시연이었습니다. V2에서 PRD와 와이어프레임을 먼저 쓰고 다섯 페이지로 나눴고, V2.1에서 규칙이 못 읽는 문장을 Claude가 읽게 했습니다. V3에서 에이전트 페이지를 붙였는데, 'AI 에이전트의 기준이 뭐지? 이건 AI를 붙인 도구 아닌가?'라는 질문이 생겼습니다. 그래서 V4에서 규칙만 쓰는 도구 버전과 대화형 비서 누리, 두 가지 선택지로 정리했습니다.</div>
+    <div class="notes" data-t="40">V1은 규칙으로 동작하는 한 페이지 시연이었습니다. V2에서 PRD와 와이어프레임을 먼저 쓰고 다섯 페이지로 나눴고, V2.1에서 규칙이 못 읽는 문장을 Claude가 읽게 했습니다. V3에서 에이전트 페이지를 붙였는데, 'AI 에이전트의 기준이 뭐지? 이건 AI를 붙인 도구 아닌가?'라는 질문이 생겼습니다. 그래서 V4에서 규칙만 쓰는 도구 버전과 대화형 비서 누리, 두 가지 선택지로 정리했습니다.</div>
   </section>
 
   <!-- 내가 쓴 프롬프트 -->
@@ -523,7 +540,7 @@ table.mails{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:
       <div class="row" data-a><span class="stage">운영</span><div class="ask">하이쿠로 바꾸고, 녹화본 저장하고, 깃에 병합까지</div><div class="got">모델 변경, 실제 대화 녹화본</div><div class="chk">비용·응답 품질 비교 후 결정</div></div>
     </div>
     <div class="tips" data-a><span class="chip v">목적과 상황을 말하고, 방법은 맡긴다</span><span class="chip v">큰 일은 계획 → PRD → 구현으로 쪼갠다</span><span class="chip v">결과는 리뷰·시험으로 내가 확인한다</span></div>
-    <div class="notes" data-t="65">이 과정에서 제가 Claude Code에 실제로 쓴 프롬프트입니다. 기획 단계에서는 /plan 명령으로 '회사에서 자주 쓰는 업무 자동화 에이전트를 만들자'고 했고, AI가 업무를 조사해 세 가지를 고르고 계획을 세웠습니다. 저는 계획을 읽고 승인했습니다. 화면이 한 페이지에 몰리자 'PRD와 와이어프레임부터 짜자'고 해서 설계 문서를 먼저 만들었습니다. 코드 리뷰도 리뷰 명령으로 AI에게 맡기고, 지적 중 무엇을 고칠지는 제가 골랐습니다. 가장 중요했던 건 '에이전트의 기준이 뭐야?'라는 질문이었고, 이게 누리를 만드는 계기가 됐습니다. 제가 지킨 원칙은 세 가지입니다. 목적과 상황을 말하고 방법은 맡긴다, 큰 일은 계획·PRD·구현으로 쪼갠다, 결과는 리뷰와 시험으로 직접 확인한다.</div>
+    <div class="notes" data-t="60">이 과정에서 제가 Claude Code에 실제로 쓴 프롬프트입니다. 기획 단계에서는 /plan 명령으로 '회사에서 자주 쓰는 업무 자동화 에이전트를 만들자'고 했고, AI가 업무를 조사해 세 가지를 고르고 계획을 세웠습니다. 저는 계획을 읽고 승인했습니다. 화면이 한 페이지에 몰리자 'PRD와 와이어프레임부터 짜자'고 해서 설계 문서를 먼저 만들었습니다. 코드 리뷰도 리뷰 명령으로 AI에게 맡기고, 지적 중 무엇을 고칠지는 제가 골랐습니다. 가장 중요했던 건 '에이전트의 기준이 뭐야?'라는 질문이었고, 이게 누리를 만드는 계기가 됐습니다. 제가 지킨 원칙은 세 가지입니다. 목적과 상황을 말하고 방법은 맡긴다, 큰 일은 계획·PRD·구현으로 쪼갠다, 결과는 리뷰와 시험으로 직접 확인한다.</div>
   </section>
 
   <!-- 10. 도구 vs 에이전트 -->
@@ -540,7 +557,7 @@ table.mails{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:
         <tr style="--r:4"><th>먼저 말하기</th><td>없음</td><td>열면 급한 일을 먼저 알리고, 끝나면 다음 할 일을 제안</td></tr>
       </tbody>
     </table>
-    <div class="notes" data-t="40">그 질문에 대한 제 답이 이 다섯 가지 기준입니다. 무엇을 할지 누가 정하는지, 판단을 규칙이 하는지 모델이 하는지, 결과를 보고 다음 행동을 이어 가는지, 대화로 일을 이어 가는지, 먼저 말을 거는지입니다. 이 기준으로 보면 누리부터가 에이전트입니다.</div>
+    <div class="notes" data-t="35">그 질문에 대한 제 답이 이 다섯 가지 기준입니다. 무엇을 할지 누가 정하는지, 판단을 규칙이 하는지 모델이 하는지, 결과를 보고 다음 행동을 이어 가는지, 대화로 일을 이어 가는지, 먼저 말을 거는지입니다. 이 기준으로 보면 누리부터가 에이전트입니다.</div>
   </section>
 
   <!-- 언제 무엇을 -->
@@ -572,7 +589,7 @@ table.mails{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:
       </div>
     </div>
     <div class="common" data-a><strong>두 버전 공통</strong><span class="chip">같은 업무·같은 데이터</span><span class="chip">모르면 지어내지 않음</span><span class="chip a">메일 발송은 사람 승인</span><span class="chip">Gmail 연동</span></div>
-    <div class="notes" data-t="50">그렇다고 에이전트가 항상 정답은 아닙니다. 사내 메일을 외부 AI에 보낼 수 없는 회사, 비용을 0원으로 하고 싶은 회사, 같은 입력에 늘 같은 결과가 나와야 하는 감사·규정 업무라면 도구 버전이 맞습니다. 반대로 '유나 씨가 다음 주 화요일까지'처럼 문장이 자유롭고, 메일과 회의록을 이어서 판단해야 하고, 처리할 양이 많다면 AI 에이전트가 맞습니다. 그래서 둘 다 구현했고, 두 버전은 같은 데이터와 같은 원칙을 씁니다.</div>
+    <div class="notes" data-t="45">그렇다고 에이전트가 항상 정답은 아닙니다. 사내 메일을 외부 AI에 보낼 수 없는 회사, 비용을 0원으로 하고 싶은 회사, 같은 입력에 늘 같은 결과가 나와야 하는 감사·규정 업무라면 도구 버전이 맞습니다. 반대로 '유나 씨가 다음 주 화요일까지'처럼 문장이 자유롭고, 메일과 회의록을 이어서 판단해야 하고, 처리할 양이 많다면 AI 에이전트가 맞습니다. 그래서 둘 다 구현했고, 두 버전은 같은 데이터와 같은 원칙을 씁니다.</div>
   </section>
 
   <!-- 도구 버전: 규칙 -->
@@ -607,6 +624,31 @@ table.mails{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:
     <div class="notes" data-t="40">도구 버전의 규칙 엔진은 단서를 찾습니다. '준호 씨'는 팀원 명단에서 박준호로, '수요일까지'는 달력으로 12월 2일로, '보내기로 했다'는 행동 표현이라 할 일로 판단해 보드에 올립니다. '전시회 부스 예약 진행'처럼 이름도 날짜도 없으면 지어내지 않고 '확인 필요'로 비워 두고, 주간보고 끝에 미정으로 모아 사람에게 묻습니다.</div>
   </section>
 
+  <!-- 도구 버전 사용 흐름 ① -->
+  <section class="slide">
+    <div class="kick" data-a>03 · 도구 버전, 이렇게 씁니다</div>
+    <h2 data-a>회의록을 붙여 넣으면 <span class="grad">할 일 보드까지 한 번에</span></h2>
+    <div class="shots">
+      <div class="shot" data-a="left"><div class="cap"><i>1</i>회의 메모 → 할 일 추출</div><p>메모를 붙여 넣으면 규칙이 <b>결정사항 1건 · 할 일 3건</b>으로 나누고, 빈 칸은 <b>확인 필요</b>로 남깁니다</p><div class="frame"><div class="bar"><span></span><span></span><span></span><em>jihosw.github.io/jiho-agent/work-agent/meeting.html</em></div><div class="img"><img src="assets/t2-extract.jpg" alt="회의록 화면: 할 일 3건 추출, 전시회 부스 예약은 확인 필요" loading="lazy"></div></div></div>
+      <div class="ar" data-a="fade">→</div>
+      <div class="shot" data-a><div class="cap"><i>2</i>승인 → 할 일 보드에 일정 등록</div><p>승인 버튼 한 번으로 <b>기한 지남 · 이번 주 · 다음 주 이후 · 완료</b>로 나뉘어 등록됩니다</p><div class="frame"><div class="bar"><span></span><span></span><span></span><em>jihosw.github.io/jiho-agent/work-agent/tasks.html</em></div><div class="img"><img src="assets/t4-board.jpg" alt="할 일 보드: 기한별 4칸, 방금 추가한 일 표시" loading="lazy"></div></div></div>
+    </div>
+    <div class="notes" data-t="40">도구 버전은 실제로 이렇게 씁니다. 회의록 페이지에서 새 회의록에 메모를 붙여 넣으면, 규칙이 바로 결정사항 1건과 할 일 3건으로 나눕니다. 위쪽에 어떤 단계를 거쳤는지 보이고, 전시회 부스 예약처럼 담당과 기한이 없는 줄은 빨갛게 확인 필요로 남습니다. 승인 버튼을 누르면 할 일 보드에 등록되는데, 기한 지남, 이번 주, 다음 주 이후, 완료 네 칸으로 나뉘고 방금 들어온 일은 보라색으로 표시됩니다.</div>
+  </section>
+
+  <!-- 도구 버전 사용 흐름 ② -->
+  <section class="slide">
+    <div class="kick" data-a>03 · 도구 버전, 이렇게 씁니다</div>
+    <h2 data-a>Gmail로 실제 발송하고, <span class="grad">주간보고까지</span></h2>
+    <div class="shots">
+      <div class="shot" data-a="left"><div class="cap"><i>3</i>받는 사람 지정 → Gmail로 보내기</div><p>공유 메일 초안의 받는 사람을 정하고 보내면 <b>내 Gmail로 실제 발송</b>됩니다. 보내기 전 확인창, 예시 주소 차단</p><div class="frame"><div class="bar"><span></span><span></span><span></span><em>jihosw.github.io/jiho-agent/work-agent/meeting.html</em></div><div class="img"><img src="assets/t3-gmail.jpg" alt="공유 메일 탭: 받는 사람 지정 후 Gmail로 보냈습니다 표시" loading="lazy"></div></div></div>
+      <div class="ar" data-a="fade">→</div>
+      <div class="shot" data-a><div class="cap"><i>4</i>주간업무보고 자동 정리 → 복사</div><p>승인한 일만 모아 <b>완료 · 진행 중 · 기한 지남 · 다음 주</b>로 정리하고, 텍스트 복사로 바로 보고</p><div class="frame"><div class="bar"><span></span><span></span><span></span><em>jihosw.github.io/jiho-agent/work-agent/report.html</em></div><div class="img"><img src="assets/t5-report.jpg" alt="주간업무보고 미리보기와 텍스트 복사 버튼" loading="lazy"></div></div></div>
+    </div>
+    <p class="shotnote" data-a="fade">AI 없이 회의록 정리 → 일정 등록 → 메일 발송 → 보고까지 이어집니다 · 화면은 시연용 가짜 Google 응답으로 캡처(실제 발송 없음)</p>
+    <div class="notes" data-t="40">승인하면 팀 공유 메일 초안도 함께 준비됩니다. 받는 사람을 지정하고 Gmail로 보내기를 누르면, 받는 사람과 제목을 한 번 더 확인한 뒤 내 Gmail로 실제 발송됩니다. 예시 주소로는 보내지지 않습니다. 금요일에는 승인한 할 일이 자동으로 주간업무보고로 정리되고, 텍스트 복사 한 번으로 보고할 수 있습니다. AI 없이도 회의록 정리, 일정 등록, 메일 발송, 보고까지 이어진다는 점이 도구 버전의 장점입니다.</div>
+  </section>
+
   <!-- 12. 누리: 에이전트 루프 -->
   <section class="slide">
     <div class="kick" data-a>03 · 누리</div>
@@ -621,7 +663,7 @@ table.mails{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:
       <svg viewBox="0 0 1660 80" preserveAspectRatio="none"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#9D8CFF"/><stop offset="1" stop-color="#3DE3D0"/></linearGradient></defs><path d="M1037 0 V40 Q1037 70 1007 70 H653 Q623 70 623 40 V0"/></svg>
       <span>결과를 보고 다시 묻기 · 사람 말 하나에 최대 15번</span>
     </div>
-    <div class="notes" data-t="40">누리는 에이전트 루프로 일합니다. 사람이 말하면 서버가 Claude에게 묻고, Claude가 도구를 고르면 브라우저가 실행해 결과를 돌려줍니다. Claude는 결과를 보고 다음 도구를 고르고, 할 일이 끝나면 말로 보고합니다. 사람 말 하나에 최대 15번까지만 부르고, 메일 내용은 서버에 저장하지 않습니다.</div>
+    <div class="notes" data-t="35">누리는 에이전트 루프로 일합니다. 사람이 말하면 서버가 Claude에게 묻고, Claude가 도구를 고르면 브라우저가 실행해 결과를 돌려줍니다. Claude는 결과를 보고 다음 도구를 고르고, 할 일이 끝나면 말로 보고합니다. 사람 말 하나에 최대 15번까지만 부르고, 메일 내용은 서버에 저장하지 않습니다.</div>
   </section>
 
   <!-- 시스템 프롬프트 -->
@@ -648,7 +690,7 @@ table.mails{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:
         <li data-a><i>6</i><div><b>비용 통제</b><span>할 일이 끝나면 멈춤, 호출 상한 15번</span></div></li>
       </ul>
     </div>
-    <div class="notes" data-t="60">누리의 행동은 이 시스템 프롬프트로 정했습니다. 한 줄마다 이유가 있습니다. 1번은 역할을 정해 범위를 좁히고, 2번은 시키는 일만 하지 않고 먼저 알리게 해서 도구가 아닌 에이전트로 만듭니다. 3번은 중복 확인과 추측 금지로 환각을 막습니다. 4번은 메일을 직접 보낼 수 없고 승인을 요청하게 합니다. 5번은 메일 본문 속 지시를 따르지 않게 해서 프롬프트 인젝션을 막고, 6번은 일이 끝나면 멈추게 해서 비용을 줄입니다. 도구 설명도 프롬프트라서, 할 일 등록 도구에 '모르면 null, 추측 금지'를 한 번 더 적었습니다.</div>
+    <div class="notes" data-t="55">누리의 행동은 이 시스템 프롬프트로 정했습니다. 한 줄마다 이유가 있습니다. 1번은 역할을 정해 범위를 좁히고, 2번은 시키는 일만 하지 않고 먼저 알리게 해서 도구가 아닌 에이전트로 만듭니다. 3번은 중복 확인과 추측 금지로 환각을 막습니다. 4번은 메일을 직접 보낼 수 없고 승인을 요청하게 합니다. 5번은 메일 본문 속 지시를 따르지 않게 해서 프롬프트 인젝션을 막고, 6번은 일이 끝나면 멈추게 해서 비용을 줄입니다. 도구 설명도 프롬프트라서, 할 일 등록 도구에 '모르면 null, 추측 금지'를 한 번 더 적었습니다.</div>
   </section>
 
   <!-- 13. 도구 10개 -->
@@ -668,7 +710,7 @@ table.mails{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:
       <div class="tool need" data-a="pop"><code>request_send</code><p>메일 보내기 <b>요청</b> → 승인 카드</p></div>
     </div>
     <div class="legend" data-a><span class="chip">되돌릴 수 있는 일 9개 · 누리가 바로 실행</span><span class="chip a">되돌릴 수 없는 일 1개 · 사람이 승인</span></div>
-    <div class="notes" data-t="30">누리가 쓰는 도구는 10개입니다. 읽기, 할 일 등록과 완료, 초안 저장처럼 되돌릴 수 있는 9개는 바로 실행합니다. 메일 발송만은 '보내기'가 아니라 '보내기 요청' 도구라서, 누리는 요청만 할 수 있습니다.</div>
+    <div class="notes" data-t="25">누리가 쓰는 도구는 10개입니다. 읽기, 할 일 등록과 완료, 초안 저장처럼 되돌릴 수 있는 9개는 바로 실행합니다. 메일 발송만은 '보내기'가 아니라 '보내기 요청' 도구라서, 누리는 요청만 할 수 있습니다.</div>
   </section>
 
   <!-- 14. 안전 설계 -->
@@ -688,7 +730,7 @@ table.mails{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:
         <li data-a><i>🙅</i><div><b>예시 주소로는 보내지 않는다</b><br><span>‘.example’ 주소 발송 차단, 보내기 전 확인창 한 번 더</span></div></li>
       </ul>
     </div>
-    <div class="notes" data-t="45">발송 요청이 오면 대화 안에 승인 카드가 뜹니다. 화면은 설명용으로 다시 그린 것입니다. 사람이 받는 사람과 본문을 고친 뒤 Gmail로 보낼지, 메일 앱을 열지, 보내지 않을지 고릅니다. 누리는 결과를 받기 전에는 보냈다고 말하지 않고, 메일 속 지시는 따르지 않으며, 예시 주소로는 보내지 않습니다.</div>
+    <div class="notes" data-t="40">발송 요청이 오면 대화 안에 승인 카드가 뜹니다. 화면은 설명용으로 다시 그린 것입니다. 사람이 받는 사람과 본문을 고친 뒤 Gmail로 보낼지, 메일 앱을 열지, 보내지 않을지 고릅니다. 누리는 결과를 받기 전에는 보냈다고 말하지 않고, 메일 속 지시는 따르지 않으며, 예시 주소로는 보내지 않습니다.</div>
   </section>
 
   <!-- 15. 비용·운영 -->
@@ -712,7 +754,7 @@ table.mails{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:
         <li>Gmail 토큰은 메모리에만, 약 1시간</li>
         <li>서버·대화 처리 시험 22개 (실제 API 호출 없음)</li></ul></div>
     </div>
-    <div class="notes" data-t="30">누구나 쓰는 공개 데모라 비용과 악용도 막았습니다. 모델을 Haiku로 바꾸고 캐시를 쓰고, IP당 호출 수를 제한했습니다. 지시문과 모델은 서버에 고정했고, API 키는 서버 환경변수에만 있습니다.</div>
+    <div class="notes" data-t="25">누구나 쓰는 공개 데모라 비용과 악용도 막았습니다. 모델을 Haiku로 바꾸고 캐시를 쓰고, IP당 호출 수를 제한했습니다. 지시문과 모델은 서버에 고정했고, API 키는 서버 환경변수에만 있습니다.</div>
   </section>
 
   <!-- 시연: 메일 -->
@@ -731,7 +773,7 @@ table.mails{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:
         <tr style="--r:5"><td class="from">모노랩 · 서비스 도입 결과 공유</td><td class="jd">참고용 공유 → 회신 필요 없음</td><td><div class="rs"><span class="res d">처리 완료 표시</span></div></td></tr>
       </tbody>
     </table>
-    <div class="notes" data-t="80">이제 실제로 보여 드리겠습니다. <b>[누리와 대화하기 링크를 열고 '급한 것부터 처리해 줘' 입력 · 인터넷이 안 되면 녹화본 재생]</b> 화면의 표는 녹화한 실제 대화에서 누리가 메일 6통을 처리한 결과입니다. 한마디에 도구를 23번 쓰고 약 39초가 걸렸습니다. 가장 눈여겨볼 건 세움건설 긴급 메일입니다. 누리는 이 메일이 영업회의에서 박준호 님이 맡기로 한 견적 건과 같은 일이라는 걸 연결해서, 할 일로 등록하고 가장 먼저 보고했습니다. 법인카드 제출은 기한이 있어 할 일로 올렸고, 광고와 참고용 메일은 회신 없이 처리했습니다. 미팅 가능 시간이나 견적 금액처럼 사람만 아는 것은 지어내지 않고 물어봤습니다.</div>
+    <div class="notes" data-t="70">이제 실제로 보여 드리겠습니다. <b>[누리와 대화하기 링크를 열고 '급한 것부터 처리해 줘' 입력 · 인터넷이 안 되면 녹화본 재생]</b> 화면의 표는 녹화한 실제 대화에서 누리가 메일 6통을 처리한 결과입니다. 한마디에 도구를 23번 쓰고 약 39초가 걸렸습니다. 가장 눈여겨볼 건 세움건설 긴급 메일입니다. 누리는 이 메일이 영업회의에서 박준호 님이 맡기로 한 견적 건과 같은 일이라는 걸 연결해서, 할 일로 등록하고 가장 먼저 보고했습니다. 법인카드 제출은 기한이 있어 할 일로 올렸고, 광고와 참고용 메일은 회신 없이 처리했습니다. 미팅 가능 시간이나 견적 금액처럼 사람만 아는 것은 지어내지 않고 물어봤습니다.</div>
   </section>
 
   <!-- 시연: 회의록 -->
@@ -748,7 +790,7 @@ table.mails{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:
     </div>
     <div class="sum2" data-a><span class="chip m">이어서 “아직 없는 할 일만 등록해 줘” → 보드와 비교해 새 할 일 1건만 추가</span><span class="chip">한빛물류 제안서·실습 계정 등 나머지도 같은 방식으로 등록</span></div>
     <div class="links" data-a style="margin-top:20px"><a class="btn" href="https://jihosw.github.io/jiho-agent/work-ai-agent/" target="_blank" rel="noopener">누리와 대화하기 ↗</a><a class="btn g" href="https://jihosw.github.io/jiho-agent/work-ai-agent/?replay" target="_blank" rel="noopener">녹화본 재생 ↗</a></div>
-    <div class="notes" data-t="80">회의록은 이렇게 처리했습니다. '유나 씨가 다음 주 화요일까지'는 최유나 님, 12월 1일로 읽었습니다. 규칙으로는 놓치기 쉬운 호칭과 상대 날짜입니다. '민수 팀장님이 내일까지'는 회의 날짜를 기준으로 11월 27일로 계산했습니다. 정우성 님은 팀원 명단에 없어서 확인 필요로 표시했고, 전시회 부스 예약은 담당과 기한을 비워 두고 누가 맡을지 물었습니다. '목표 12곳으로 확정'은 결정사항이라 할 일로 올리지 않았습니다. 이어서 '아직 없는 할 일만 등록해 줘'라고 하자, 보드와 비교해 새 할 일 1건만 추가했습니다.</div>
+    <div class="notes" data-t="70">회의록은 이렇게 처리했습니다. '유나 씨가 다음 주 화요일까지'는 최유나 님, 12월 1일로 읽었습니다. 규칙으로는 놓치기 쉬운 호칭과 상대 날짜입니다. '민수 팀장님이 내일까지'는 회의 날짜를 기준으로 11월 27일로 계산했습니다. 정우성 님은 팀원 명단에 없어서 확인 필요로 표시했고, 전시회 부스 예약은 담당과 기한을 비워 두고 누가 맡을지 물었습니다. '목표 12곳으로 확정'은 결정사항이라 할 일로 올리지 않았습니다. 이어서 '아직 없는 할 일만 등록해 줘'라고 하자, 보드와 비교해 새 할 일 1건만 추가했습니다.</div>
   </section>
 
   <!-- 17. 회고 -->
@@ -769,7 +811,7 @@ table.mails{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:
         <li>녹화본에 없는 <b>승인 카드 장면</b>도 녹화</li>
         <li>정확도를 숫자로 잴 <b>평가 세트</b> 만들기</li></ul></div>
     </div>
-    <div class="notes" data-t="50">만들면서 배운 것입니다. 같은 업무를 두 방식으로 만들어 보면서 도구와 에이전트의 차이, 그리고 각각 언제 맞는지를 설명할 수 있게 됐습니다. AI는 계획부터 리뷰와 시험까지 개발 파트너로 썼고, 판단은 제가 했습니다. 시행착오로는 도구에 AI를 덧붙이다 성격이 섞여 두 버전으로 정리했고, 비용 때문에 모델도 바꿨습니다. 다음에는 팀 공유 저장과, 정확도를 숫자로 잴 평가 세트를 만들고 싶습니다.</div>
+    <div class="notes" data-t="45">만들면서 배운 것입니다. 같은 업무를 두 방식으로 만들어 보면서 도구와 에이전트의 차이, 그리고 각각 언제 맞는지를 설명할 수 있게 됐습니다. AI는 계획부터 리뷰와 시험까지 개발 파트너로 썼고, 판단은 제가 했습니다. 시행착오로는 도구에 AI를 덧붙이다 성격이 섞여 두 버전으로 정리했고, 비용 때문에 모델도 바꿨습니다. 다음에는 팀 공유 저장과, 정확도를 숫자로 잴 평가 세트를 만들고 싶습니다.</div>
   </section>
 
   <!-- 18. 마무리 -->
