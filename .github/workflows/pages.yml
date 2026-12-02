@@ -76,7 +76,7 @@ jobs:
           cp -a "포트폴리오 html 모션 ppt/." "$RUNNER_TEMP/jiho-pages/portfolio/"
           # LLM 과정 프로젝트 발표(index.html + assets): 짧은 주소(llm-talk)
           mkdir -p "$RUNNER_TEMP/jiho-pages/llm-talk"
-          cp -a "LLM 과정 발표 html 모션 ppt/." "$RUNNER_TEMP/jiho-pages/llm-talk/"
+          (cd "LLM 과정 발표 html 모션 ppt" && cp -a index.html assets "$RUNNER_TEMP/jiho-pages/llm-talk/")  # 발표 대본.md는 배포하지 않음
           # 회사별 입사지원 포트폴리오(지원서 스킬의 publish 결과): apply/<회사-직무>/
           if [ -d apply ]; then
             mkdir -p "$RUNNER_TEMP/jiho-pages/apply"
