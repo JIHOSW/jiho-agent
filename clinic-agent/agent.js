@@ -4,7 +4,7 @@
 (function (g) {
   'use strict';
   const E = g.ClinicEngine; // engine.js를 먼저 불러야 한다
-  const VERCEL_URL = 'https://jiho-agent.vercel.app/'; // Vercel 프로젝트 jiho-agent (Root Directory: clinic-agent)
+  const VERCEL_URL = 'https://jiho-agent-clinic-agent.vercel.app/'; // Vercel 프로젝트 jiho-agent-clinic-agent (Root Directory: clinic-agent)
   const URL_ = !g.location || !g.location.protocol.startsWith('http') ? ''
     : g.location.hostname.endsWith('github.io') ? (VERCEL_URL && VERCEL_URL + 'api/agent') : 'api/agent';
   const MAX_STEPS = 12;
