@@ -28,7 +28,9 @@
   const table = (heads, rows, empty = '해당하는 항목이 없습니다.') => `<div class="tw"><table><thead><tr>${heads.map(h => `<th${/건수|비중|시간|고객 수|경과|주문$/.test(h) ? ' class="num"' : ''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.join('') : `<tr><td colspan="${heads.length}" class="muted">${esc(empty)}</td></tr>`}</tbody></table></div>`;
   const tr = (cells, attr = '') => `<tr ${attr}>${cells.map(c => typeof c === 'object' ? `<td class="num">${c.n}</td>` : `<td>${c}</td>`).join('')}</tr>`;
   const traceList = steps => `<ol class="trace">${steps.map(s => `<li${s.bad ? ' class="bad"' : ''}><span><code>${esc(s.tool)}</code> ${esc(s.text)}${s.pre ? `<pre>${esc(s.pre)}</pre>` : ''}</span></li>`).join('')}</ol>`;
-  const modeChip = () => chip(`${S.replay ? '녹화본 모드' : '실시간 모드'} · ${P.mode === 'AI' ? 'AI 모드' : '규칙 기반(AI 미연결)'}`, P.mode === 'AI' ? 'green' : '');
+  // 무엇이 실제 Claude 결과인지 그대로 적는다: 전부(build:ai) / 상담 테스트·대화 / 대화만 / 없음
+  const aiLabel = () => P.mode === 'AI' ? (window.AxAI.labels ? 'AI 모드' : 'AI 연결(상담 테스트·대화)') : AI_URL ? 'AI 연결(대화)' : '규칙 기반(AI 미연결)';
+  const modeChip = () => chip(`${S.replay ? '녹화본 모드' : '실시간 모드'} · ${aiLabel()}`, P.mode === 'AI' || AI_URL ? 'green' : '');
 
   // 4단계 대화의 작업 기록을 사람이 읽는 줄로 바꾼다
   const chatTrace = trace => trace.map(x => x.t === 'search' ? { tool: 'search_knowledge', text: `"${x.query}" → ${x.ids.length ? x.ids.join(', ') : '맞는 지식 없음'}` }
