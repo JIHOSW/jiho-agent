@@ -11,6 +11,15 @@
   const running = {};
   const TOOL_KO = {read_inquiry: '문의 읽기', classify_inquiry: '자동 분류', search_faq: 'FAQ 검색', request_reply_approval: '답변 승인 요청', find_slots: '빈 시간 찾기', request_booking_approval: '예약 승인 요청'};
   // n8n/ 폴더의 워크플로 정의. 실행 기록은 n8n에 있으므로 여기서는 지어내지 않는다.
+  // 실제 도입 구성(계획). 시연은 가상 데이터만 쓰고, 아래 연결은 하지 않았다
+  const REAL = [
+    ['문의 접수', 'data.js의 가상 문의 8건', '카카오 채널·인스타 DM·홈페이지 문의를 n8n 웹훅으로 모음(채널별 연동은 n8n 노드나 각 API)'],
+    ['분류·긴급 알림', '화면 안에서 분류', 'n8n이 연락처를 가린 뒤 Claude로 분류, 긴급이면 상담실 메신저로 즉시 알림'],
+    ['문의 저장', '브라우저 localStorage', '병원 CRM이나 구글 시트·DB에 저장하고 이 화면은 그 데이터를 읽음'],
+    ['상담 예약', '가상 예약표', '병원 예약 시스템(또는 구글 캘린더)의 빈 시간을 읽고, 승인하면 예약을 실제로 등록'],
+    ['답변·리마인드 발송', '발송 예정 목록만 표시', '승인한 답변은 들어온 채널로, 리마인드·사후관리는 카카오 알림톡 API로 발송(병원 비즈니스 채널 필요)'],
+    ['FAQ', 'data.js의 FAQ 9개', '원장·실장이 검수한 병원 FAQ와 안내 문구로 교체'],
+  ];
   const FLOWS = [
     {name: '문의 접수 → 에이전트 처리', trigger: '웹훅(카카오·인스타·홈페이지 문의)', file: 'n8n/inquiry-intake.json'},
     {name: '리마인드·사후관리 발송', trigger: '매시 정각 스케줄', file: 'n8n/scheduled-messages.json'},
@@ -56,7 +65,9 @@
       <section class="card"><h2>발송 예정 메시지</h2>${table(['대상', '유형', '발송 시각'], queue.slice(0, 5).map(m => `<tr><td>${esc(m.to)}</td><td>${esc(m.type)}</td><td>${esc(m.at)}</td></tr>`), '예정된 메시지가 없습니다.')}<a class="more" href="#schedule">전체 일정 보기 →</a></section>
       <section class="card"><h2>n8n 워크플로</h2>${FLOWS.map(f => `<div class="prio"><div><b>${esc(f.name)}</b><small>${esc(f.trigger)} · <code>${esc(f.file)}</code></small></div>${chip('정의 포함', 'info')}</div>`).join('')}<p class="note">실행 기록은 n8n 화면에서 확인합니다. 이 화면은 실행 상태를 지어내지 않습니다.</p></section>
       <section class="card"><h2>최근 문의</h2>${table(['접수', '이름', '긴급도', '상태'], [...qs].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 5).map(q => `<tr class="link" data-href="#q/${q.id}"><td>${esc(q.at.slice(5))}</td><td>${esc(q.name)}</td><td>${urgChip(Store.cls(q.id))}</td><td>${statusChip(Store.status(q.id))}</td></tr>`), '')}<a class="more" href="#inbox">받은 문의함 전체 보기 →</a></section>
-    </div>`;
+    </div>
+    <section class="card"><h2>실제 병원에 도입할 때 (계획, 이 시연에는 연결하지 않음)</h2>${table(['부분', '이 시연', '실제 도입 시'], REAL.map(r => `<tr><td><b>${esc(r[0])}</b></td><td class="small">${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`), '')}
+      <p class="note">환자 정보는 개인정보보호법상 민감정보라 시연에는 가상 데이터만 씁니다. 실제 도입 시 연락처는 n8n 접수 단계에서 가린 뒤 AI에 넘기고, 환자에게 나가는 답변·예약은 지금처럼 직원 승인을 거칩니다.</p></section>`;
   }
 
   // ── 받은 문의함 ──
