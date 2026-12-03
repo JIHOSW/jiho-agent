@@ -66,7 +66,7 @@
       <section class="card"><h2>n8n 워크플로</h2>${FLOWS.map(f => `<div class="prio"><div><b>${esc(f.name)}</b><small>${esc(f.trigger)} · <code>${esc(f.file)}</code></small></div>${chip('정의 포함', 'info')}</div>`).join('')}<p class="note">실행 기록은 n8n 화면에서 확인합니다. 이 화면은 실행 상태를 지어내지 않습니다.</p></section>
       <section class="card"><h2>최근 문의</h2>${table(['접수', '이름', '긴급도', '상태'], [...qs].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 5).map(q => `<tr class="link" data-href="#q/${q.id}"><td>${esc(q.at.slice(5))}</td><td>${esc(q.name)}</td><td>${urgChip(Store.cls(q.id))}</td><td>${statusChip(Store.status(q.id))}</td></tr>`), '')}<a class="more" href="#inbox">받은 문의함 전체 보기 →</a></section>
     </div>
-    <section class="card"><h2>실제 병원에 도입할 때 (계획, 이 시연에는 연결하지 않음)</h2>${table(['부분', '이 시연', '실제 도입 시'], REAL.map(r => `<tr><td><b>${esc(r[0])}</b></td><td class="small">${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`), '')}
+    <section class="card" id="real"><h2>실제 병원에 도입할 때 (계획, 이 시연에는 연결하지 않음)</h2>${table(['부분', '이 시연', '실제 도입 시'], REAL.map(r => `<tr><td><b>${esc(r[0])}</b></td><td class="small">${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`), '')}
       <p class="note">환자 정보는 개인정보보호법상 민감정보라 시연에는 가상 데이터만 씁니다. 실제 도입 시 연락처는 n8n 접수 단계에서 가린 뒤 AI에 넘기고, 환자에게 나가는 답변·예약은 지금처럼 직원 승인을 거칩니다.</p></section>`;
   }
 
@@ -193,8 +193,10 @@
     const h = location.hash || '#dash', v = h.split('/')[0].slice(1);
     let html;
     try { html = v === 'q' ? detail(h.split('/')[1]) : ({dash, inbox, schedule, ad}[v] || dash)(); } catch (e) { html = `<p class="empty">${esc(e.message)}</p>`; }
-    $('#view').innerHTML = html;
-    document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === (v === 'q' ? 'inbox' : v)));
+    const banner = '<div class="demo-banner"><b>시연용 가상 데이터</b><span>가상 의원·가상 문의로 만든 시연입니다. 실제 병원에서는 채널 문의·예약 시스템·알림톡에 연결합니다.</span><a href="#real">실제 도입 구성 보기 →</a></div>';
+    $('#view').innerHTML = banner + html;
+    if (v === 'real') document.getElementById('real')?.scrollIntoView({block: 'start'});
+    document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === (v === 'q' ? 'inbox' : v === 'real' ? 'dash' : v)));
     const n = pendingCount(); $('#navCount').textContent = n ? n : '';
   }
   window.addEventListener('hashchange', () => { render(); $('#view').focus(); });
