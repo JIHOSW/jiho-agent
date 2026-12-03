@@ -65,6 +65,7 @@
         body = await res.json().catch(() => ({}));
       } catch (e) { return ui.error(e.name === 'AbortError' ? '멈췄습니다.' : 'AI 서버에 연결하지 못했습니다.'); }
       if (!res.ok) return ui.error(body.error || `AI 서버 오류 (${res.status})`);
+      if (ui.usage) ui.usage(body); // 화면에 호출 수·토큰·모델 표시
       if (body.stop_reason === 'refusal') return ui.error('AI가 이 요청을 처리하지 않겠다고 했습니다. 직접 답해 주세요.');
       const content = Array.isArray(body.content) ? body.content : [];
       messages.push({role: 'assistant', content}); // 받은 그대로 붙인다(생각 블록을 고치면 다음 요청이 거절될 수 있음)
