@@ -3,7 +3,7 @@
   'use strict';
   const D = window.AxData, Ax = window.Ax;
   // AI 서버 주소: Vercel에 배포하면 주소를 채운다. 비어 있으면 4단계 대화는 규칙 기반(AI 미연결)으로 답한다.
-  const VERCEL_URL = '';
+  const VERCEL_URL = 'https://ax-agent-sooty.vercel.app';
   const AI_URL = location.hostname.endsWith('.vercel.app') ? '/api/agent' : VERCEL_URL ? VERCEL_URL.replace(/\/$/, '') + '/api/agent' : '';
   const STEPS = ['진단', '지식 문서', '시나리오·워크플로우', 'AI 상담 테스트', '세그먼트·메시지', '성과 리포트'];
   const TYPE_TONE = { 지식: 'blue', 조회: 'cobalt', 상담원: 'pink' };

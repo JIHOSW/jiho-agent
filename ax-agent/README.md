@@ -69,7 +69,7 @@ npm test            # 엔진 7개 + 에이전트 루프 7개(가짜 client, API 
 python3 -m http.server 8000   # http://localhost:8000
 ```
 
-AI 모드: `ANTHROPIC_API_KEY`를 환경변수로 두고 `npm run build:ai`. 실시간 대화는 이 폴더를 Vercel에 올리고 `ANTHROPIC_API_KEY`, `ALLOWED_ORIGINS`(예: `https://jihosw.github.io`)를 설정한 뒤 `app.js`의 `VERCEL_URL`에 주소를 넣습니다. 키는 코드에 넣지 않습니다.
+AI 모드: `ANTHROPIC_API_KEY`를 환경변수로 두고 `npm run build:ai`. 실시간 대화는 이 폴더를 Vercel에 올리고 `ANTHROPIC_API_KEY`, `ALLOWED_ORIGINS`(예: `https://jihosw.github.io`)를 설정한 뒤 `app.js`의 `VERCEL_URL`에 주소를 넣습니다(지금은 `https://ax-agent-sooty.vercel.app`). 키는 코드에 넣지 않습니다.
 
 ## 파일
 
