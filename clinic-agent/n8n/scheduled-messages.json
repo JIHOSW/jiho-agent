@@ -1,0 +1,55 @@
+{
+  "name": "리마인드·사후관리 메시지 발송",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [ { "field": "hours", "hoursInterval": 1 } ] } },
+      "id": "b2f0c0de-0001-4000-8000-000000000001",
+      "name": "매시 정각",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 300]
+    },
+    {
+      "parameters": { "url": "={{ $env.CLINIC_QUEUE_URL }}", "options": { "timeout": 20000 } },
+      "id": "b2f0c0de-0002-4000-8000-000000000002",
+      "name": "발송 예정 목록 조회",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 목록 형식: [{at:'YYYY-MM-DD HH:MM', to, phone, type, text}] (화면의 Store.queue()와 같은 모양 + phone)\n// 지난 1시간 안에 발송 시각이 된 것만 보낸다. 병원이 미리 승인한 템플릿 문구라 건별 승인 없이 나간다.\nconst items = $input.all().flatMap(i => Array.isArray(i.json) ? i.json : (i.json.data || [i.json]));\nconst pad = n => String(n).padStart(2, '0');\nconst kst = d => { const k = new Date(d.getTime() + 9 * 3600e3); return `${k.getUTCFullYear()}-${pad(k.getUTCMonth() + 1)}-${pad(k.getUTCDate())} ${pad(k.getUTCHours())}:${pad(k.getUTCMinutes())}`; };\nconst now = new Date(), from = kst(new Date(now - 3600e3)), to = kst(now);\nreturn items.filter(m => m && m.at > from && m.at <= to && m.phone && m.text).map(m => ({ json: m }));"
+      },
+      "id": "b2f0c0de-0003-4000-8000-000000000003",
+      "name": "지금 보낼 것만",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MESSAGE_API_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ to: $json.phone, template: $json.type, text: $json.text }) }}",
+        "options": { "batching": { "batch": { "batchSize": 10, "batchInterval": 1000 } } }
+      },
+      "id": "b2f0c0de-0004-4000-8000-000000000004",
+      "name": "알림톡 발송",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 300],
+      "retryOnFail": true,
+      "maxTries": 3
+    }
+  ],
+  "connections": {
+    "매시 정각": { "main": [ [ { "node": "발송 예정 목록 조회", "type": "main", "index": 0 } ] ] },
+    "발송 예정 목록 조회": { "main": [ [ { "node": "지금 보낼 것만", "type": "main", "index": 0 } ] ] },
+    "지금 보낼 것만": { "main": [ [ { "node": "알림톡 발송", "type": "main", "index": 0 } ] ] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false
+}

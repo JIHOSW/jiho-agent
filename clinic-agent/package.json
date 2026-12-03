@@ -1,0 +1,15 @@
+{
+  "name": "clinic-agent",
+  "private": true,
+  "description": "성형외과 상담·예약 자동화 AI 에이전트: 브라우저 화면과 Claude 중계 서버 함수(Vercel)",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
+    "zod": "^4.6.7"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}

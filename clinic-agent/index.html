@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>상담 자동화 에이전트</title>
+<meta name="description" content="성형외과 상담실 AI 에이전트: 문의 분류, FAQ 근거 답변 초안, 상담 예약, 사후관리 메시지, 의료광고 문구 검사. 환자에게 나가는 모든 것은 직원 승인을 거칩니다.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><span class="logo">AI</span><div><b>지호성형외과</b><small>상담 자동화 에이전트</small></div></div>
+    <nav id="nav">
+      <a href="#dash" data-v="dash">대시보드</a>
+      <a href="#inbox" data-v="inbox">받은 문의함 <span id="navCount" class="cnt"></span></a>
+      <a href="#schedule" data-v="schedule">예약·사후관리</a>
+      <a href="#ad" data-v="ad">광고 문구 검사</a>
+    </nav>
+    <div class="mode">
+      <label>에이전트 두뇌
+        <select id="mode"><option value="demo">시연 모드 (규칙 대역)</option><option value="claude">Claude (서버 필요)</option></select>
+      </label>
+      <p id="modeNote"></p>
+      <button class="btn ghost sm" id="reset">시연 데이터 초기화</button>
+    </div>
+  </aside>
+  <main id="view" tabindex="-1"></main>
+</div>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="store.js"></script>
+<script src="agent.js"></script>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
