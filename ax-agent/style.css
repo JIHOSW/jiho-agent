@@ -89,7 +89,7 @@ pre { padding: 10px 12px; overflow-x: auto; margin: 6px 0 0; white-space: pre-wr
 .empty { text-align: center; padding: 40px 16px; color: var(--txt-3); }
 
 .item { border: 1px solid var(--line); border-radius: var(--r-16); padding: 14px 16px; background: var(--bg); transition: border-color var(--t-s), box-shadow var(--t-m), transform var(--t-m); }
-button.item:hover, .six .item:hover { border-color: var(--blue); box-shadow: 0 10px 24px -14px rgba(94, 86, 240, .45); transform: translateY(-2px); } .item + .item { margin-top: 10px; }
+button.item:hover, .six .item:hover { border-color: var(--blue); box-shadow: 0 10px 24px -14px rgba(94, 86, 240, .45); transform: translateY(-2px); } .item + .item { margin-top: 10px; } .grid > .item + .item { margin-top: 0; }
 .item.warn { border-color: rgba(244, 128, 11, .5); background: rgba(244, 128, 11, .04); } .item.sel { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue), var(--glow); }
 .item h3 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; } .item p { font-size: 14px; }
 button.item { display: block; width: 100%; text-align: left; background: var(--bg); cursor: pointer; }
