@@ -58,7 +58,7 @@ n8n에서 **Import from file**로 불러옵니다. 둘 다 꺼진 상태(`active
 ## 시연 모드와 Claude 모드
 
 - **시연 모드(기본)**: `demo.js`가 Claude 대신 정해진 규칙으로 다음 도구를 고르는 **대역**입니다. 응답 모양이 서버와 같아서 에이전트 고리, 코드 검사, 승인 카드, 예약 로직은 실제와 똑같이 돕니다. 화면에도 대역이라고 표시합니다.
-- **Claude 모드**: `api/agent.mjs`를 Vercel에 배포하고 `ANTHROPIC_API_KEY`를 설정합니다. GitHub Pages에서 쓰려면 `agent.js`의 `VERCEL_URL`도 채웁니다. 서버는 지시문, 도구, 모델(`claude-haiku-5-5`)을 고정하고 대화 크기와 호출 횟수를 제한합니다.
+- **Claude 모드**: `api/agent.mjs`를 Vercel에 배포하고 `ANTHROPIC_API_KEY`를 설정합니다. GitHub Pages에서 쓰려면 `agent.js`의 `VERCEL_URL`도 채웁니다(지금: `https://jiho-agent-clinic-agent.vercel.app/`, Root Directory `clinic-agent`, 환경변수 `ANTHROPIC_API_KEY`·`ALLOWED_ORIGINS=https://jihosw.github.io`). 서버는 지시문, 도구, 모델(`claude-haiku-5-5`)을 고정하고 대화 크기와 호출 횟수를 제한합니다.
 
 ## 의료광고 검사 규칙
 
