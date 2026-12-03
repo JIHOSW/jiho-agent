@@ -1,0 +1,13 @@
+{
+  "name": "ax-agent",
+  "private": true,
+  "description": "AX 도입 에이전트: 가상 쇼핑몰 AI 상담 도입 전 과정 시연(정적 페이지 + Vercel 서버 함수)",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build:ai": "node build/run.mjs"
+  }
+}
