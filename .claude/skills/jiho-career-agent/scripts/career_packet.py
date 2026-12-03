@@ -530,7 +530,7 @@ def render_portfolio(brief: dict, profile: dict) -> str:
             day = next((srcs[j].get("read_on") for j in a.get("src", []) if isinstance(j, int) and 0 <= j < len(srcs)), "")
             return f'<small class="src">출처 · {esc(" / ".join(names))}{" · " + esc(day) + " 확인" if day else ""}</small>'
         sections["analysis"] = len(S)
-        S.append({"title": an_label, "sec": "01", "label": an_label, "h": co.get("analysis_title") or f"{company}를 이렇게 읽었습니다", "html":
+        S.append({"title": an_label, "sec": "01", "label": an_label, "h": co.get("analysis_title") or __import__("career_site").eul(company) + " 이렇게 읽었습니다", "html":
                   '<div class="fit analysis">' + "".join(
                       f'<div class="card{" interp" if a.get("type") == "interpretation" else ""}" data-a><h4>{esc(a.get("label"))}</h4><p>{esc(a.get("finding"))}</p>{src_tag(a)}</div>'
                       for a in analysis[:6]) + "</div>"})
