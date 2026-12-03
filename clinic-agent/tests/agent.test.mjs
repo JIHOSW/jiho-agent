@@ -122,3 +122,12 @@ test('서버: 지시문·도구는 서버 것으로 고정하고, 바로 보내�
   assert.ok(TOOLS.every(t => t.strict));
   assert.deepEqual(TOOLS.map(t => t.name).filter(n => /send|book|reply/.test(n)), ['request_reply_approval', 'request_booking_approval']);
 });
+
+test('Claude 모드: 응답마다 호출 수·토큰·모델을 화면에 넘긴다', async () => {
+  const ui = fakeUi(), seen = [];
+  ui.usage = b => seen.push(b);
+  const fetchImpl = async () => ({ ok: true, json: async () => ({ content: [{ type: 'text', text: '확인했습니다.' }], stop_reason: 'end_turn', model: 'claude-haiku-5-5', usage: { input_tokens: 10, output_tokens: 5 } }) });
+  await ClinicAgent.run('Q-101', '처리', { url: 'x', Store: ClinicStore.createStore(D, E), ui, fetchImpl });
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].model, 'claude-haiku-5-5');
+});

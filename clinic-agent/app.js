@@ -172,9 +172,14 @@
       step: (name, input) => { const e = {t: now(), kind: 'step', name, summary: '진행 중…'}; log.push(e); render(); return {done: (out, isError) => { e.summary = summary(name, input, out, isError); e.isError = isError; Store.save(); render(); }}; },
       approval: req => new Promise(resolve => { pending[id] = {req, resolve, draft: req.kind === 'reply' ? req.body : req.slot}; render(); }),
     };
-    const demo = modeSel.value === 'demo';
+    const demo = modeSel.value === 'demo', use = {calls: 0, tokens: 0, model: ''};
+    ui.usage = b => { use.calls++; use.tokens += (b.usage?.input_tokens || 0) + (b.usage?.output_tokens || 0); use.model = b.model || use.model; };
+    ui.say(demo ? '두뇌: 시연 대역 — 정해진 규칙이 도구를 고릅니다(AI 호출 없음).' : '두뇌: Claude — 서버를 거쳐 실제 AI가 도구를 고르고 답변을 씁니다.');
     try { await A.run(id, `문의 ${id}를 처리해 주세요.`, {url: demo ? 'demo' : A.url, Store, ui, fetchImpl: demo ? ClinicDemo.fetch : null}); }
-    finally { running[id] = false; render(); }
+    finally {
+      if (!demo && use.calls) ui.say(`Claude 호출 ${use.calls}번 · 토큰 ${use.tokens.toLocaleString()}개 · 모델 ${use.model}`);
+      running[id] = false; render();
+    }
   }
   function decide(id, ok) {
     const p = pending[id]; if (!p) return;
