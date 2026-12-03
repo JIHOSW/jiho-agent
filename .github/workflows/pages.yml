@@ -14,6 +14,7 @@ on:
       - 'work-ai-agent/**'
       - 'rule-agent/**'
       - 'clinic-agent/**'
+      - 'ax-agent/**'
       - '포트폴리오 html 모션 ppt/**'
       - 'LLM 과정 발표 html 모션 ppt/**'
       - 'apply/**'
@@ -75,6 +76,9 @@ jobs:
           # 성형외과 상담·예약 자동화 에이전트(화면 + n8n 워크플로, 서버 함수·시험 파일은 빼고): 짧은 주소(clinic-agent)
           mkdir -p "$RUNNER_TEMP/jiho-pages/clinic-agent"
           (cd "clinic-agent" && cp -a *.html *.js *.css docs n8n "$RUNNER_TEMP/jiho-pages/clinic-agent/")
+          # AX 도입 에이전트(정적 페이지, 서버 함수·시험·생성 스크립트는 빼고): 짧은 주소(ax-agent)
+          mkdir -p "$RUNNER_TEMP/jiho-pages/ax-agent"
+          (cd "ax-agent" && cp -a *.html *.js *.css docs "$RUNNER_TEMP/jiho-pages/ax-agent/")
           # 포트폴리오 모션 HTML(index.html + assets): 짧은 주소(portfolio)
           mkdir -p "$RUNNER_TEMP/jiho-pages/portfolio"
           cp -a "포트폴리오 html 모션 ppt/." "$RUNNER_TEMP/jiho-pages/portfolio/"
