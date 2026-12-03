@@ -13,6 +13,7 @@ on:
       - '업무 자동화 에이전트/**'
       - 'work-ai-agent/**'
       - 'rule-agent/**'
+      - 'clinic-agent/**'
       - '포트폴리오 html 모션 ppt/**'
       - 'LLM 과정 발표 html 모션 ppt/**'
       - 'apply/**'
@@ -71,6 +72,9 @@ jobs:
           # 사내 규정 RAG 에이전트(여러 페이지 + docs의 PRD·와이어프레임, 서버 함수·시험 파일은 빼고): 짧은 주소(rule-agent)
           mkdir -p "$RUNNER_TEMP/jiho-pages/rule-agent"
           (cd "rule-agent" && cp -a *.html *.js *.css docs eval "$RUNNER_TEMP/jiho-pages/rule-agent/")
+          # 성형외과 상담·예약 자동화 에이전트(화면 + n8n 워크플로, 서버 함수·시험 파일은 빼고): 짧은 주소(clinic-agent)
+          mkdir -p "$RUNNER_TEMP/jiho-pages/clinic-agent"
+          (cd "clinic-agent" && cp -a *.html *.js *.css docs n8n "$RUNNER_TEMP/jiho-pages/clinic-agent/")
           # 포트폴리오 모션 HTML(index.html + assets): 짧은 주소(portfolio)
           mkdir -p "$RUNNER_TEMP/jiho-pages/portfolio"
           cp -a "포트폴리오 html 모션 ppt/." "$RUNNER_TEMP/jiho-pages/portfolio/"
