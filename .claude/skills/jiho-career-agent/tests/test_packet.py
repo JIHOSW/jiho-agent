@@ -301,5 +301,13 @@ class SkillFileTest(unittest.TestCase):
             self.assertTrue(set(proj["evidence"]) <= set(tpl["facts"]), pid)
 
 
+class ParticleTest(unittest.TestCase):
+    def test_object_particle_follows_final_consonant(self):
+        import career_site
+        self.assertEqual(career_site.eul("팝성형외과의원"), "팝성형외과의원을")
+        self.assertEqual(career_site.eul("무월소프트"), "무월소프트를")
+        self.assertEqual(career_site.eul("ABC"), "ABC를")
+
+
 if __name__ == "__main__":
     unittest.main()

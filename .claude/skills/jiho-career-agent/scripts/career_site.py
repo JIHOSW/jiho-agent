@@ -21,6 +21,12 @@ def esc(s) -> str:
     return html.escape(str(s if s is not None else ""), quote=True)
 
 
+def eul(word: str) -> str:
+    """목적격 조사: 받침이 있으면 '을', 없거나 한글이 아니면 '를'."""
+    c = word[-1:] if word else ""
+    return word + ("을" if "가" <= c <= "힣" and (ord(c) - 0xAC00) % 28 else "를")
+
+
 def _mix(c: str, o: str, t: float) -> str:
     a, b = [int(c[i:i + 2], 16) for i in (1, 3, 5)], [int(o[i:i + 2], 16) for i in (1, 3, 5)]
     return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b))
@@ -85,7 +91,7 @@ def render_site(brief: dict, profile: dict, projects: list, deck_href: str = "po
         return f'<small>출처 · {esc(" / ".join(o.get("title", "") for o in ok))}{" · " + esc(ok[0].get("read_on", "")) + " 확인" if ok else ""}</small>'
     why = ""
     if co.get("analysis"):
-        why += (f'<h2 id="why">Why {esc(why_head)}</h2><p class="big">{esc(co.get("analysis_title") or company + "를 이렇게 읽었습니다")}</p><div class="cards">'
+        why += (f'<h2 id="why">Why {esc(why_head)}</h2><p class="big">{esc(co.get("analysis_title") or eul(company) + " 이렇게 읽었습니다")}</p><div class="cards">'
                 + "".join(f'<div class="card rv{" interp" if x.get("type") == "interpretation" else ""}"><h3>{esc(x.get("label"))}</h3><p>{esc(x.get("finding"))}</p>{src_tag(x)}</div>' for x in co["analysis"][:6]) + "</div>")
     lead = co.get("motivation") or (p.get("why") or {}).get("paragraphs", [])
     rows = cov.get("match") or [{"duty": r.get("duty"), "mine": r.get("experience")} for r in p.get("fit", [])[:3]]
