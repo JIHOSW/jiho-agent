@@ -34,7 +34,7 @@ public class NudgeActivity extends Activity {
         findViewById(R.id.dark).setOnClickListener(v -> finish());
     }
 
-    /** Unlocked again while this screen exists: she picked the phone back up, so ask again. */
+    /** Unlocked again while this screen exists: the user picked the phone back up, so ask again. */
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         stopNoise();

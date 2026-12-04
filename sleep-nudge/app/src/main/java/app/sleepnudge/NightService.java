@@ -49,14 +49,19 @@ public class NightService extends Service {
             stopSelf();
             return;
         }
-        if (System.currentTimeMillis() < Night.prefs(this).getLong("snoozeUntil", 0)) return;
-        if (Settings.canDrawOverlays(this)) {
-            startActivity(new Intent(this, NudgeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        nudge(this);
+    }
+
+    /** Shows the nudge screen (or a notification if Android won't let us open a screen from the background). */
+    static void nudge(Context c) {
+        if (System.currentTimeMillis() < Night.prefs(c).getLong("snoozeUntil", 0)) return;
+        if (Settings.canDrawOverlays(c)) {
+            c.startActivity(new Intent(c, NudgeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } else {
             // without the overlay permission Android blocks opening a screen from the background, so ask via notification
-            getSystemService(NotificationManager.class).notify(2, builder(this)
-                    .setContentTitle(getString(R.string.nudge_title))
-                    .setContentText(getString(R.string.btn_sleep)).setAutoCancel(true).build());
+            c.getSystemService(NotificationManager.class).notify(2, builder(c)
+                    .setContentTitle(c.getString(R.string.nudge_title))
+                    .setContentText(c.getString(R.string.btn_sleep)).setAutoCancel(true).build());
         }
     }
 
