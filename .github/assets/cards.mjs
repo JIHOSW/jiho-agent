@@ -3,7 +3,9 @@
 //   node .github/assets/cards.mjs
 // 를 실행하면 .github/assets/<파일명>.svg 가 만들어집니다.
 // 항목: [파일명, 번호, 구분, 제목(14자 안팎), [소개 1줄, 소개 2줄](각 18자 안팎), [키워드 최대 3개], 강조색]
-import { writeFileSync } from 'node:fs';
+// 대표 사진: .github/assets/photos/<파일명에서 card- 를 뺀 이름>.jpg (16:10 화면 캡처 권장, 사진 전체가 잘리지 않고 보임)
+// GitHub는 SVG 안에서 다른 파일을 불러오지 못하므로 사진을 SVG 안에 직접 넣습니다.
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const out = dirname(fileURLToPath(import.meta.url));
@@ -26,19 +28,22 @@ const cards = [
 ];
 for (const [file, num, cat, title, lines, tags, ac] of cards) {
   let x = 40;
-  const pills = tags.map(t => { const pw = Math.round(w(t, 15) + 32); const s = `<rect x="${x}" y="244" width="${pw}" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.16"/><text x="${x + pw / 2}" y="266" fill="#E5E7EB" text-anchor="middle">${t}</text>`; x += pw + 10; return s; }).join('');
-  writeFileSync(`${out}/${file}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="320" viewBox="0 0 600 320">
-<defs><radialGradient id="g" cx="1" cy="0" r="0.95"><stop offset="0" stop-color="${ac}" stop-opacity="0.5"/><stop offset="1" stop-color="${ac}" stop-opacity="0"/></radialGradient>
-<clipPath id="c"><rect width="600" height="320" rx="24"/></clipPath></defs>
+  const pills = tags.map(t => { const pw = Math.round(w(t, 14) + 28); const s = `<rect x="${x}" y="549" width="${pw}" height="30" rx="15" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.16"/><text x="${x + pw / 2}" y="569" fill="#E5E7EB" text-anchor="middle">${t}</text>`; x += pw + 8; return s; }).join('');
+  const photo = readFileSync(`${out}/photos/${file.replace('card-', '')}.jpg`).toString('base64');
+  writeFileSync(`${out}/${file}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="605" viewBox="0 0 600 605">
+<defs><radialGradient id="g" cx="1" cy="1" r="0.9"><stop offset="0" stop-color="${ac}" stop-opacity="0.45"/><stop offset="1" stop-color="${ac}" stop-opacity="0"/></radialGradient>
+<clipPath id="c"><rect width="600" height="605" rx="24"/></clipPath></defs>
 <g clip-path="url(#c)" font-family="${FONT}">
-<rect width="600" height="320" fill="#0F1422"/><rect width="600" height="320" fill="url(#g)"/>
-<text x="566" y="124" fill="#FFFFFF" fill-opacity="0.07" font-size="140" font-weight="800" text-anchor="end">${num}</text>
-<circle cx="45" cy="45" r="5" fill="${ac}"/>
-<text x="60" y="51" fill="#94A3B8" font-size="16" font-weight="700" letter-spacing="1">${num} · ${cat}</text>
-<text x="40" y="120" fill="#FFFFFF" font-size="34" font-weight="800">${title}</text>
-<text x="40" y="170" fill="#CBD5E1" font-size="20">${lines[0]}</text>
-<text x="40" y="200" fill="#CBD5E1" font-size="20">${lines[1]}</text>
-<g font-size="15" font-weight="700">${pills}</g>
+<rect width="600" height="605" fill="#0F1422"/><rect y="375" width="600" height="230" fill="url(#g)"/>
+<image href="data:image/jpeg;base64,${photo}" width="600" height="375" preserveAspectRatio="xMidYMid meet"/>
+<rect y="374" width="600" height="3" fill="${ac}"/>
+<text x="566" y="525" fill="#FFFFFF" fill-opacity="0.07" font-size="120" font-weight="800" text-anchor="end">${num}</text>
+<circle cx="45" cy="410" r="5" fill="${ac}"/>
+<text x="60" y="416" fill="#94A3B8" font-size="15" font-weight="700" letter-spacing="1">${num} · ${cat}</text>
+<text x="40" y="461" fill="#FFFFFF" font-size="30" font-weight="800">${title}</text>
+<text x="40" y="499" fill="#CBD5E1" font-size="18">${lines[0]}</text>
+<text x="40" y="526" fill="#CBD5E1" font-size="18">${lines[1]}</text>
+<g font-size="14" font-weight="700">${pills}</g>
 </g></svg>`);
 }
 console.log('cards', cards.length);
