@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">잘자</string>
+    <string name="main_intro">잠들기 전 폰을 다시 집게 되는 순간, 잠깐 말을 걸어요.\n머릿속 생각을 한 줄 털어놓고 바로 잘 수 있게요.</string>
+    <string name="bedtime_label">취침 시각</string>
+    <string name="enable_label">취침 모드 켜기</string>
+    <string name="perm_title">처음 한 번만 허용해 주세요</string>
+    <string name="perm_notif">알림 허용</string>
+    <string name="perm_overlay">폰을 열 때 팝업 띄우기 허용</string>
+    <string name="perm_ok">허용됨</string>
+    <string name="preview">팝업 미리보기</string>
+    <string name="stats_title">최근 취침 기록 (\'잘게요\'를 누른 시각)</string>
+    <string name="stats_empty">아직 기록이 없어요.</string>
+    <string name="stats_avg">평균 %1$s</string>
+
+    <string name="nudge_title">주무실 시간이에요</string>
+    <string name="nudge_message">지금 폰을 다시 보면 잠드는 시간이 늦어지고, 내일 컨디션이 떨어질 수 있어요.\n머릿속을 맴도는 생각은 여기 털어놓고 내려놓아요.</string>
+    <string name="thought_hint">지금 떠오르는 생각 한 줄 (저장되지 않아요)</string>
+    <string name="btn_sleep">털어놓고 잘게요</string>
+    <string name="btn_snooze">5분만 더 볼게요</string>
+    <string name="sleep_screen">잘 자요.\n화면을 누르면 소리가 꺼져요.</string>
+
+    <string name="channel_name">취침 모드</string>
+    <string name="notif_title">취침 모드 켜짐</string>
+    <string name="notif_text">폰을 열면 잠깐 말을 걸게요. 지금 탭하면 바로 잘 준비.</string>
+</resources>
