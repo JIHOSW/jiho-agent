@@ -410,6 +410,25 @@ table.mails{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:
 #nav button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,30,.7);color:#fff;font-size:25px;cursor:pointer}
 #nav button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 #hint{position:fixed;left:18px;bottom:20px;font-size:13px;color:#59627C;z-index:21}
+/* 발표자 보기 창(?presenter): 왼쪽 현재 장 미리보기, 오른쪽 대본·타이머 */
+body.presenter{background:#0A0E1E}
+body.presenter #nav,body.presenter #hint,body.presenter #notes{display:none!important}
+#pv{display:none}
+body.presenter #pv{display:flex;flex-direction:column;position:fixed;top:20px;right:20px;bottom:20px;width:calc(46vw - 40px);color:#E6E9F3;font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif}
+#pv .top{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:10px}
+#pv .no{font-size:30px;font-weight:800;color:#9D8CFF}
+#pv .ttl{font-size:20px;font-weight:700;flex:1}
+#pv .clock{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+#pv .meta{font-size:15px;color:#8792A6;margin:8px 0 12px}
+#pv .meta b{color:#E6E9F3}
+#pv .meta .late{color:#FF8A95}
+#pv .script{flex:1;overflow:auto;font-size:23px;line-height:1.75;padding-right:8px}
+#pv .script b{color:#FFE09C}
+#pv .next{margin-top:12px;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.06);font-size:16px;color:#B7BED3}
+#pv .btns{display:flex;gap:10px;margin-top:12px}
+#pv button{flex:1;height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:700 18px inherit;cursor:pointer}
+#pvhelp{display:none}
+body.presenter #pvhelp{display:block;position:fixed;left:20px;bottom:20px;max-width:calc(54vw - 40px);line-height:1.6;font-size:14px;color:#8792A6;font-family:"Noto Sans KR",sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -940,7 +959,11 @@ table.mails{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:
 </div>
 <div id="notes" aria-live="polite"></div>
 <div id="nav"><button id="prev" aria-label="이전 장">‹</button><button id="next" aria-label="다음 장">›</button></div>
-<div id="hint">←/→ 넘기기 · N 발표 노트(시간 표시) · F 전체 화면</div>
+<div id="hint">←/→ 넘기기 · N 발표 노트(시간 표시) · P 발표자 보기(모니터 2대) · F 전체 화면</div>
+<aside id="pv" aria-live="polite"><div class="top"><span class="no" id="pvNo"></span><span class="ttl" id="pvTtl"></span><span class="clock" id="pvClock">0:00</span></div>
+<div class="meta" id="pvMeta"></div><div class="script" id="pvScript"></div><div class="next" id="pvNext"></div>
+<div class="btns"><button id="pvPrev">‹ 이전</button><button id="pvT">시간 초기화(T)</button><button id="pvNextBtn">다음 ›</button></div></aside>
+<div id="pvhelp">발표자 보기 · 이 창에서 넘겨도 발표 화면이 같이 넘어갑니다 · 발표 화면 창을 프로젝터 쪽으로 옮겨 F 키로 전체 화면</div>
 <script>
 const stage = document.getElementById('stage');
 const slides = [...document.querySelectorAll('.slide')];
@@ -949,12 +972,24 @@ let cur = 0, start = null;
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
 const plan = []; slides.reduce((a, sl, i) => plan[i] = a + +sl.querySelector('.notes').dataset.t, 0); // 장 끝까지의 누적 목표(초)
 const elapsed = () => start == null ? '0:00' : mmss((Date.now() - start) / 1000 | 0);
-setInterval(() => { const el = document.getElementById('el'); if (el) el.textContent = elapsed(); }, 1000);
+setInterval(() => {
+  const el = document.getElementById('el'); if (el) el.textContent = elapsed();
+  if (PRES) document.getElementById('pvClock').textContent = elapsed();
+}, 1000);
 
+const PRES = new URLSearchParams(location.search).has('presenter');
+if (PRES) document.body.classList.add('presenter');
+let peer = PRES ? window.opener : null; // 발표 화면 ↔ 발표자 보기 창
 function fit() {
+  if (PRES) { // 왼쪽에 현재 장 미리보기
+    const s = Math.min(innerWidth * .52 / 1920, (innerHeight - 80) / 1080);
+    Object.assign(stage.style, { left: '20px', top: '20px', transform: `scale(${s})` });
+    return;
+  }
   const s = Math.min(innerWidth / 1920, innerHeight / 1080);
   stage.style.transform = `scale(${s}) translate(-50%,-50%)`;
 }
+const titleOf = sl => (sl.querySelector('h2,h1')?.textContent || '').replace(/\s+/g, ' ').trim();
 // 장마다 등장 순서(--i)를 매김
 slides.forEach(sl => sl.querySelectorAll('[data-a]').forEach((el, i) => el.style.setProperty('--i', i)));
 
@@ -965,7 +1000,7 @@ function countUp(sl) {
     requestAnimationFrame(tick);
   });
 }
-function go(n) {
+function go(n, fromPeer) {
   n = Math.max(0, Math.min(slides.length - 1, n));
   slides[cur].classList.remove('on');
   cur = n;
@@ -976,8 +1011,22 @@ function go(n) {
   if (start == null && cur > 0) start = Date.now(); // 첫 장을 넘기는 순간부터 발표 시간 측정
   const note = slides[cur].querySelector('.notes');
   notes.innerHTML = `<small>발표 노트 · ${cur + 1}장 · 이 장 ${mmss(+note.dataset.t)} · 여기까지 목표 ${mmss(plan[cur])} / ${mmss(plan.at(-1))} · 경과 <span id="el">${elapsed()}</span> (T: 시간 초기화)</small>` + note.innerHTML;
-  history.replaceState(null, '', '#' + (cur + 1));
+  history.replaceState(null, '', (PRES ? '?presenter' : location.search) + '#' + (cur + 1));
+  if (PRES) {
+    const t = +note.dataset.t, over = start != null && (Date.now() - start) / 1000 > plan[cur];
+    document.getElementById('pvNo').textContent = `${cur + 1} / ${slides.length}`;
+    document.getElementById('pvTtl').textContent = titleOf(slides[cur]);
+    document.getElementById('pvMeta').innerHTML = `이 장 <b>${mmss(t)}</b> · 이 장까지 목표 <b class="${over ? 'late' : ''}">${mmss(plan[cur])}</b> / ${mmss(plan.at(-1))}`;
+    document.getElementById('pvScript').innerHTML = note.innerHTML;
+    document.getElementById('pvNext').textContent = cur < slides.length - 1 ? '다음 ▸ ' + titleOf(slides[cur + 1]) : '마지막 장입니다';
+  }
+  if (!fromPeer && peer && !peer.closed) peer.postMessage({ go: cur, start }, '*');
 }
+addEventListener('message', e => {
+  if (e.source !== peer || !e.data || typeof e.data.go !== 'number') return;
+  if (e.data.start) start = e.data.start;
+  go(e.data.go, true);
+});
 addEventListener('keydown', e => {
   if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
   else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
@@ -985,9 +1034,13 @@ addEventListener('keydown', e => {
   else if (e.key === 'End') go(slides.length - 1);
   else if (e.key === 'n' || e.key === 'N') notes.classList.toggle('show');
   else if (e.key === 't' || e.key === 'T') { start = Date.now(); go(cur); }
+  else if ((e.key === 'p' || e.key === 'P') && !PRES) { peer = window.open(location.pathname + '?presenter#' + (cur + 1), 'jiho-presenter', 'width=1280,height=800'); }
   else if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
 });
 document.getElementById('prev').onclick = () => go(cur - 1);
+document.getElementById('pvPrev').onclick = () => go(cur - 1);
+document.getElementById('pvNextBtn').onclick = () => go(cur + 1);
+document.getElementById('pvT').onclick = () => { start = Date.now(); go(cur); };
 document.getElementById('next').onclick = () => go(cur + 1);
 document.querySelectorAll('[data-go]').forEach(el => el.onclick = () => go(+el.dataset.go - 1));
 let sx = null;
