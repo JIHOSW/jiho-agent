@@ -142,6 +142,7 @@ description: 김지호의 전용 지원서 에이전트. 채용공고(URL·텍�
   - `shape`: `soft`(둥근 모서리) / `sharp`(각진 모서리)
   - `tone_basis`: 왜 이 테마인지 한 문장(없으면 `check` 경고)
 - `build`가 `site.html`을 만들고, `node scripts/check_site.cjs <폴더>`로 검수한다(PC·모바일 넘침, 스크립트 오류, 외부 요청, 탭 전환). `checks/site-pc-first.png`를 직접 열어 색·가독성을 본다.
+- **프로젝트 사진 (2026-12-04 사용자 결정: "웹사이트들에 앞으로 프로젝트 사진 넣어줘")**: Work 영역의 프로젝트마다 `profile.json`의 `projects.<id>.visual` 이미지(`assets/img/`)를 패널 맨 위에 넣는다. `career_site.py`가 data URI로 넣어 외부 요청이 없다. 이미지가 없는 프로젝트는 `check_site.cjs`의 "프로젝트마다 화면 사진"에서 걸리므로, 화면을 찍어 `assets/img/`에 추가한 뒤 싣는다.
 - `publish`는 `apply/<slug>/site/index.html`로 함께 올린다. 주소: `https://jihosw.github.io/jiho-agent/apply/<slug>/site/`. 보고에 슬라이드 주소와 웹사이트 주소를 둘 다 준다.
 
 ### 8. 검사·조립·화면 검수

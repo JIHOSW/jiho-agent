@@ -15,6 +15,10 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
     const tabs = await p.$$('[role=tab]');
     if (tabs.length > 1) { const before = await p.textContent('#pin h3'); await tabs[1].click(); const after = await p.textContent('#pin h3');
       rec(`${name} 프로젝트 탭 전환`, before !== after && (await tabs[1].getAttribute('aria-selected')) === 'true'); await tabs[0].click(); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(500); }
+    const noShot = []; for (let k = 0; k < tabs.length; k++) { await tabs[k].click(); await p.waitForTimeout(80);
+      if (!(await p.evaluate(() => { const i = document.querySelector('#pin .shots img'); return !!i && i.complete && i.naturalWidth > 0; }))) noShot.push(k + 1); }
+    if (tabs.length) await tabs[0].click();
+    rec(`${name} 프로젝트마다 화면 사진`, noShot.length === 0, noShot.length ? `사진 없는 탭: ${noShot.join(', ')}` : `${tabs.length}개`);
     rec(`${name} 필수 섹션`, await p.evaluate(() => ['why', 'work', 'career', 'stack'].every(id => document.getElementById(id))));
     rec(`${name} 제목·타이핑 문구 표시`, (await p.textContent('h1')).trim().length > 0 && (await p.textContent('#ty')).trim().length > 0);
     await p.screenshot({ path: path.join(out, `site-${name}-first.png`) }); await p.screenshot({ path: path.join(out, `site-${name}-full.png`), fullPage: true });
