@@ -7,6 +7,7 @@
    "shape": "soft"|"sharp", "tone_basis": "이 회사에 이 테마를 고른 근거(홈페이지·공고에서 본 것)"}
 회사 로고·브랜드 색을 그대로 베끼지 않는다. 분위기(밝기·글꼴·모서리)만 맞춘다.
 """
+import base64
 import html
 import json
 import re
@@ -14,6 +15,18 @@ from pathlib import Path
 
 SITE_TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "site.html"
 MODES, FONTS, SHAPES = {"dark", "light"}, {"sans", "mono", "serif"}, {"soft": 18, "sharp": 6}
+IMG_DIR = SITE_TEMPLATE.parent / "img"
+
+
+def _shot(name) -> str:
+    """프로젝트 화면 이미지를 data URI로. 파일이 없으면 빈 문자열(검수에서 걸린다)."""
+    p = IMG_DIR / str(name or "")
+    if not name or not p.is_file():
+        return ""
+    mime = "image/png" if p.suffix.lower() == ".png" else "image/jpeg"
+    return f"data:{mime};base64," + base64.b64encode(p.read_bytes()).decode()
+
+
 STACK = ["Java", "Spring", "JSP", "MyBatis", "Oracle", "MySQL", "Linux", "JavaScript", "Claude Code", "Claude API", "Gemini API", "SQLD", "ADsP", "네트워크관리사 2급"]
 
 
@@ -106,7 +119,9 @@ def render_site(brief: dict, profile: dict, projects: list, deck_href: str = "po
     for i, pr in enumerate(projects):
         base = profile["projects"][pr["id"]]
         tabs.append(f'<button role="tab" aria-selected="{"true" if i == 0 else "false"}" aria-controls="panel" data-i="{i}"><b>{esc(base["title"])}</b><span>{esc(base.get("stack", ""))}</span></button>')
-        pdata.append({"kind": base.get("kind", ""), "headline": pr.get("headline") or base.get("headline", ""), "summary": pr.get("summary") or base.get("summary", ""),
+        vis = base.get("visual") or {}
+        pdata.append({"img": _shot(vis.get("img")), "img2": _shot(vis.get("img2")), "tall": vis.get("type") == "phone", "tall2": bool(vis.get("phone2")), "title": base["title"],
+                      "kind": base.get("kind", ""), "headline": pr.get("headline") or base.get("headline", ""), "summary": pr.get("summary") or base.get("summary", ""),
                       "role": base.get("role", ""), "verify": pr.get("verify") or base.get("verify", []), "scope": base.get("scope_note", ""),
                       "links": [l for l in base.get("links", []) if str(l.get("url", "")).startswith("https://")]})
 
