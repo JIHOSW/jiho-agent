@@ -5,222 +5,263 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>대전 노포맵 · 모션 PPT 템플릿</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Pen+Script&family=Nanum+Gothic+Coding:wght@400;700&family=Noto+Sans+KR:wght@900&display=swap">
 <style>
 /* ============================================================
-   대전 노포맵 템플릿
-   - 바탕: 바랜 한지 / 크라프트지 / 세이지
-   - 포인트: 간판 주홍(--red), 먹색(--ink)
-   - 글꼴: 제목 고운바탕(명조), 본문 Pretendard, 숫자·영문 Cormorant
-   - 모션 클래스: .a(흐림→선명) .stamp(도장 찍기) .draw(선 그리기) .pin(핀 떨어짐) .grow(가로 채움) .rise(세로 채움)
-     지연은 style="--d:.3" (초 단위)
-   - 사진 자리: .ph 에 style="background-image:url(...)" 넣으면 교체됨
+   대전 노포맵 템플릿 v2 · 간판 / 차림표 / 영수증 무드
+   - 색: 간판 파랑, 간판 빨강, 차양 초록, 상자 노랑, 아크릴 흰색, 시멘트 회색
+   - 글꼴: 간판 = Black Han Sans · 손글씨 = Nanum Pen Script · 영수증 = Nanum Gothic Coding · 본문 = Pretendard
+   - 모션: .a(떠오름) .fade .write(손글씨로 쓰기) .stk(스티커 붙이기) .swing(간판 흔들림)
+           .stamp(도장) .draw(선 그리기) .pin(핀) .grow(가로) .rise(세로) .print(영수증 출력) .drop(차양 내려옴) .flicker(네온 켜짐)
+     지연: style="--d:.3" (초)
+   - 사진 자리: .ph 에 style="background-image:url(...)" 넣으면 교체
    ============================================================ */
 :root{
-  --paper:#F2EADD; --paper-2:#E9DFCE; --kraft:#CBB89C; --kraft-2:#B7A283;
-  --sage:#B9BCA8; --ink:#2C2420; --ink-2:#4A3F37; --sub:#7C6C5E; --line:#BFAE96;
-  --red:#A63A2B; --red-soft:#C8705F; --gold:#A8854F;
-  --serif:"Gowun Batang","Noto Serif KR",serif;
-  --latin:"Cormorant Garamond",Georgia,serif;
+  --blue:#1F4FB4; --red:#D8262F; --green:#17784A; --yellow:#F3C21B;
+  --white:#F6F4EE; --wall:#E7E4DC; --cement:#D3CFC6;
+  --ink:#141414; --ink-2:#3A3A3A; --sub:#6F6C66;
+  --sign:"Black Han Sans","Noto Sans KR",sans-serif;
+  --hand:"Nanum Pen Script",cursive;
+  --mono:"Nanum Gothic Coding",monospace;
+  --hanja:"Noto Sans KR",sans-serif;
   --ease:cubic-bezier(.16,1,.3,1);
-  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .22 0 0 0 0 .15 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --brick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='56'%3E%3Crect width='64' height='56' fill='%23A2462F'/%3E%3Cpath d='M0 1.5H64M0 29.5H64M1.5 0V28M33.5 28V56' stroke='%23762F20' stroke-width='3'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#1E1A17;overflow:hidden}
-body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+html,body{height:100%;background:#111;overflow:hidden}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
 
 /* ---------- 무대 ---------- */
 #viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 #deck{position:relative;width:1280px;height:720px;flex:none;transform-origin:center}
-.slide{position:absolute;inset:0;overflow:hidden;background:var(--paper) var(--grain);opacity:0;visibility:hidden;
-  transition:opacity .7s var(--ease),visibility 0s .7s}
-.slide.active{opacity:1;visibility:visible;transition:opacity .7s var(--ease),visibility 0s}
+.slide{position:absolute;inset:0;overflow:hidden;background:var(--wall);opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s}
+.slide.active{opacity:1;visibility:visible;transition:opacity .5s ease,visibility 0s}
 
 /* ---------- 모션 ---------- */
-.a{opacity:0;transform:translateY(22px);filter:blur(8px);transition:opacity .9s var(--ease),transform 1.1s var(--ease),filter .9s var(--ease)}
-.active .a{opacity:1;transform:none;filter:none;transition-delay:calc(var(--d,0)*1s + .2s)}
-.fade{opacity:0;transition:opacity 1.4s ease}
+.a{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .9s var(--ease)}
+.active .a{opacity:1;transform:none;transition-delay:calc(var(--d,0)*1s + .15s)}
+.fade{opacity:0;transition:opacity 1s ease}
 .active .fade{opacity:1;transition-delay:calc(var(--d,0)*1s + .1s)}
-.stamp{opacity:0;transform:scale(1.8) rotate(-14deg)}
-.active .stamp{animation:stamp .55s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(var(--d,0)*1s + .4s)}
-@keyframes stamp{0%{opacity:0;transform:scale(1.8) rotate(-14deg)}70%{opacity:.95}100%{opacity:.92;transform:scale(1) rotate(-8deg)}}
-.draw{stroke-dasharray:var(--len,1200);stroke-dashoffset:var(--len,1200);transition:stroke-dashoffset 2s var(--ease)}
+.write{clip-path:inset(0 0 100% 0);transition:clip-path 1s steps(14)}
+.active .write{clip-path:inset(0 0 0 0);transition-delay:calc(var(--d,0)*1s + .3s)}
+.write-x{clip-path:inset(0 100% 0 0);transition:clip-path .8s steps(10)}
+.active .write-x{clip-path:inset(0 0 0 0);transition-delay:calc(var(--d,0)*1s + .3s)}
+.stk{clip-path:inset(0 100% 0 0);transition:clip-path .6s var(--ease)}
+.active .stk{clip-path:inset(0 0 0 0);transition-delay:calc(var(--d,0)*1s + .2s)}
+.swing{opacity:0;transform-origin:50% -40px;transform:rotate(-9deg) translateY(-30px)}
+.active .swing{animation:swing 1.2s var(--ease) forwards;animation-delay:calc(var(--d,0)*1s + .2s)}
+@keyframes swing{0%{opacity:0;transform:rotate(-9deg) translateY(-30px)}30%{opacity:1}55%{transform:rotate(4deg)}78%{transform:rotate(-1.5deg)}100%{opacity:1;transform:rotate(var(--r,0deg))}}
+.stamp{opacity:0}
+.active .stamp{animation:stamp .5s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(var(--d,0)*1s + .4s)}
+@keyframes stamp{0%{opacity:0;transform:scale(2) rotate(-20deg)}100%{opacity:.95;transform:scale(1) rotate(-10deg)}}
+.draw{stroke-dasharray:var(--len,1200);stroke-dashoffset:var(--len,1200);transition:stroke-dashoffset 1.8s var(--ease)}
 .active .draw{stroke-dashoffset:0;transition-delay:calc(var(--d,0)*1s + .2s)}
-.pin{opacity:0;transform:translateY(-28px)}
-.active .pin{animation:pin .7s var(--ease) forwards;animation-delay:calc(var(--d,0)*1s + .4s)}
-@keyframes pin{0%{opacity:0;transform:translateY(-28px)}60%{opacity:1;transform:translateY(3px)}100%{opacity:1;transform:none}}
-.grow{transform:scaleX(0);transform-origin:left;transition:transform 1.3s var(--ease)}
+.pin{opacity:0;transform-box:fill-box;transform-origin:center}
+.active .pin{animation:pin .6s cubic-bezier(.3,1.7,.5,1) forwards;animation-delay:calc(var(--d,0)*1s + .3s)}
+@keyframes pin{0%{opacity:0;transform:scale(0)}100%{opacity:1;transform:scale(1)}}
+.grow{transform:scaleX(0);transform-origin:left;transition:transform 1.1s var(--ease)}
 .active .grow{transform:scaleX(1);transition-delay:calc(var(--d,0)*1s + .3s)}
-.rise{transform:scaleY(0);transform-origin:bottom;transition:transform 1.2s var(--ease)}
+.rise{transform:scaleY(0);transform-origin:bottom;transition:transform 1s cubic-bezier(.3,1.3,.5,1)}
 .active .rise{transform:scaleY(1);transition-delay:calc(var(--d,0)*1s + .3s)}
-.ph.kb{background-size:115%}
-.active .ph.kb{animation:kb 14s ease-out forwards}
-@keyframes kb{to{background-size:100%}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.a,.fade,.stamp,.pin{opacity:1;transform:none;filter:none}.draw{stroke-dashoffset:0}.grow,.rise{transform:none}}
+.print{clip-path:inset(0 0 100% 0);transition:clip-path 2.2s steps(22)}
+.active .print{clip-path:inset(0 0 -20px 0);transition-delay:calc(var(--d,0)*1s + .3s)}
+.drop{transform:scaleY(0);transform-origin:top;transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+.active .drop{transform:scaleY(1);transition-delay:calc(var(--d,0)*1s + .2s)}
+.flicker{opacity:.15}
+.active .flicker{animation:flicker 1.6s linear forwards;animation-delay:calc(var(--d,0)*1s + .3s)}
+@keyframes flicker{0%,8%,14%,30%{opacity:.15}6%,12%,24%,40%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.a,.fade,.swing,.stamp,.pin,.flicker{opacity:1;transform:none}.write,.write-x,.stk,.print{clip-path:none}.draw{stroke-dashoffset:0}.grow,.rise,.drop{transform:none}}
 
-/* ---------- 공통 요소 ---------- */
-.serif{font-family:var(--serif)}
-.latin{font-family:var(--latin)}
-.h1{font-family:var(--serif);font-weight:700;font-size:44px;line-height:1.25;letter-spacing:-.02em}
-.h2{font-family:var(--serif);font-weight:700;font-size:22px;letter-spacing:-.01em}
-.body{font-size:14px;line-height:1.75;color:var(--sub)}
-.eyebrow{font:500 13px/1 var(--latin);letter-spacing:.22em;text-transform:uppercase;color:var(--sub)}
-.pg{position:absolute;right:48px;top:34px;font:italic 500 22px/1 var(--latin);color:var(--line)}
-.ft{position:absolute;left:48px;right:48px;bottom:26px;display:flex;justify-content:space-between;font-size:11px;letter-spacing:.08em;color:var(--line)}
-.rule{height:1px;background:var(--line)}
-.num{font:italic 500 34px/1 var(--latin);color:var(--red)}
-.ph{position:relative;background:radial-gradient(120% 90% at 30% 20%,#D9C9AF 0%,#B9A283 45%,#8E7559 100%) center/cover;overflow:hidden}
-.ph::after{content:attr(data-label);position:absolute;left:12px;bottom:10px;font-size:10px;letter-spacing:.12em;color:rgba(255,255,255,.75)}
+/* ---------- 공통 ---------- */
+.h1{font-family:var(--sign);font-weight:400;font-size:62px;line-height:1.1;letter-spacing:-.01em}
+.h2{font-family:var(--sign);font-weight:400;font-size:26px}
+.body{font-size:15px;line-height:1.7;color:var(--ink-2)}
+.hand{font-family:var(--hand)}
+.stk{display:inline-block;background:var(--red);color:#fff;font-family:var(--sign);font-size:30px;line-height:1;padding:10px 16px 8px}
+.stk.blue{background:var(--blue)}.stk.green{background:var(--green)}.stk.ink{background:var(--ink)}.stk.y{background:var(--yellow);color:var(--ink)}
+.stk.sm{font-size:16px;padding:7px 10px 5px}
+.pg{position:absolute;right:44px;top:30px;font:40px/1 var(--hand);color:var(--red)}
+.ft{position:absolute;left:44px;right:44px;bottom:22px;display:flex;justify-content:space-between;font:12px/1 var(--mono);color:var(--sub)}
+.ph{position:relative;background:linear-gradient(160deg,#8D8A84,#55524D) center/cover;overflow:hidden}
+.ph::after{content:attr(data-label);position:absolute;left:12px;bottom:10px;font:11px/1 var(--mono);color:rgba(255,255,255,.7)}
 .ph[style*="url"]::after{display:none}
-.seal{display:grid;place-items:center;width:92px;height:92px;border:3px solid var(--red);border-radius:50%;color:var(--red);
-  font-family:var(--serif);font-weight:700;font-size:18px;line-height:1.1;text-align:center;box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5px var(--red)}
-.sign{writing-mode:vertical-rl;font-family:var(--serif);font-weight:700;letter-spacing:.25em}
-.tag{display:inline-block;padding:5px 12px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--ink-2);margin:0 6px 6px 0}
+.seal{display:grid;place-items:center;width:104px;height:104px;border:4px solid var(--red);border-radius:50%;color:var(--red);font-family:var(--sign);font-size:20px;line-height:1.05;text-align:center}
+.awning{position:absolute;left:0;right:0;height:110px;background:repeating-linear-gradient(90deg,var(--green) 0 64px,var(--white) 64px 128px);
+  -webkit-mask:radial-gradient(32px at 32px calc(100% - 32px),#000 98%,#0000) 0 100%/64px 64px repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - 32px) no-repeat;
+  mask:radial-gradient(32px at 32px calc(100% - 32px),#000 98%,#0000) 0 100%/64px 64px repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - 32px) no-repeat}
+.vert{writing-mode:vertical-rl;text-orientation:upright}
+.screw{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#888 70%)}
 
-/* ---------- 01 표지 ---------- */
-.s-cover{background:var(--paper-2) var(--grain)}
-.s-cover .board{position:absolute;left:48px;top:48px;width:820px;height:624px;background:var(--kraft) var(--grain)}
-.s-cover .title{position:absolute;left:96px;top:120px;font-family:var(--serif);font-weight:700;font-size:96px;letter-spacing:-.03em;line-height:1.05;color:var(--ink)}
-.s-cover .title small{display:block;font-size:22px;font-weight:400;letter-spacing:.02em;margin-top:22px;color:var(--ink-2)}
-.s-cover .big{position:absolute;left:92px;bottom:84px;font:500 150px/1 var(--latin);color:var(--ink)}
-.s-cover .big sup{font-size:60px;color:var(--red);vertical-align:top;margin-left:4px}
-.s-cover .meta{position:absolute;left:520px;bottom:104px;font-size:12px;line-height:1.9;color:var(--ink-2);letter-spacing:.04em}
-.s-cover .hanging{position:absolute;right:150px;top:0;width:118px;height:520px;background:var(--ink);color:var(--paper);display:flex;justify-content:center;padding-top:96px;
-  box-shadow:0 20px 40px rgba(44,36,32,.25)}
-.s-cover .hanging .sign{font-size:46px}
-.s-cover .seal{position:absolute;right:104px;top:470px;background:var(--paper)}
-.s-cover .vert{position:absolute;right:64px;top:60px;font-size:12px;letter-spacing:.4em;color:var(--sub);font-family:var(--latin)}
+/* ---------- 01 표지 · 간판 ---------- */
+.s-cover{background:var(--brick)}
+.s-cover .board{position:absolute;left:56px;top:70px;right:56px;height:320px;background:linear-gradient(#FBFAF6,#ECEAE3);border:10px solid transparent;
+  border-image:linear-gradient(180deg,#E4E6E8,#9DA1A4 50%,#D9DBDD) 1;box-shadow:0 18px 30px rgba(0,0,0,.35)}
+.s-cover .side{position:absolute;top:30px;font-family:var(--sign);font-size:38px;color:var(--red);letter-spacing:.06em}
+.s-cover .title{position:absolute;left:0;right:0;top:46px;text-align:center;font-family:var(--sign);font-weight:400;font-size:156px;line-height:1;color:var(--blue);letter-spacing:.02em}
+.s-cover .tel{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-family:var(--sign);font-size:40px;color:var(--red);letter-spacing:.08em}
+.s-cover .awning{top:390px}
+.s-cover .front{position:absolute;left:0;right:0;top:460px;bottom:0;background:linear-gradient(90deg,#9FA3A6,#D7D9DB 30%,#A9ADB0 60%,#D2D4D6)}
+.s-cover .glass{position:absolute;left:560px;right:56px;top:510px;bottom:0;background:linear-gradient(160deg,#21312C,#0E1513);border:6px solid #B5B8BA;border-bottom:0}
+.s-cover .neon{position:absolute;left:600px;top:560px;font-family:var(--sign);font-size:58px;color:#FFE3E3;text-shadow:0 0 6px #FF3B3B,0 0 18px #FF2020,0 0 42px #D8262F}
+.s-cover .tags{position:absolute;left:56px;top:530px}
+.s-cover .tags .stk{display:table;margin-bottom:8px}
+.s-cover .meta{position:absolute;right:80px;bottom:44px;font:13px/1.8 var(--mono);color:#9FB3AA;text-align:right}
 
-/* ---------- 02 목차 ---------- */
-.s-toc .ph{position:absolute;left:0;top:0;bottom:0;width:430px}
-.s-toc .over{position:absolute;left:56px;top:76px;color:#FBF6EE}
-.s-toc .over .h1{color:#FBF6EE}
-.s-toc .over .eyebrow{color:#F1E6D4}
-.s-toc .list{position:absolute;left:510px;right:72px;top:118px}
-.s-toc .row{display:grid;grid-template-columns:64px 1fr 120px;align-items:center;height:92px;border-bottom:1px solid var(--line)}
-.s-toc .row b{font-family:var(--serif);font-size:22px;font-weight:700}
-.s-toc .row span:not(.num){display:block;font-size:13px;color:var(--sub);margin-top:6px}
-.s-toc .arrow{height:1px;background:var(--ink-2);position:relative}
-.s-toc .arrow::after{content:"";position:absolute;right:0;top:-4px;width:8px;height:8px;border-top:1px solid var(--ink-2);border-right:1px solid var(--ink-2);transform:rotate(45deg)}
+/* ---------- 02 목차 · 차림표 ---------- */
+.s-menu{background:#E2E0D8}
+.s-menu .cal{position:absolute;left:44px;top:96px;width:170px;height:430px;background:#FBFAF7;box-shadow:0 8px 18px rgba(0,0,0,.12);padding:18px 14px;transform:rotate(-1.5deg)}
+.s-menu .cal b{display:block;font-family:var(--sign);font-weight:400;font-size:46px;color:var(--red)}
+.s-menu .cal span{font:12px var(--mono);color:var(--sub)}
+.s-menu .cal .g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 6px;margin-top:22px;text-align:center}
+.s-menu .cal .g span{font:600 26px/1 "Pretendard Variable",sans-serif;color:var(--ink)}
+.s-menu .board{position:absolute;left:250px;top:44px;width:900px;height:620px;background:#FDFDFB;border:6px solid #C9C6BE;box-shadow:0 14px 30px rgba(0,0,0,.18)}
+.s-menu .board .screw{top:14px}
+.s-menu .hd{position:absolute;left:0;right:0;top:26px;text-align:center;font-family:var(--sign);font-size:46px;letter-spacing:.5em;padding-left:.5em}
+.s-menu .hd i{font-style:normal;color:var(--blue);font-family:var(--hand);font-size:44px;letter-spacing:0}
+.s-menu .sub{position:absolute;left:0;right:0;top:86px;text-align:center;font:13px var(--mono);color:var(--blue)}
+.s-menu .cols{position:absolute;left:46px;right:46px;top:128px;bottom:28px;display:flex;justify-content:space-between}
+.s-menu .col{display:flex;flex-direction:column;align-items:center;gap:20px}
+.s-menu .col .name{font-family:var(--hand);font-size:54px;line-height:.92;white-space:nowrap;color:var(--ink)}
+.s-menu .col .price{font-family:var(--hand);font-size:50px;line-height:.85;color:var(--red)}
+.s-menu .col.drink .name,.s-menu .col.drink .price{color:var(--blue)}
+.s-menu .col.drink .name{margin-top:70px}
+.s-menu .tag-today{position:absolute;right:52px;top:88px;transform:rotate(6deg)}
+.s-menu .fan{position:absolute;right:-60px;top:-50px;width:200px;height:200px;border-radius:50%;border:3px solid #C8C8C8;background:repeating-conic-gradient(#D9D9D9 0 4deg,transparent 4deg 12deg);opacity:.7}
 
 /* ---------- 03 문제 ---------- */
-.s-prob .ph{position:absolute;left:0;top:0;bottom:0;width:560px;filter:saturate(.7)}
-.s-prob .dia{position:absolute;left:210px;width:140px;height:140px;display:grid;place-items:center}
-.s-prob .dia::before{content:"";position:absolute;inset:22px;border:1px solid rgba(255,255,255,.8);transform:rotate(45deg);background:rgba(255,255,255,.08)}
-.s-prob .dia b{position:relative;font-family:var(--serif);font-size:16px;color:#fff}
-.s-prob .right{position:absolute;left:640px;right:72px;top:96px;text-align:center}
-.s-prob .step{margin-top:26px}
-.s-prob .step .h2{font-size:19px}
-.s-prob .step .body{margin-top:8px}
-.s-prob .chev{width:10px;height:10px;margin:22px auto 0;border-right:1px solid var(--sub);border-bottom:1px solid var(--sub);transform:rotate(45deg)}
+.s-prob .ph{position:absolute;left:0;top:0;bottom:0;width:600px}
+.s-prob .stks{position:absolute;left:40px;bottom:70px}
+.s-prob .stks .stk{display:table;font-size:48px;margin-top:8px}
+.s-prob .top-tag{position:absolute;left:40px;top:40px}
+.s-prob .list{position:absolute;left:660px;right:64px;top:100px}
+.s-prob .item{display:grid;grid-template-columns:90px 1fr;padding:26px 0;border-bottom:2px dashed #B8B4AC}
+.s-prob .item:first-child{border-top:3px solid var(--ink)}
+.s-prob .item .no{font-family:var(--sign);font-size:52px;line-height:1;color:var(--blue)}
+.s-prob .item .h2{font-size:28px}
+.s-prob .item .body{margin-top:6px;font-size:14px}
 
-/* ---------- 04 기준 ---------- */
-.s-rule .head{position:absolute;left:72px;top:72px}
-.s-rule .cols{position:absolute;left:72px;right:72px;top:178px;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
-.s-rule .col .lab{font-family:var(--serif);font-size:15px;font-weight:700;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.s-rule .col .ph{height:178px;margin-top:20px}
-.s-rule .col .glyph{position:absolute;right:10px;bottom:-14px;font-family:var(--serif);font-size:92px;font-weight:700;color:rgba(255,255,255,.85);line-height:1}
-.s-rule .col .h2{font-size:17px;margin-top:20px}
-.s-rule .col .body{font-size:13px;margin-top:8px}
+/* ---------- 04 기준 · 명판 ---------- */
+.s-rule{background:var(--cement)}
+.s-rule .h1{position:absolute;left:64px;top:60px}
+.s-rule .h1 em{font-style:normal;color:var(--red)}
+.s-rule .plates{position:absolute;left:64px;right:64px;top:210px;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.s-rule .plate{position:relative;height:250px;border-radius:14px;border:6px solid #fff;box-shadow:0 10px 0 rgba(0,0,0,.12),0 18px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+.s-rule .plate .screw{top:10px}
+.s-rule .plate .big{font-family:var(--sign);font-size:86px;line-height:1}
+.s-rule .plate .big small{font-size:40px}
+.s-rule .plate .cap{font-family:var(--sign);font-size:24px;margin-top:14px}
+.s-rule .desc{margin-top:26px;font-size:14px;line-height:1.6;color:var(--ink-2);text-align:center}
+.s-rule .desc b{display:block;font-family:var(--sign);font-weight:400;font-size:20px;color:var(--ink);margin-bottom:4px}
 
 /* ---------- 05 타겟 ---------- */
-.s-target{background:var(--sage) var(--grain)}
-.s-target .card{position:absolute;inset:48px;background:var(--paper) var(--grain)}
-.s-target .card .rule{position:absolute;left:40px;right:40px;top:44px}
-.s-target .txt{position:absolute;left:88px;top:150px;width:420px}
-.s-target .txt .body{margin-top:26px}
-.s-target svg.donut{position:absolute;left:640px;top:170px;width:330px;height:330px}
-.s-target .legend{position:absolute;left:1010px;top:250px}
-.s-target .legend div{display:flex;align-items:center;gap:10px;margin-bottom:22px;font-size:14px}
-.s-target .legend i{width:12px;height:12px;border-radius:50%}
-.s-target .legend b{font:500 22px/1 var(--latin);margin-left:auto;padding-left:16px}
+.s-target{background:var(--white)}
+.s-target .h1{position:absolute;left:64px;top:76px}
+.s-target .q{position:absolute;right:64px;top:90px;font-family:var(--hand);font-size:48px;color:var(--blue);transform:rotate(-4deg)}
+.s-target .bar{position:absolute;left:64px;right:64px;top:270px;height:110px;display:flex;border:4px solid var(--ink)}
+.s-target .seg{height:100%;display:flex;align-items:center;padding-left:22px;color:#fff;font-family:var(--sign);font-size:54px}
+.s-target .seg + .seg{border-left:4px solid var(--ink)}
+.s-target .cols{position:absolute;left:64px;right:64px;top:420px;display:grid;grid-template-columns:42fr 33fr 25fr}
+.s-target .cols > div{padding-right:28px}
+.s-target .cols .body{margin-top:12px;font-size:14px}
 
 /* ---------- 06 지도 ---------- */
-.s-map{background:var(--paper-2) var(--grain)}
-.s-map .side{position:absolute;left:72px;top:84px;width:330px}
-.s-map .count{margin-top:34px;font:500 84px/1 var(--latin);color:var(--red)}
-.s-map .count small{font-family:var(--serif);font-size:20px;color:var(--ink);margin-left:6px}
-.s-map .lg{margin-top:34px;font-size:13px;color:var(--ink-2)}
-.s-map .lg div{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.s-map .lg i{width:14px;height:14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
-.s-map svg.map{position:absolute;left:430px;top:28px;width:800px;height:640px}
-.s-map .d{fill:var(--paper);stroke:var(--ink-2);stroke-width:1.4}
-.s-map .river{fill:none;stroke:#8FA3A6;stroke-width:5;stroke-linecap:round;opacity:.7}
-.s-map .dn{font-family:var(--serif);font-size:20px;font-weight:700;fill:var(--ink-2)}
-.s-map .dn-s{font-family:var(--latin);font-style:italic;font-size:14px;fill:var(--sub)}
+.s-map{background:var(--cement)}
+.s-map .side{position:absolute;left:64px;top:70px;width:330px}
+.s-map .count{margin-top:30px;font-family:var(--sign);font-size:130px;line-height:1;color:var(--red)}
+.s-map .count small{font-size:40px;color:var(--ink);margin-left:4px}
+.s-map .lg{margin-top:26px}
+.s-map .lg .stk{margin:0 6px 8px 0}
+.s-map svg.map{position:absolute;left:420px;top:30px;width:820px;height:650px}
+.s-map .d{stroke:var(--ink);stroke-width:4;stroke-linejoin:round}
+.s-map .river{fill:none;stroke:#5C9BD6;stroke-width:9;stroke-linecap:round}
+.s-map .dn{font-family:var(--sign);font-size:26px;fill:var(--ink)}
 
-/* ---------- 07 가게 카드 ---------- */
-.s-shop .ph{position:absolute;left:48px;top:48px;bottom:48px;width:520px}
-.s-shop .seal{position:absolute;left:500px;top:84px;background:var(--paper);width:110px;height:110px;font-size:15px}
-.s-shop .info{position:absolute;left:660px;right:72px;top:84px}
-.s-shop .h1{margin-top:14px}
-.s-shop .dl{margin-top:30px;display:grid;grid-template-columns:96px 1fr;row-gap:14px;font-size:14px}
-.s-shop .dl dt{color:var(--sub)}
-.s-shop .dl dd{color:var(--ink);font-weight:500}
-.s-shop .years{margin-top:34px}
-.s-shop .years .bar{position:relative;height:6px;background:var(--paper-2);margin-top:12px}
-.s-shop .years .bar i{position:absolute;inset:0;background:var(--red)}
-.s-shop .years .ends{display:flex;justify-content:space-between;font:500 15px/1 var(--latin);color:var(--sub);margin-top:10px}
-.s-shop .tags{margin-top:28px}
+/* ---------- 07 가게 카드 · 영수증 ---------- */
+.s-shop{background:var(--yellow)}
+.s-shop .polaroid{position:absolute;left:80px;top:70px;width:500px;height:580px;background:#fff;padding:20px 20px 90px;box-shadow:0 18px 40px rgba(0,0,0,.25);--r:-3deg}
+.s-shop .polaroid .ph{width:100%;height:100%}
+.s-shop .polaroid .cap{position:absolute;left:24px;bottom:22px;font-family:var(--hand);font-size:46px}
+.s-shop .seal{position:absolute;left:500px;top:520px;background:rgba(255,255,255,.4)}
+.s-shop .receipt{position:absolute;left:700px;top:0;width:440px;padding:56px 36px 56px;background:#FFFEFA;font-family:var(--mono);font-size:16px;color:#222;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/22px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/22px 100%}
+.s-shop .receipt h3{font-family:var(--sign);font-weight:400;font-size:40px;text-align:center}
+.s-shop .receipt .c{text-align:center;font-size:13px;color:#666;margin-top:6px}
+.s-shop .receipt hr{border:0;border-top:2px dashed #999;margin:18px 0}
+.s-shop .receipt .r{display:flex;justify-content:space-between;line-height:2}
+.s-shop .receipt .tot{font-size:22px;font-weight:700}
+.s-shop .receipt .bc{height:46px;margin:22px auto 6px;width:80%;background:repeating-linear-gradient(90deg,#222 0 2px,transparent 2px 5px,#222 5px 6px,transparent 6px 9px,#222 9px 12px,transparent 12px 14px)}
 
-/* ---------- 08 연표 ---------- */
-.s-time .head{position:absolute;left:72px;top:72px}
-.s-time .chart{position:absolute;left:72px;right:72px;top:210px;height:330px;display:grid;grid-template-columns:repeat(6,1fr);gap:30px;align-items:end;border-bottom:1px solid var(--ink-2)}
-.s-time .bar{position:relative;background:var(--kraft)}
-.s-time .bar.hi{background:var(--red)}
-.s-time .bar b{position:absolute;top:-34px;left:0;right:0;text-align:center;font:500 26px/1 var(--latin);color:var(--ink)}
-.s-time .labels{position:absolute;left:72px;right:72px;top:556px;display:grid;grid-template-columns:repeat(6,1fr);gap:30px;text-align:center}
-.s-time .labels b{font:500 22px/1 var(--latin)}
-.s-time .labels span{display:block;font-size:12px;color:var(--sub);margin-top:6px}
+/* ---------- 08 연표 · 상자 막대 ---------- */
+.s-time{background:var(--white)}
+.s-time .h1{position:absolute;left:64px;top:60px}
+.s-time .chart{position:absolute;left:64px;right:64px;top:190px;height:380px;display:grid;grid-template-columns:repeat(6,1fr);gap:30px;align-items:end;border-bottom:6px solid var(--ink)}
+.s-time .bar{position:relative;border:4px solid var(--ink);border-bottom:0;background:repeating-linear-gradient(0deg,var(--yellow) 0 34px,#C99A0A 34px 38px)}
+.s-time .bar.hi{background:repeating-linear-gradient(0deg,#2E66D1 0 34px,#173F8E 34px 38px)}
+.s-time .bar b{position:absolute;top:-54px;left:0;right:0;text-align:center;font-family:var(--sign);font-weight:400;font-size:40px}
+.s-time .labels{position:absolute;left:64px;right:64px;top:590px;display:grid;grid-template-columns:repeat(6,1fr);gap:30px;text-align:center;font-family:var(--sign);font-size:24px}
+.s-time .labels span{display:block;font:30px/1 var(--hand);color:var(--red);margin-top:4px}
 
-/* ---------- 09 기능 ---------- */
-.s-feat .top{position:absolute;left:0;right:0;top:0;height:64px;border-bottom:1px solid var(--line)}
-.s-feat .item{position:absolute;width:300px}
-.s-feat .item .h2{font-size:18px;margin-top:10px}
-.s-feat .item .body{font-size:13px;margin-top:8px}
-.s-feat .stack{position:absolute;left:470px;top:150px;width:340px;height:430px}
-.s-feat .stack .ph{position:absolute}
-.s-feat .script{position:absolute;left:420px;top:330px;font:italic 500 110px/1 var(--latin);color:rgba(251,246,238,.92);text-shadow:0 2px 20px rgba(44,36,32,.25);pointer-events:none}
+/* ---------- 09 기능 · 앱 화면 ---------- */
+.s-feat{background:var(--blue);color:#fff}
+.s-feat .h1{position:absolute;left:64px;top:56px}
+.s-feat .phone{position:absolute;left:490px;top:120px;width:300px;height:620px;border-radius:44px;background:#111;padding:14px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.s-feat .screen{position:relative;width:100%;height:100%;border-radius:32px;overflow:hidden;background:var(--cement)}
+.s-feat .screen .road{position:absolute;background:#fff}
+.s-feat .screen .dot{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--red);border:3px solid #fff;color:#fff;font:14px/24px var(--sign);text-align:center}
+.s-feat .screen .card{position:absolute;left:12px;right:12px;bottom:110px;background:#fff;border-radius:16px;padding:14px;color:var(--ink);box-shadow:0 6px 16px rgba(0,0,0,.15)}
+.s-feat .screen .card b{font-family:var(--sign);font-weight:400;font-size:20px}
+.s-feat .screen .card p{font-size:12px;color:var(--sub);margin-top:4px}
+.s-feat .item{position:absolute;width:360px}
+.s-feat .item .h2{font-size:30px;margin-top:12px}
+.s-feat .item .body{color:#D8E2FA;margin-top:6px;font-size:14px}
+.s-feat .ft{color:#AFC2F0}
 
 /* ---------- 10 효과 ---------- */
-.s-eff .ph{position:absolute;right:0;top:0;bottom:0;width:400px}
-.s-eff .head{position:absolute;left:72px;top:90px}
-.s-eff .stats{position:absolute;left:72px;right:470px;top:330px;display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
-.s-eff .stat{border-top:1px solid var(--ink-2);padding-top:22px}
-.s-eff .stat .v{font:500 64px/1 var(--latin);color:var(--ink)}
-.s-eff .stat .v em{font-style:normal;font-size:28px;color:var(--red);margin-left:4px;font-family:var(--serif)}
-.s-eff .stat .h2{font-size:16px;margin-top:16px}
-.s-eff .stat .body{font-size:12.5px;margin-top:6px}
+.s-eff{background:var(--wall)}
+.s-eff .awning{background:repeating-linear-gradient(90deg,var(--green) 0 64px,#fff 64px 128px)}
+.s-eff .awning{top:0;height:96px}
+.s-eff .h1{position:absolute;left:64px;top:130px}
+.s-eff .stats{position:absolute;left:64px;right:64px;top:300px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.s-eff .stat{border-top:6px solid var(--ink);padding-top:22px}
+.s-eff .v{font-family:var(--sign);font-size:118px;line-height:1;color:var(--blue)}
+.s-eff .v em{font-style:normal;font-size:46px;color:var(--red);margin-left:4px}
+.s-eff .stat .stk{margin-top:18px;font-size:20px}
+.s-eff .stat .body{margin-top:10px;font-size:14px}
 
-/* ---------- 11 일정 ---------- */
-.s-plan .head{position:absolute;left:72px;top:72px}
-.s-plan .gantt{position:absolute;left:72px;right:72px;top:190px}
-.s-plan .g-row{display:grid;grid-template-columns:250px 1fr;align-items:center;height:62px;border-bottom:1px solid var(--line)}
-.s-plan .g-row.th{height:40px;border-bottom:1px solid var(--ink-2);font:500 14px/1 var(--latin);letter-spacing:.1em;color:var(--sub)}
-.s-plan .g-row.th .months{display:grid;grid-template-columns:repeat(6,1fr)}
-.s-plan .g-row b{font-family:var(--serif);font-size:15px}
-.s-plan .track{position:relative;height:14px}
-.s-plan .gb{position:absolute;top:0;height:14px;background:var(--kraft-2)}
-.s-plan .gb.hi{background:var(--red)}
+/* ---------- 11 일정 · 벽달력 + 테이프 ---------- */
+.s-plan{background:#E2E0D8}
+.s-plan .h1{position:absolute;left:64px;top:56px}
+.s-plan .cal{position:absolute;left:64px;right:64px;top:170px;background:#FDFDFB;box-shadow:0 10px 24px rgba(0,0,0,.12);padding:22px 28px 28px}
+.s-plan .g-row{display:grid;grid-template-columns:220px 1fr;align-items:center;height:70px;border-bottom:1px solid #DDD9D0}
+.s-plan .g-row.th{height:48px;border-bottom:3px solid var(--ink)}
+.s-plan .months{display:grid;grid-template-columns:repeat(6,1fr);font-family:var(--sign);font-size:22px}
+.s-plan .months span:first-child{color:var(--red)}
+.s-plan .g-row b{font-family:var(--sign);font-weight:400;font-size:21px}
+.s-plan .track{position:relative;height:34px}
+.s-plan .tape{position:absolute;top:0;height:34px;background:rgba(243,194,27,.85);clip-path:polygon(0 8%,3% 0,100% 0,98% 50%,100% 100%,2% 100%,0 70%);
+  display:flex;align-items:center;padding-left:14px;font:26px/1 var(--hand);font-style:normal}
+.s-plan .tape.blue{background:rgba(31,79,180,.8);color:#fff}
+.s-plan .tape.red{background:rgba(216,38,47,.85);color:#fff}
 
-/* ---------- 12 마무리 ---------- */
-.s-end{background:var(--ink) var(--grain);color:var(--paper)}
-.s-end .sign{position:absolute;right:150px;top:84px;font-size:38px;color:var(--paper)}
-.s-end .h1{position:absolute;left:96px;top:250px;font-size:64px;color:var(--paper)}
-.s-end .body{position:absolute;left:100px;top:360px;color:var(--kraft);font-size:16px}
-.s-end .seal{position:absolute;right:300px;bottom:110px;border-color:var(--red-soft);color:var(--red-soft);box-shadow:inset 0 0 0 4px var(--ink),inset 0 0 0 5px var(--red-soft)}
-.s-end .ft{color:var(--ink-2)}
+/* ---------- 12 마무리 · 네온 ---------- */
+.s-end{background:var(--brick)}
+.s-end::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 50% 45%,rgba(0,0,0,.3),rgba(0,0,0,.8))}
+.s-end .neonbox{position:absolute;left:50%;top:120px;margin-left:-260px;width:520px;text-align:center;padding:26px 0;border:6px solid #FF8080;border-radius:26px;box-shadow:0 0 12px #FF3030,0 0 40px #D8262F,inset 0 0 12px #FF3030}
+.s-end .neonbox span{font-family:var(--sign);font-size:130px;line-height:1;color:#FFE9E9;text-shadow:0 0 6px #FF4D4D,0 0 20px #FF2020,0 0 50px #D8262F}
+.s-end .bye{position:absolute;left:0;right:0;top:430px;text-align:center;font-family:var(--sign);font-size:64px;color:#fff}
+.s-end .contact{position:absolute;left:0;right:0;top:520px;text-align:center;font:16px var(--mono);color:#E8C9C0}
+.s-end .ft{color:#C99A8E}
 
 /* ---------- UI ---------- */
-#progress{position:fixed;left:0;bottom:0;height:3px;background:var(--red);transition:width .6s var(--ease);z-index:5}
-#counter{position:fixed;right:18px;bottom:12px;font:500 13px/1 var(--latin);color:#8C7D6E;letter-spacing:.1em;z-index:5}
+#progress{position:fixed;left:0;bottom:0;height:4px;background:var(--red);transition:width .5s var(--ease);z-index:5}
+#counter{position:fixed;right:16px;bottom:10px;font:12px/1 var(--mono);color:#888;z-index:5}
 @media print{
   @page{size:1280px 720px;margin:0}
   html,body{overflow:visible;background:none}
   #viewport{position:static;display:block}#deck{transform:none!important;width:auto;height:auto}
   .slide{position:relative;width:1280px;height:720px;opacity:1;visibility:visible;break-after:page}
   .slide *{animation:none!important;transition:none!important}
-  .a,.fade,.stamp,.pin{opacity:1;transform:none;filter:none}.draw{stroke-dashoffset:0}.grow,.rise{transform:none}
+  .a,.fade,.swing,.stamp,.pin,.flicker{opacity:1;transform:none}.write,.write-x,.stk,.print{clip-path:none}.draw{stroke-dashoffset:0}.grow,.rise,.drop{transform:none}
   #progress,#counter{display:none}
 }
 </style>
@@ -228,225 +269,234 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic
 <body>
 <div id="viewport"><div id="deck">
 
-<!-- 01 표지 -->
+<!-- 01 표지 · 간판 -->
 <section class="slide s-cover">
-  <div class="board fade"></div>
-  <div class="vert sign fade" style="--d:.6">DAEJEON · NOPO · MAP</div>
-  <h1 class="title a" style="--d:.1">대전 노포맵<small>스무 해 넘게 한자리를 지킨 식당과 술집의 지도</small></h1>
-  <div class="big a" style="--d:.4">20<sup>+</sup></div>
-  <div class="meta a" style="--d:.6">PROJECT PROPOSAL<br>2026. 12<br>발표자 이름</div>
-  <div class="hanging a" style="--d:.3"><span class="sign">대전노포</span></div>
-  <div class="seal stamp" style="--d:.9">大田<br>老鋪</div>
+  <div class="board swing">
+    <div class="side vert" style="left:26px">스무해넘은</div>
+    <div class="side vert" style="right:26px">식당·술집</div>
+    <h1 class="title flicker" style="--d:.6">대전 노포맵</h1>
+    <div class="tel a" style="--d:.9">042 · 20年+ · NOPO</div>
+  </div>
+  <div class="awning drop" style="--d:.5"></div>
+  <div class="front"></div>
+  <div class="glass"></div>
+  <div class="neon flicker" style="--d:1.4">영업중</div>
+  <div class="tags">
+    <span class="stk y sm" style="--d:1.1">PROJECT PROPOSAL</span>
+    <span class="stk" style="--d:1.2">멋보다 맛,</span>
+    <span class="stk" style="--d:1.35">대전 노포 지도</span>
+  </div>
+  <div class="meta a" style="--d:1.5">2026. 12<br>발표자 이름</div>
 </section>
 
-<!-- 02 목차 -->
-<section class="slide s-toc">
-  <div class="ph kb" data-label="사진 교체 · 오래된 가게 외관"></div>
-  <div class="over">
-    <p class="eyebrow a">Contents</p>
-    <h2 class="h1 a" style="--d:.15;margin-top:18px">오래된 가게를<br>지도에 남기다</h2>
+<!-- 02 목차 · 차림표 -->
+<section class="slide s-menu">
+  <div class="cal a"><b>12</b><span>December · 2026</span>
+    <div class="g"><span style="color:var(--red)">6</span><span>7</span><span>8</span><span style="color:var(--red)">13</span><span>14</span><span>15</span><span style="color:var(--red)">20</span><span>21</span><span>22</span><span style="color:var(--red)">27</span><span>28</span><span>29</span></div>
   </div>
-  <span class="pg">02</span>
-  <div class="list">
-    <div class="row a" style="--d:.2"><span class="num">1.</span><div><b>사라지는 노포</b><span>문제의 접근</span></div><div class="arrow grow" style="--d:.4"></div></div>
-    <div class="row a" style="--d:.35"><span class="num">2.</span><div><b>노포의 기준</b><span>20년, 같은 맛, 같은 자리</span></div><div class="arrow grow" style="--d:.55"></div></div>
-    <div class="row a" style="--d:.5"><span class="num">3.</span><div><b>대전 노포 지도</b><span>5개 구 분포와 가게 카드</span></div><div class="arrow grow" style="--d:.7"></div></div>
-    <div class="row a" style="--d:.65"><span class="num">4.</span><div><b>서비스와 기대 효과</b><span>기능, 지표, 일정</span></div><div class="arrow grow" style="--d:.85"></div></div>
+  <div class="board a" style="--d:.1">
+    <i class="screw" style="left:14px"></i><i class="screw" style="right:14px"></i>
+    <div class="hd"><i>~</i>차림표<i>~</i></div>
+    <div class="sub">대전 노포맵 · 오늘의 발표 순서 · 가격은 쪽수입니다</div>
+    <div class="cols">
+      <div class="col"><span class="name vert write" style="--d:.3">사라지는노포</span><span class="price vert write" style="--d:.45">03</span></div>
+      <div class="col"><span class="name vert write" style="--d:.5">노포의기준</span><span class="price vert write" style="--d:.65">04</span></div>
+      <div class="col"><span class="name vert write" style="--d:.7">대전노포지도</span><span class="price vert write" style="--d:.85">06</span></div>
+      <div class="col"><span class="name vert write" style="--d:.9">가게영수증</span><span class="price vert write" style="--d:1.05">07</span></div>
+      <div class="col drink"><span class="name vert write" style="--d:1.1">서비스</span><span class="price vert write" style="--d:1.25">구쪽</span></div>
+      <div class="col drink"><span class="name vert write" style="--d:1.3">기대효과</span><span class="price vert write" style="--d:1.45">십쪽</span></div>
+      <div class="col drink"><span class="name vert write" style="--d:1.5">일정</span><span class="price vert write" style="--d:1.65">십일쪽</span></div>
+    </div>
   </div>
-  <div class="ft"><span>대전 노포맵</span><span>CONTENTS</span></div>
+  <div class="fan fade" style="--d:.3"></div>
+  <span class="stk tag-today" style="--d:1.9">오늘의 순서</span>
 </section>
 
 <!-- 03 문제 -->
 <section class="slide s-prob">
-  <div class="ph kb" data-label="사진 교체 · 흐릿한 골목 풍경"></div>
-  <div class="dia a" style="top:150px;--d:.2"><b>폐업</b></div>
-  <div class="dia a" style="top:260px;--d:.35"><b>정보 부족</b></div>
-  <div class="dia a" style="top:370px;--d:.5"><b>세대 단절</b></div>
-  <span class="pg">03</span>
-  <div class="right">
-    <h2 class="h1 a">사라지는 노포</h2>
-    <div class="step a" style="--d:.3"><p class="h2">손님은 늙고, 가게는 문을 닫습니다</p><p class="body">문제 설명 문장을 이곳에 적습니다. 두 줄 안쪽이 보기 좋습니다.</p></div>
-    <div class="chev fade" style="--d:.4"></div>
-    <div class="step a" style="--d:.5"><p class="h2">검색해도 나오지 않는 가게</p><p class="body">간판은 있어도 온라인 정보가 없는 가게가 많다는 내용을 적습니다.</p></div>
-    <div class="chev fade" style="--d:.6"></div>
-    <div class="step a" style="--d:.7"><p class="h2">그래서, 지도로 남깁니다</p><p class="body">해결 방향 한 문장을 적습니다.</p></div>
+  <div class="ph" data-label="사진 교체 · 오래된 가게 정면"></div>
+  <span class="stk y sm top-tag" style="--d:.1">PROBLEM</span>
+  <div class="stks">
+    <span class="stk" style="--d:.3">사라지는 노포,</span>
+    <span class="stk" style="--d:.45">검색엔 없는 가게</span>
   </div>
-  <div class="ft"><span>대전 노포맵</span><span>PROBLEM</span></div>
+  <span class="pg">03</span>
+  <div class="list">
+    <div class="item a" style="--d:.3"><span class="no">01</span><div><p class="h2">사장님은 늙고, 가게는 문을 닫는다</p><p class="body">문제 설명 문장을 이곳에 적습니다. 두 줄 안쪽이 보기 좋습니다.</p></div></div>
+    <div class="item a" style="--d:.45"><span class="no">02</span><div><p class="h2">지도 앱에는 안 나온다</p><p class="body">간판은 있어도 온라인 정보가 없는 가게가 많다는 내용을 적습니다.</p></div></div>
+    <div class="item a" style="--d:.6"><span class="no">03</span><div><p class="h2">그래서, 우리가 지도로 남긴다</p><p class="body">해결 방향 한 문장을 적습니다.</p></div></div>
+  </div>
+  <div class="ft" style="left:640px"><span>대전 노포맵</span><span>PROBLEM</span></div>
 </section>
 
-<!-- 04 노포의 기준 -->
+<!-- 04 기준 · 명판 -->
 <section class="slide s-rule">
-  <div class="head"><p class="eyebrow a">Criteria</p><h2 class="h1 a" style="--d:.1;margin-top:14px">무엇을 노포라 부를까</h2></div>
+  <h2 class="h1 a">이 정도는 돼야 <em>노포</em></h2>
   <span class="pg">04</span>
-  <div class="cols">
-    <div class="col a" style="--d:.2"><p class="lab">시간</p><div class="ph" data-label="사진 교체"><span class="glyph">年</span></div><p class="h2">20년 이상 영업</p><p class="body">같은 상호로 스무 해 넘게 문을 연 가게</p></div>
-    <div class="col a" style="--d:.35"><p class="lab">맛</p><div class="ph" data-label="사진 교체"><span class="glyph">味</span></div><p class="h2">처음 그 맛</p><p class="body">대표 메뉴와 조리법을 지켜 온 가게</p></div>
-    <div class="col a" style="--d:.5"><p class="lab">사람</p><div class="ph" data-label="사진 교체"><span class="glyph">人</span></div><p class="h2">주인과 대물림</p><p class="body">창업주 또는 가족이 이어 가는 가게</p></div>
-    <div class="col a" style="--d:.65"><p class="lab">자리</p><div class="ph" data-label="사진 교체"><span class="glyph">場</span></div><p class="h2">동네의 기억</p><p class="body">단골과 동네 사람이 함께 기억하는 가게</p></div>
+  <div class="plates">
+    <div><div class="plate swing" style="background:var(--blue);--d:.2;--r:-1deg"><i class="screw" style="left:12px"></i><i class="screw" style="right:12px"></i><span class="big">20<small>년+</small></span><span class="cap">스무 해 넘게</span></div>
+      <p class="desc a" style="--d:.5"><b>시간</b>같은 상호로 20년 이상 영업</p></div>
+    <div><div class="plate swing" style="background:var(--red);--d:.35;--r:1deg"><i class="screw" style="left:12px"></i><i class="screw" style="right:12px"></i><span class="big" style="font-family:var(--hanja)">味</span><span class="cap">처음 그 맛</span></div>
+      <p class="desc a" style="--d:.65"><b>맛</b>대표 메뉴와 조리법을 지킨 가게</p></div>
+    <div><div class="plate swing" style="background:var(--green);--d:.5;--r:-.5deg"><i class="screw" style="left:12px"></i><i class="screw" style="right:12px"></i><span class="big" style="font-family:var(--hanja)">人</span><span class="cap">그 사장님</span></div>
+      <p class="desc a" style="--d:.8"><b>사람</b>창업주 또는 가족이 대를 이어 운영</p></div>
+    <div><div class="plate swing" style="background:var(--yellow);color:var(--ink);--d:.65;--r:1.5deg"><i class="screw" style="left:12px"></i><i class="screw" style="right:12px"></i><span class="big" style="font-family:var(--hanja)">場</span><span class="cap">그 자리</span></div>
+      <p class="desc a" style="--d:.95"><b>자리</b>단골과 동네가 함께 기억하는 곳</p></div>
   </div>
   <div class="ft"><span>대전 노포맵</span><span>CRITERIA</span></div>
 </section>
 
 <!-- 05 타겟 -->
 <section class="slide s-target">
-  <div class="card fade"><div class="rule grow" style="--d:.2"></div></div>
-  <span class="pg" style="right:88px;top:66px">05</span>
-  <div class="txt">
-    <p class="eyebrow a">Target</p>
-    <h2 class="h1 a" style="--d:.1;margin-top:14px">누가 노포를<br>찾아갈까</h2>
-    <p class="body a" style="--d:.25">타깃 설명을 적습니다. 값을 바꿀 때는 SVG 원의 --len·stroke-dasharray 첫 숫자(비율)와 rotate 각도(앞 비율 합 × 3.6 − 90), 범례 숫자를 함께 고칩니다.</p>
+  <h2 class="h1 a">MZ는 왜<br>노포에 갈까</h2>
+  <span class="q write-x" style="--d:.4">"멋보다 맛, 그리고 분위기"</span>
+  <span class="pg" style="top:24px">05</span>
+  <!-- 비율 = 각 .seg 의 width -->
+  <div class="bar a" style="--d:.2">
+    <div class="seg grow" style="width:42%;background:var(--red);--d:.4">42%</div>
+    <div class="seg grow" style="width:33%;background:var(--blue);--d:.6">33%</div>
+    <div class="seg grow" style="width:25%;background:var(--green);--d:.8">25%</div>
   </div>
-  <svg class="donut" viewBox="0 0 42 42">
-    <circle cx="21" cy="21" r="15.915" fill="none" stroke="#E2D5C0" stroke-width="6"/>
-    <circle class="draw" style="--len:42;--d:.3;stroke-dasharray:42 100" pathLength="100" cx="21" cy="21" r="15.915" fill="none" stroke="#A63A2B" stroke-width="6" transform="rotate(-90 21 21)"/>
-    <circle class="draw" style="--len:33;--d:.6;stroke-dasharray:33 100" pathLength="100" cx="21" cy="21" r="15.915" fill="none" stroke="#B7A283" stroke-width="6" transform="rotate(61.2 21 21)"/>
-    <circle class="draw" style="--len:25;--d:.9;stroke-dasharray:25 100" pathLength="100" cx="21" cy="21" r="15.915" fill="none" stroke="#B9BCA8" stroke-width="6" transform="rotate(180 21 21)"/>
-    <text x="21" y="20.5" text-anchor="middle" font-family="Gowun Batang" font-size="3.2" fill="#2C2420">방문 목적</text>
-    <text x="21" y="25" text-anchor="middle" font-family="Cormorant Garamond" font-style="italic" font-size="3" fill="#7C6C5E">sample</text>
-  </svg>
-  <div class="legend">
-    <div class="a" style="--d:.4"><i style="background:var(--red)"></i>2030 맛집 탐방<b>42%</b></div>
-    <div class="a" style="--d:.55"><i style="background:var(--kraft-2)"></i>4050 추억 방문<b>33%</b></div>
-    <div class="a" style="--d:.7"><i style="background:var(--sage)"></i>대전 여행객<b>25%</b></div>
+  <div class="cols">
+    <div class="a" style="--d:.7"><span class="stk sm" style="--d:.9">#레트로감성</span><p class="body">2030 맛집 탐방 · 설명을 적습니다.</p></div>
+    <div class="a" style="--d:.85"><span class="stk sm blue" style="--d:1.05">#추억방문</span><p class="body">4050 단골 · 설명을 적습니다.</p></div>
+    <div class="a" style="--d:1"><span class="stk sm green" style="--d:1.2">#대전여행</span><p class="body">여행객 · 설명을 적습니다.</p></div>
   </div>
+  <div class="ft"><span>대전 노포맵 · 예시 수치</span><span>TARGET</span></div>
 </section>
 
 <!-- 06 지도 -->
 <section class="slide s-map">
   <div class="side">
-    <p class="eyebrow a">Map</p>
-    <h2 class="h1 a" style="--d:.1;margin-top:14px">대전 다섯 구의<br>노포</h2>
+    <span class="stk y sm">MAP</span>
+    <h2 class="h1 a" style="--d:.1;margin-top:16px">대전 5개 구<br>노포 지도</h2>
     <p class="count a" style="--d:.25"><span class="count-up" data-to="128">0</span><small>곳</small></p>
-    <div class="lg">
-      <div class="a" style="--d:.4"><i style="background:var(--red)"></i>식당</div>
-      <div class="a" style="--d:.5"><i style="background:var(--ink-2)"></i>술집</div>
-      <div class="a" style="--d:.6"><i style="background:var(--gold)"></i>40년 이상</div>
-    </div>
+    <div class="lg"><span class="stk sm" style="--d:.5">식당</span><span class="stk sm blue" style="--d:.6">술집</span><span class="stk sm ink" style="--d:.7">40년+</span></div>
   </div>
   <span class="pg">06</span>
-  <!-- 약도: 실제 경계가 아닌 배치용 도형. 핀은 <g class="pin"><use .../></g> 한 줄을 복사해 translate(x y)만 바꾸면 추가 -->
+  <!-- 약도: 실제 경계 아님. 핀은 <g class="pin"> 한 묶음을 복사해 cx·cy 와 숫자 위치만 바꾸면 추가 -->
   <svg class="map" viewBox="0 0 800 640">
-    <defs><path id="pinShape" d="M0 0 C-11 -14 -11 -30 0 -30 C11 -30 11 -14 0 0Z"/></defs>
-    <path class="d draw" style="--len:1100;--d:.1" d="M80 180 L250 120 L330 200 L320 330 L230 420 L110 380 L60 280Z"/>
-    <path class="d draw" style="--len:1100;--d:.25" d="M320 330 L330 200 L450 230 L470 360 L420 500 L300 540 L230 420Z"/>
-    <path class="d draw" style="--len:1000;--d:.4" d="M450 230 L560 220 L580 330 L540 450 L420 500 L470 360Z"/>
-    <path class="d draw" style="--len:1100;--d:.55" d="M560 220 L700 250 L740 380 L680 520 L540 450 L580 330Z"/>
-    <path class="d draw" style="--len:1000;--d:.7" d="M330 200 L250 120 L380 60 L560 80 L620 150 L560 220 L450 230Z"/>
-    <path class="river draw" style="--len:700;--d:.9" d="M200 600 C240 470 280 400 330 330 S420 200 470 90"/>
-    <path class="river draw" style="--len:500;--d:1.0" d="M430 600 C440 520 460 420 470 360 S460 260 450 230"/>
-    <text class="dn fade" style="--d:.8" x="140" y="270">유성구</text><text class="dn-s fade" style="--d:.8" x="140" y="292">Yuseong</text>
-    <text class="dn fade" style="--d:.8" x="290" y="470">서구</text><text class="dn-s fade" style="--d:.8" x="290" y="492">Seo</text>
-    <text class="dn fade" style="--d:.8" x="490" y="300">중구</text><text class="dn-s fade" style="--d:.8" x="490" y="322">Jung</text>
-    <text class="dn fade" style="--d:.8" x="610" y="390">동구</text><text class="dn-s fade" style="--d:.8" x="610" y="412">Dong</text>
-    <text class="dn fade" style="--d:.8" x="400" y="140">대덕구</text><text class="dn-s fade" style="--d:.8" x="400" y="162">Daedeok</text>
-    <g class="pin" style="--d:1.1"><use href="#pinShape" transform="translate(520 380)" fill="#A63A2B"/></g>
-    <g class="pin" style="--d:1.2"><use href="#pinShape" transform="translate(500 440)" fill="#A8854F"/></g>
-    <g class="pin" style="--d:1.3"><use href="#pinShape" transform="translate(650 330)" fill="#4A3F37"/></g>
-    <g class="pin" style="--d:1.4"><use href="#pinShape" transform="translate(380 380)" fill="#A63A2B"/></g>
-    <g class="pin" style="--d:1.5"><use href="#pinShape" transform="translate(220 340)" fill="#4A3F37"/></g>
-    <g class="pin" style="--d:1.6"><use href="#pinShape" transform="translate(520 190)" fill="#A8854F"/></g>
-    <g class="pin" style="--d:1.7"><use href="#pinShape" transform="translate(680 470)" fill="#A63A2B"/></g>
+    <path class="d draw" fill="#F6F4EE" style="--len:1100;--d:.1" d="M80 180 L250 120 L330 200 L320 330 L230 420 L110 380 L60 280Z"/>
+    <path class="d draw" fill="#EFE6CF" style="--len:1100;--d:.2" d="M320 330 L330 200 L450 230 L470 360 L420 500 L300 540 L230 420Z"/>
+    <path class="d draw" fill="#F3C21B" style="--len:1000;--d:.3" d="M450 230 L560 220 L580 330 L540 450 L420 500 L470 360Z"/>
+    <path class="d draw" fill="#F6F4EE" style="--len:1100;--d:.4" d="M560 220 L700 250 L740 380 L680 520 L540 450 L580 330Z"/>
+    <path class="d draw" fill="#E4EBDF" style="--len:1000;--d:.5" d="M330 200 L250 120 L380 60 L560 80 L620 150 L560 220 L450 230Z"/>
+    <path class="river draw" style="--len:700;--d:.8" d="M200 600 C240 470 280 400 330 330 S420 200 470 90"/>
+    <path class="river draw" style="--len:500;--d:.9" d="M430 600 C440 520 460 420 470 360 S460 260 450 230"/>
+    <text class="dn fade" style="--d:.7" x="120" y="275">유성구</text>
+    <text class="dn fade" style="--d:.7" x="300" y="480">서구</text>
+    <text class="dn fade" style="--d:.7" x="500" y="285">중구</text>
+    <text class="dn fade" style="--d:.7" x="615" y="400">동구</text>
+    <text class="dn fade" style="--d:.7" x="400" y="140">대덕구</text>
+    <g class="pin" style="--d:1.0"><circle cx="520" cy="370" r="20" fill="#D8262F" stroke="#fff" stroke-width="4"/><text x="520" y="378" text-anchor="middle" font-family="Black Han Sans" font-size="20" fill="#fff">1</text></g>
+    <g class="pin" style="--d:1.1"><circle cx="500" cy="430" r="20" fill="#141414" stroke="#fff" stroke-width="4"/><text x="500" y="438" text-anchor="middle" font-family="Black Han Sans" font-size="20" fill="#fff">2</text></g>
+    <g class="pin" style="--d:1.2"><circle cx="650" cy="320" r="20" fill="#1F4FB4" stroke="#fff" stroke-width="4"/><text x="650" y="328" text-anchor="middle" font-family="Black Han Sans" font-size="20" fill="#fff">3</text></g>
+    <g class="pin" style="--d:1.3"><circle cx="380" cy="370" r="20" fill="#D8262F" stroke="#fff" stroke-width="4"/><text x="380" y="378" text-anchor="middle" font-family="Black Han Sans" font-size="20" fill="#fff">4</text></g>
+    <g class="pin" style="--d:1.4"><circle cx="220" cy="330" r="20" fill="#1F4FB4" stroke="#fff" stroke-width="4"/><text x="220" y="338" text-anchor="middle" font-family="Black Han Sans" font-size="20" fill="#fff">5</text></g>
+    <g class="pin" style="--d:1.5"><circle cx="520" cy="180" r="20" fill="#141414" stroke="#fff" stroke-width="4"/><text x="520" y="188" text-anchor="middle" font-family="Black Han Sans" font-size="20" fill="#fff">6</text></g>
+    <g class="pin" style="--d:1.6"><circle cx="670" cy="460" r="20" fill="#D8262F" stroke="#fff" stroke-width="4"/><text x="670" y="468" text-anchor="middle" font-family="Black Han Sans" font-size="20" fill="#fff">7</text></g>
   </svg>
   <div class="ft"><span>대전 노포맵 · 약도 (실제 경계 아님)</span><span>MAP</span></div>
 </section>
 
-<!-- 07 가게 카드 -->
+<!-- 07 가게 카드 · 영수증 -->
 <section class="slide s-shop">
-  <div class="ph kb" data-label="사진 교체 · 가게 대표 사진"></div>
-  <div class="seal stamp" style="--d:.7">SINCE<br>1978</div>
-  <span class="pg">07</span>
-  <div class="info">
-    <p class="eyebrow a">Store Card · 예시</p>
-    <h2 class="h1 a" style="--d:.1">○○국밥</h2>
-    <dl class="dl a" style="--d:.25">
-      <dt>개업</dt><dd>1978년</dd>
-      <dt>대표 메뉴</dt><dd>메뉴 이름 · 가격</dd>
-      <dt>위치</dt><dd>대전 중구 ○○동</dd>
-      <dt>영업시간</dt><dd>00:00 – 00:00 (휴무 요일)</dd>
-    </dl>
-    <div class="years a" style="--d:.4">
-      <p class="h2"><span class="count-up" data-to="48">0</span>년째 같은 자리</p>
-      <div class="bar"><i class="grow" style="--d:.6"></i></div>
-      <div class="ends"><span>1978</span><span>2026</span></div>
-    </div>
-    <div class="tags a" style="--d:.6"><span class="tag">#2대째</span><span class="tag">#새벽영업</span><span class="tag">#현금결제</span></div>
+  <div class="polaroid swing"><div class="ph" data-label="사진 교체 · 가게 정면"></div><span class="cap">대전 중구, 그 국밥집</span></div>
+  <div class="seal stamp" style="--d:1.2">SINCE<br>1978</div>
+  <div class="receipt print" style="--d:.3">
+    <h3>노포 영수증</h3>
+    <p class="c">STORE CARD · 예시</p>
+    <hr>
+    <div class="r"><span>상호</span><b>○○국밥</b></div>
+    <div class="r"><span>개업</span><b>1978년</b></div>
+    <div class="r"><span>위치</span><b>대전 중구 ○○동</b></div>
+    <div class="r"><span>영업</span><b>00:00 – 00:00</b></div>
+    <hr>
+    <div class="r"><span>대표메뉴 1</span><b>10,000</b></div>
+    <div class="r"><span>대표메뉴 2</span><b>8,000</b></div>
+    <div class="r"><span>소주 · 맥주</span><b>5,000</b></div>
+    <hr>
+    <div class="r tot"><span>영업 연수</span><span><span class="count-up" data-to="48">0</span>년째</span></div>
+    <div class="bc"></div>
+    <p class="c">감사합니다 · 또 오세요</p>
   </div>
+  <span class="pg" style="color:var(--ink)">07</span>
 </section>
 
-<!-- 08 연표 -->
+<!-- 08 연표 · 상자 막대 -->
 <section class="slide s-time">
-  <div class="head"><p class="eyebrow a">Timeline</p><h2 class="h1 a" style="--d:.1;margin-top:14px">언제 문을 열었나</h2></div>
+  <h2 class="h1 a">언제 문을 열었나</h2>
   <span class="pg">08</span>
   <!-- 막대 높이 = style="height:%" , 위 숫자 = <b> -->
   <div class="chart">
-    <div class="bar rise" style="height:18%;--d:.2"><b>06</b></div>
-    <div class="bar rise" style="height:38%;--d:.3"><b>14</b></div>
-    <div class="bar rise hi" style="height:92%;--d:.4"><b>35</b></div>
+    <div class="bar rise" style="height:20%;--d:.2"><b>6</b></div>
+    <div class="bar rise" style="height:40%;--d:.3"><b>14</b></div>
+    <div class="bar rise hi" style="height:90%;--d:.4"><b>35</b></div>
     <div class="bar rise" style="height:70%;--d:.5"><b>27</b></div>
-    <div class="bar rise" style="height:54%;--d:.6"><b>21</b></div>
+    <div class="bar rise" style="height:55%;--d:.6"><b>21</b></div>
     <div class="bar rise" style="height:62%;--d:.7"><b>25</b></div>
   </div>
   <div class="labels">
-    <div class="a" style="--d:.3"><b>~1960s</b><span>이전 포함</span></div>
-    <div class="a" style="--d:.35"><b>1970s</b><span>&nbsp;</span></div>
-    <div class="a" style="--d:.4"><b>1980s</b><span>가장 많음</span></div>
-    <div class="a" style="--d:.45"><b>1990s</b><span>&nbsp;</span></div>
-    <div class="a" style="--d:.5"><b>2000–03</b><span>&nbsp;</span></div>
-    <div class="a" style="--d:.55"><b>2004–06</b><span>20년 기준선</span></div>
+    <div class="a" style="--d:.3">~60년대</div>
+    <div class="a" style="--d:.35">70년대</div>
+    <div class="a" style="--d:.4">80년대<span>제일 많음!</span></div>
+    <div class="a" style="--d:.45">90년대</div>
+    <div class="a" style="--d:.5">2000~03</div>
+    <div class="a" style="--d:.55">2004~06<span>막차</span></div>
   </div>
   <div class="ft"><span>대전 노포맵 · 예시 수치</span><span>TIMELINE</span></div>
 </section>
 
-<!-- 09 기능 -->
+<!-- 09 기능 · 앱 화면 -->
 <section class="slide s-feat">
-  <div class="top fade"></div>
-  <span class="pg" style="top:20px">09</span>
-  <div class="item a" style="left:72px;top:150px;--d:.2"><span class="num">1.</span><p class="h2">노포 지도 탐색</p><p class="body">구·업종·연차로 걸러 보는 지도</p></div>
-  <div class="item a" style="left:72px;top:390px;--d:.35"><span class="num">2.</span><p class="h2">가게 이야기 카드</p><p class="body">개업 연도, 대표 메뉴, 주인의 한마디</p></div>
-  <div class="item a" style="left:900px;top:150px;--d:.5"><span class="num">3.</span><p class="h2">노포 코스 추천</p><p class="body">점심 국밥에서 저녁 대폿집까지 잇는 동선</p></div>
-  <div class="item a" style="left:900px;top:390px;--d:.65"><span class="num">4.</span><p class="h2">단골 기록</p><p class="body">방문 도장과 사진으로 남기는 기록</p></div>
-  <div class="stack">
-    <div class="ph a" data-label="사진 교체" style="left:0;top:0;width:220px;height:280px;--d:.3"></div>
-    <div class="ph a" data-label="사진 교체" style="left:120px;top:150px;width:220px;height:280px;--d:.45;box-shadow:-10px 10px 30px rgba(44,36,32,.18)"></div>
-  </div>
-  <div class="script a" style="--d:.8">Since</div>
+  <h2 class="h1 a">이렇게 씁니다</h2>
+  <span class="pg" style="color:var(--yellow)">09</span>
+  <div class="phone a" style="--d:.2"><div class="screen">
+    <i class="road" style="left:0;right:0;top:180px;height:14px"></i><i class="road" style="left:120px;top:0;bottom:0;width:14px"></i><i class="road" style="left:0;right:0;top:330px;height:10px;transform:rotate(-12deg)"></i>
+    <span class="dot pin" style="left:60px;top:120px;--d:.6">1</span><span class="dot pin" style="left:180px;top:230px;--d:.7;background:var(--blue)">2</span><span class="dot pin" style="left:90px;top:280px;--d:.8">3</span>
+    <div class="card a" style="--d:1"><b>○○국밥 · 48년째</b><p>대전 중구 · 국밥 · 도보 5분</p></div>
+  </div></div>
+  <div class="item a" style="left:64px;top:220px;--d:.4"><span class="stk y sm" style="--d:.5">01</span><p class="h2">노포 지도 탐색</p><p class="body">구·업종·연차로 걸러 보는 지도</p></div>
+  <div class="item a" style="left:64px;top:430px;--d:.55"><span class="stk y sm" style="--d:.65">02</span><p class="h2">가게 영수증 카드</p><p class="body">개업 연도, 대표 메뉴, 사장님 한마디</p></div>
+  <div class="item a" style="left:860px;top:220px;--d:.7"><span class="stk y sm" style="--d:.8">03</span><p class="h2">노포 코스 추천</p><p class="body">점심 국밥에서 저녁 대폿집까지</p></div>
+  <div class="item a" style="left:860px;top:430px;--d:.85"><span class="stk y sm" style="--d:.95">04</span><p class="h2">단골 도장 깨기</p><p class="body">방문 인증 스탬프와 사진 기록</p></div>
   <div class="ft"><span>대전 노포맵</span><span>FEATURES</span></div>
 </section>
 
 <!-- 10 효과 -->
 <section class="slide s-eff">
-  <div class="ph kb" data-label="사진 교체 · 사람 / 손 / 음식"></div>
-  <div class="head"><p class="eyebrow a">Impact</p><h2 class="h1 a" style="--d:.1;margin-top:14px">확실한<br>기대 효과</h2></div>
+  <div class="awning drop"></div>
+  <h2 class="h1 a" style="--d:.2">이만큼 달라집니다</h2>
+  <span class="pg" style="top:120px">10</span>
   <div class="stats">
-    <div class="stat a" style="--d:.3"><p class="v"><span class="count-up" data-to="300">0</span><em>곳</em></p><p class="h2">노포 아카이브</p><p class="body">1년 차 등록 목표</p></div>
-    <div class="stat a" style="--d:.45"><p class="v">+<span class="count-up" data-to="30">0</span><em>%</em></p><p class="h2">방문 증가</p><p class="body">등록 가게 평균 목표</p></div>
-    <div class="stat a" style="--d:.6"><p class="v"><span class="count-up" data-to="100">0</span><em>편</em></p><p class="h2">가게 이야기</p><p class="body">인터뷰 기록 목표</p></div>
+    <div class="stat a" style="--d:.3"><p class="v"><span class="count-up" data-to="300">0</span><em>곳</em></p><span class="stk" style="--d:.8">노포 아카이브</span><p class="body">1년 차 등록 목표</p></div>
+    <div class="stat a" style="--d:.45"><p class="v">+<span class="count-up" data-to="30">0</span><em>%</em></p><span class="stk blue" style="--d:.95">방문 증가</span><p class="body">등록 가게 평균 목표</p></div>
+    <div class="stat a" style="--d:.6"><p class="v"><span class="count-up" data-to="100">0</span><em>편</em></p><span class="stk green" style="--d:1.1">사장님 인터뷰</span><p class="body">가게 이야기 기록 목표</p></div>
   </div>
-  <div class="ft" style="right:448px"><span>대전 노포맵 · 예시 수치</span><span>IMPACT</span></div>
+  <div class="ft"><span>대전 노포맵 · 예시 수치</span><span>IMPACT</span></div>
 </section>
 
-<!-- 11 일정 -->
+<!-- 11 일정 · 벽달력 + 마스킹테이프 -->
 <section class="slide s-plan">
-  <div class="head"><p class="eyebrow a">Schedule</p><h2 class="h1 a" style="--d:.1;margin-top:14px">프로젝트 일정</h2></div>
+  <h2 class="h1 a">언제까지 하냐면</h2>
   <span class="pg">11</span>
-  <!-- 막대: left = 시작 위치, width = 기간 · 6칸 기준 한 달 = 16.66% -->
-  <div class="gantt a" style="--d:.2">
-    <div class="g-row th"><span>단계</span><div class="months"><span>M1</span><span>M2</span><span>M3</span><span>M4</span><span>M5</span><span>M6</span></div></div>
-    <div class="g-row"><b>노포 조사 · 인터뷰</b><div class="track"><i class="gb grow" style="left:0;width:33.3%;--d:.3"></i></div></div>
-    <div class="g-row"><b>데이터 정리 · 검증</b><div class="track"><i class="gb grow" style="left:16.6%;width:33.3%;--d:.45"></i></div></div>
-    <div class="g-row"><b>지도 서비스 개발</b><div class="track"><i class="gb grow hi" style="left:33.3%;width:50%;--d:.6"></i></div></div>
-    <div class="g-row"><b>시범 운영</b><div class="track"><i class="gb grow" style="left:66.6%;width:16.7%;--d:.75"></i></div></div>
-    <div class="g-row"><b>정식 공개</b><div class="track"><i class="gb grow hi" style="left:83.3%;width:16.7%;--d:.9"></i></div></div>
+  <!-- 테이프: left = 시작 위치, width = 기간 · 한 달 = 16.66% -->
+  <div class="cal a" style="--d:.15">
+    <div class="g-row th"><span class="hand" style="font-size:30px;color:var(--blue)">할 일</span><div class="months"><span>1월</span><span>2월</span><span>3월</span><span>4월</span><span>5월</span><span>6월</span></div></div>
+    <div class="g-row"><b>노포 조사 · 인터뷰</b><div class="track"><i class="tape grow" style="left:0;width:33.3%;--d:.3">발로 뛰기</i></div></div>
+    <div class="g-row"><b>데이터 정리 · 검증</b><div class="track"><i class="tape grow" style="left:16.6%;width:33.3%;--d:.45">정리</i></div></div>
+    <div class="g-row"><b>지도 서비스 개발</b><div class="track"><i class="tape blue grow" style="left:33.3%;width:50%;--d:.6">개발</i></div></div>
+    <div class="g-row"><b>시범 운영</b><div class="track"><i class="tape grow" style="left:66.6%;width:16.7%;--d:.75">베타</i></div></div>
+    <div class="g-row" style="border:0"><b>정식 공개</b><div class="track"><i class="tape red grow" style="left:83.3%;width:16.7%;--d:.9">오픈!</i></div></div>
   </div>
   <div class="ft"><span>대전 노포맵</span><span>SCHEDULE</span></div>
 </section>
 
-<!-- 12 마무리 -->
+<!-- 12 마무리 · 네온 -->
 <section class="slide s-end">
-  <div class="sign a" style="--d:.2">오래된 맛을 잇습니다</div>
-  <h2 class="h1 a" style="--d:.4">감사합니다</h2>
-  <p class="body a" style="--d:.55">대전 노포맵 · 연락처 / 이메일</p>
-  <div class="seal stamp" style="--d:1">大田<br>老鋪</div>
+  <div class="neonbox flicker" style="--d:.2"><span>영업중</span></div>
+  <p class="bye a" style="--d:1">감사합니다, 또 오세요</p>
+  <p class="contact a" style="--d:1.2">대전 노포맵 · 연락처 / 이메일</p>
   <div class="ft"><span>대전 노포맵</span><span>THANK YOU</span></div>
 </section>
 
