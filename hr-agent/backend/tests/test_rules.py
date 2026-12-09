@@ -5,7 +5,7 @@ from datetime import date
 import psycopg
 import pytest
 
-from app import agent, rules, seed
+from app import agent, main, rules, seed
 from app.rules import RuleError
 from tests.conftest import connect
 
@@ -202,3 +202,7 @@ def test_search_policy(conn):
     assert (hits[0]["article_no"], hits[0]["title"]) == (5, "경조사 휴가")
     assert rules.search_policy(conn, ["주차장"]) == []
     assert rules.search_policy(conn, ["%", " "]) == []
+
+
+def test_daily_chat_quota(conn):
+    assert [main.use_quota(conn, 2) for _ in range(3)] == [True, True, False]

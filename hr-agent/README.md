@@ -255,6 +255,45 @@ docker compose run --rm backend pytest
 | 부서 범위, 본인 결재 금지 | `test_manager_is_limited_to_own_department`, `test_manager_cannot_approve_own_request` |
 | 시드 멱등성, 규정 검색 | `test_seed_is_idempotent_and_consistent`, `test_search_policy` |
 
+## 공개 서버에 배포
+
+다른 사람이 접속할 수 있는 주소가 필요하면, 서버 한 대에서 같은 구성을 `docker-compose.prod.yml`과 함께 띄웁니다. 이 파일은 다음을 더합니다.
+
+- **HTTPS**: Caddy가 80·443 포트를 받아 Let's Encrypt 인증서를 자동으로 발급·갱신합니다. 3000번 포트는 닫습니다.
+- **하루 사용량 제한**: 전체 방문자의 대화 횟수가 `DAILY_CHAT_LIMIT`(기본 200)을 넘으면 그날은 대화를 받지 않습니다. 방문자의 대화가 모두 내 API 키로 과금되기 때문입니다. 횟수는 `chat_usage` 테이블에 날짜별로 셉니다.
+- **보안 쿠키**: 세션 쿠키에 `Secure`를 붙입니다.
+- **자동 재시작**: 서버가 재부팅돼도 컨테이너가 다시 뜹니다.
+
+### 준비물
+
+- Docker가 설치된 리눅스 서버 한 대. 메모리가 1GB인 서버는 프론트엔드 빌드 중 메모리가 모자랄 수 있으니 스왑을 2GB 정도 잡습니다.
+- 서버 방화벽(클라우드의 보안 규칙 포함)에서 80, 443 포트 열기.
+- 접속 주소. 도메인이 없으면 서버 공인 IP의 점을 하이픈으로 바꾼 `203-0-113-7.sslip.io` 형식을 쓰면 됩니다.
+
+### 절차
+
+서버에서 저장소를 받고 `hr-agent` 폴더로 이동합니다.
+
+```bash
+cp .env.example .env
+```
+
+`.env`에 `ANTHROPIC_API_KEY`와 `SITE_ADDRESS`(예: `203-0-113-7.sslip.io`)를 넣은 뒤 실행합니다.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+`https://<SITE_ADDRESS>`로 접속합니다. 첫 접속 때 인증서 발급에 수십 초가 걸릴 수 있습니다.
+
+### 데모 데이터 초기화
+
+누구나 데모 계정으로 신청·승인을 할 수 있어 데이터가 계속 바뀝니다. 매일 새벽에 처음 상태로 되돌리려면 서버의 crontab에 아래 한 줄을 넣습니다(경로는 저장소를 받은 위치로 바꿉니다). DB 볼륨을 지우고 다시 띄우므로 시드가 새로 들어갑니다.
+
+```bash
+0 4 * * * cd /home/ubuntu/jiho-agent/hr-agent && docker compose -f docker-compose.yml -f docker-compose.prod.yml down -v && docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+```
+
 ## 범위 밖
 
 반차·시간 단위 연차, 공휴일, 연도별 연차, 채용·온보딩 기능, 실제 회사 데이터나 외부 시스템 연동은 다루지 않습니다.

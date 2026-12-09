@@ -1,4 +1,5 @@
 import hashlib
+import os
 import secrets
 from contextlib import asynccontextmanager
 
@@ -10,6 +11,7 @@ from pydantic import BaseModel, Field
 from . import agent, db, rules, seed
 
 SESSION_HOURS = 8
+DAILY_CHAT_LIMIT = int(os.environ.get("DAILY_CHAT_LIMIT") or 0)  # 0이면 제한 없음
 # 없는 아이디로 로그인해도 bcrypt 검증 시간이 같도록 비교용 해시를 둔다
 _DUMMY_HASH = bcrypt.hashpw(b"-", bcrypt.gensalt())
 
@@ -75,8 +77,9 @@ def login(body: Login, response: Response):
             "INSERT INTO sessions VALUES (%s, %s, now() + make_interval(hours => %s))",
             (_hash(token), row["id"], SESSION_HOURS),
         )
-    # 데모는 http://localhost라 secure 플래그를 붙이지 않는다. HTTPS로 배포하면 secure=True로 바꿀 것
-    response.set_cookie("session", token, max_age=SESSION_HOURS * 3600, httponly=True, samesite="lax")
+    # 로컬 데모는 http://localhost라 secure를 끈다. HTTPS 배포(docker-compose.prod.yml)에서는 켠다
+    response.set_cookie("session", token, max_age=SESSION_HOURS * 3600, httponly=True, samesite="lax",
+                        secure=os.environ.get("COOKIE_SECURE") == "1")
     return {"ok": True}
 
 
@@ -108,8 +111,23 @@ def chat_reset(user: dict = Depends(current_user)):
     return {"ok": True}
 
 
+def use_quota(conn, limit: int) -> bool:
+    """오늘(Asia/Seoul) 대화 횟수를 1 올리고, 한도 안이면 True. 증가와 조회가 한 문장이라 동시 요청에도 정확하다."""
+    count = conn.execute(
+        """INSERT INTO chat_usage VALUES (%s, 1)
+           ON CONFLICT (day) DO UPDATE SET count = chat_usage.count + 1 RETURNING count""",
+        (rules.today_seoul(),),
+    ).fetchone()["count"]
+    return count <= limit
+
+
 @app.post("/api/chat")
 def chat(body: ChatIn, user: dict = Depends(current_user)):
+    if DAILY_CHAT_LIMIT:
+        with db.pool.connection() as conn:
+            allowed = use_quota(conn, DAILY_CHAT_LIMIT)
+        if not allowed:
+            raise HTTPException(429, "오늘의 데모 사용량을 모두 썼어요. 내일 다시 시도해 주세요.")
     try:
         return {"reply": agent.chat(user, body.message)}
     except anthropic.AuthenticationError:

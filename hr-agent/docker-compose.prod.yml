@@ -1,0 +1,31 @@
+# 공개 서버용 덮어쓰기. 사용법은 README의 "공개 서버에 배포" 참고
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+services:
+  db:
+    restart: unless-stopped
+
+  backend:
+    restart: unless-stopped
+    environment:
+      COOKIE_SECURE: "1"
+      DAILY_CHAT_LIMIT: ${DAILY_CHAT_LIMIT:-200}
+
+  frontend:
+    restart: unless-stopped
+    ports: !reset []  # 밖에서는 Caddy(HTTPS)로만 들어온다
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    # 주소만 주면 Let's Encrypt 인증서를 자동으로 발급·갱신한다
+    command: caddy reverse-proxy --from ${SITE_ADDRESS:?.env 파일에 SITE_ADDRESS를 넣어 주세요} --to frontend:80
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+    depends_on:
+      - frontend
+
+volumes:
+  caddy_data:

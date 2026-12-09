@@ -28,7 +28,7 @@ def _database():
 @pytest.fixture
 def conn(_database):
     with connect() as c:
-        c.execute("TRUNCATE departments, employees, leave_requests, policy_articles, sessions, chat_messages "
+        c.execute("TRUNCATE departments, employees, leave_requests, policy_articles, sessions, chat_messages, chat_usage "
                   "RESTART IDENTITY CASCADE")
         c.commit()
         yield c
