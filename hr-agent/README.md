@@ -22,6 +22,7 @@ docker compose up
 
 브라우저에서 <http://localhost:3000>을 엽니다. DB 마이그레이션과 가상 데이터 시드는 백엔드가 시작할 때 자동으로 실행됩니다.
 
+- 화면은 토스의 디자인(넓은 여백, 큰 제목, 회색 면, 둥근 모서리, 파란 강조색)을 참고했습니다.
 - 모델을 바꾸려면 `.env`의 `ANTHROPIC_MODEL`을 설정합니다. 기본값은 `claude-sonnet-5-5`입니다.
 - 데이터를 처음 상태로 되돌리려면 `docker compose down -v` 후 다시 `docker compose up`을 실행합니다.
 

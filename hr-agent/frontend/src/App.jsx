@@ -38,7 +38,7 @@ function Login({ onLogin }) {
 
   return (
     <main className="login">
-      <h1>HR 업무자동화 에이전트</h1>
+      <h1>HR 업무자동화 에이전트<br />로그인해 주세요</h1>
       <form onSubmit={submit}>
         <label>
           아이디
@@ -50,31 +50,28 @@ function Login({ onLogin }) {
           <input type="password" value={form.password} autoComplete="current-password" required
                  onChange={(e) => setForm({ ...form, password: e.target.value })} />
         </label>
-        <button>로그인</button>
         {error && <p className="error" role="alert">{error}</p>}
+        <button className="primary">로그인</button>
       </form>
 
       <h2>데모 계정</h2>
-      <p className="hint">모든 데이터는 가상 데이터입니다. 행의 "입력"을 누르면 아이디와 비밀번호가 채워집니다.</p>
-      <table>
-        <thead>
-          <tr><th>부서</th><th>이름</th><th>역할</th><th>아이디</th><th>비밀번호</th><th></th></tr>
-        </thead>
-        <tbody>
-          {accounts.map((a) => (
-            <tr key={a.login_id}>
-              <td>{a.department}</td><td>{a.name}</td><td>{ROLE[a.role]}</td>
-              <td><code>{a.login_id}</code></td><td><code>{a.password}</code></td>
-              <td>
-                <button type="button" className="link" aria-label={`${a.name} 계정 입력`}
-                        onClick={() => setForm({ login_id: a.login_id, password: a.password })}>
-                  입력
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <p className="hint">모두 가상 데이터예요. 계정을 누르면 아이디와 비밀번호가 채워져요.</p>
+      <ul className="accounts">
+        {accounts.map((a) => (
+          <li key={a.login_id}>
+            <button type="button" onClick={() => {
+              setForm({ login_id: a.login_id, password: a.password });
+              window.scrollTo({ top: 0, behavior: "smooth" }); // 채워진 입력란이 보이도록
+            }}>
+              <span>
+                <strong>{a.name}</strong>
+                <small>{a.department} · {ROLE[a.role]}</small>
+              </span>
+              <code>{a.login_id} / {a.password}</code>
+            </button>
+          </li>
+        ))}
+      </ul>
     </main>
   );
 }
@@ -124,8 +121,8 @@ function Chat({ user, refreshUser, onLogout }) {
     <main className="chat">
       <header>
         <div>
-          <strong>{user.name}</strong> · {user.department} · {ROLE[user.role]}
-          <span className="balance">잔여 연차 {user.balance.remaining}일 / 연간 {user.balance.annual}일</span>
+          <strong>{user.name}</strong>
+          <small>{user.department} · {ROLE[user.role]}</small>
         </div>
         <div>
           <button className="link" onClick={reset} disabled={busy}>새 대화</button>
@@ -133,10 +130,16 @@ function Chat({ user, refreshUser, onLogout }) {
         </div>
       </header>
 
+      <section className="balance" aria-label="연차 현황">
+        <small>남은 연차</small>
+        <strong>{user.balance.remaining}일</strong>
+        <small>연간 {user.balance.annual}일 중 {user.balance.used}일 사용</small>
+      </section>
+
       <div className="messages" aria-live="polite">
         {messages.length === 0 && (
           <div className="examples">
-            <p>이렇게 물어보세요.</p>
+            <p>이렇게 물어보세요</p>
             {examples.map((x) => (
               <button key={x} className="chip" onClick={() => setInput(x)}>{x}</button>
             ))}
@@ -152,7 +155,7 @@ function Chat({ user, refreshUser, onLogout }) {
       <form onSubmit={send}>
         <input value={input} onChange={(e) => setInput(e.target.value)} maxLength={2000}
                placeholder="메시지를 입력하세요" aria-label="메시지" autoFocus />
-        <button disabled={busy || !input.trim()}>보내기</button>
+        <button className="primary" disabled={busy || !input.trim()}>보내기</button>
       </form>
     </main>
   );
