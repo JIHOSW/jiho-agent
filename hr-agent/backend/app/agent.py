@@ -10,6 +10,7 @@ from datetime import date, timedelta
 from typing import Callable
 
 import anthropic
+from sqlalchemy.exc import DataError
 
 from . import services
 from .db import SessionLocal
@@ -18,7 +19,7 @@ from .services import Actor, RuleError, fmt, today_kst
 MODEL = os.environ.get("ANTHROPIC_MODEL") or "claude-sonnet-5-5"
 # 비워 두면 effort를 보내지 않는다 (effort를 지원하지 않는 모델로 바꿀 때)
 EFFORT = os.environ.get("ANTHROPIC_EFFORT", "medium")
-MAX_STEPS = 8
+MAX_STEPS = 6
 
 
 @dataclass(frozen=True)
@@ -125,8 +126,9 @@ def run_tool(actor: Actor, name: str, args: dict | None) -> tuple[dict | list, b
             return tool.handler(db, actor, args or {}), False
     except RuleError as e:
         return {"error": str(e)}, True
-    except (KeyError, ValueError, TypeError) as e:
-        return {"error": f"도구 입력이 올바르지 않습니다: {e}"}, True
+    except (KeyError, ValueError, TypeError, AttributeError, DataError) as e:
+        # 모델이 틀린 타입이나 범위를 벗어난 값을 보내도 대화가 500으로 끊기지 않게 한다
+        return {"error": f"도구 입력이 올바르지 않습니다: {type(e).__name__}"}, True
 
 
 def system_prompt(actor: Actor, department: str, today: date) -> str:
@@ -168,7 +170,7 @@ def chat(actor: Actor, department: str, history: list[dict], client=None) -> dic
     for _ in range(MAX_STEPS):
         response = client.messages.create(
             model=MODEL,
-            max_tokens=8000,
+            max_tokens=4000,
             system=system_prompt(actor, department, today_kst()),
             tools=tool_specs(actor.role),
             messages=messages,

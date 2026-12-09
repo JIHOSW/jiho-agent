@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 상태 | 초안 v0.1 (2026-12-09) · **검토 대기**. 승인 전에는 구현하지 않는다 |
+| 문서 상태 | v0.2 (2026-12-09) · **승인됨**. E1은 SQLAlchemy + Alembic으로 결정, E2~E4는 제안대로 구현 |
 | 전제 | [PRD](PRD.md)의 D1~D9 승인됨 |
 
 ## 1. ERD
@@ -93,7 +93,7 @@ erDiagram
 - `CHECK (days > 0)`
 - `CHECK (status IN ('PENDING','APPROVED','REJECTED'))`
 - 상태와 결재 정보의 일관성:
-  `CHECK ((status = 'PENDING') = (decided_by IS NULL AND decided_at IS NULL))`
+  대기 중이면 `decided_by`·`decided_at`이 모두 NULL, 처리됐으면 둘 다 NOT NULL
 - 반려 사유 필수: `CHECK (status <> 'REJECTED' OR reject_reason IS NOT NULL)`
 - **일정 중복 방지 (배타 제약)**:
   ```sql
@@ -104,14 +104,14 @@ erDiagram
   ```
   같은 직원의 대기·승인 신청끼리 날짜가 하루라도 겹치면 INSERT가 실패한다. 동시에 두 번 신청해도 한 건만 들어간다. `btree_gist` 확장이 필요하다(Postgres 기본 포함, Neon 지원).
 - 인덱스
-  - `(user_id, created_at DESC)` — 내 신청 목록
+  - `(user_id, start_date DESC)` — 내 신청 목록
   - `(created_at) WHERE status = 'PENDING'` — 관리자 대기 목록(부분 인덱스)
   - 배타 제약이 만드는 GiST 인덱스 — 중복 검사
 
 ### policy_articles
 - `article_no` UNIQUE
-- 검색(D2): `pg_trgm` 확장. `title || ' ' || keywords || ' ' || content`에 GIN trigram 인덱스를 걸고 `word_similarity`로 순위를 매긴다. 임계값 아래면 "결과 없음"을 돌려준다.
-- 조항이 10개라 인덱스의 성능 이득은 없다. 학습과 `EXPLAIN` 비교용이다.
+- 검색(D2): `pg_trgm` 확장. 질문의 단어마다 `word_similarity(단어, title || ' ' || keywords || ' ' || content)`를 구해 합으로 순위를 매긴다. 임계값 아래면 "결과 없음"을 돌려준다.
+- 구현하면서 바꾼 점: GIN trigram 인덱스는 만들지 않는다. 전체 조항의 점수를 계산하는 쿼리에는 쓰이지 않기 때문이다.
 
 ### 공통
 - PK는 `bigint GENERATED ALWAYS AS IDENTITY`, 시각은 `timestamptz`.

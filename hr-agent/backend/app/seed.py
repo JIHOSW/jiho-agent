@@ -5,7 +5,7 @@
 from datetime import date, datetime, timedelta
 
 import bcrypt
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -121,6 +121,8 @@ def _demo_requests(today: date) -> list[dict]:
 
 def seed(db: Session, today: date | None = None) -> None:
     today = today or today_kst()
+    # 서버 두 대가 동시에 시작해도 시드는 한 번에 하나만 돈다 (트랜잭션이 끝나면 풀린다)
+    db.execute(text("SELECT pg_advisory_xact_lock(20261209)"))
 
     db.execute(insert(Department).values([{"name": n} for n in DEPARTMENTS])
                .on_conflict_do_nothing(index_elements=["name"]))

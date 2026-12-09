@@ -98,8 +98,8 @@ STATEMENTS = [
         ) WHERE (status IN ('PENDING', 'APPROVED'))
     )
     """,
-    # 내 신청 목록
-    "CREATE INDEX leave_requests_user_created_idx ON leave_requests (user_id, created_at DESC)",
+    # 내 신청 목록: user_id로 찾아 start_date 내림차순으로 읽는다
+    "CREATE INDEX leave_requests_user_start_idx ON leave_requests (user_id, start_date DESC)",
     # 부분 인덱스: 관리자 대기 목록은 PENDING 행만 본다
     """
     CREATE INDEX leave_requests_pending_idx
@@ -114,10 +114,8 @@ STATEMENTS = [
         keywords   text NOT NULL DEFAULT ''
     )
     """,
-    """
-    CREATE INDEX policy_articles_trgm_idx ON policy_articles
-        USING gin ((title || ' ' || keywords || ' ' || content) gin_trgm_ops)
-    """,
+    # 규정 검색은 word_similarity() 점수로 전체 조항의 순위를 매긴다. GIN trigram 인덱스는
+    # %, <% 같은 연산자 필터에만 쓰이므로 이 쿼리에는 도움이 되지 않아 만들지 않는다.
 ]
 
 

@@ -167,7 +167,7 @@ def create_leave_request(
             db.flush()
         except IntegrityError as e:
             # 위 조회와 INSERT 사이에 같은 직원의 다른 신청이 먼저 들어온 경우
-            if "leave_requests_no_overlap" in str(e.orig):
+            if e.orig.diag.constraint_name == "leave_requests_no_overlap":
                 raise RuleError("방금 접수된 다른 신청과 날짜가 겹칩니다.") from e
             raise
         return {
