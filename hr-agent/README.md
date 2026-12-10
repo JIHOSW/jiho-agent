@@ -257,6 +257,13 @@ docker compose exec backend pytest
 
 공개 배포에서는 데모 비밀번호가 노출돼 있으므로 Anthropic Console에서 월 사용 한도를 걸어 두는 것을 권합니다.
 
+## 사용자 행동 분석 (선택)
+
+[Microsoft Clarity](https://clarity.microsoft.com)로 클릭·스크롤 히트맵과 세션 녹화를 볼 수 있습니다. 기본값은 꺼짐이며, `.env`에 `CLARITY_PROJECT_ID`를 넣고 `docker compose up --build`로 다시 빌드하면 켜집니다. Render에서는 같은 이름의 환경 변수를 넣고 다시 배포합니다.
+
+- 프로젝트 ID는 비밀 값이 아닙니다(브라우저에 내려가는 스크립트 주소에 들어갑니다).
+- 채팅 말풍선과 카드의 글자는 `data-clarity-mask`로 가려서 녹화합니다. 입력란은 Clarity가 기본으로 가립니다.
+
 ## 폴더 구조
 
 ```

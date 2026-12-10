@@ -195,7 +195,7 @@ function Chat({ user, onLogout }) {
         </button>
       </header>
 
-      <main className="messages" aria-live="polite">
+      <main className="messages" aria-live="polite" data-clarity-mask="true">
         {messages.length === 0 && (
           <div className="empty">
             <h2>

@@ -5,6 +5,9 @@ WORKDIR /web
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ .
+# 프로젝트 ID는 비밀 값이 아니다. 비어 있으면 Clarity를 넣지 않는다.
+ARG CLARITY_PROJECT_ID=
+ENV VITE_CLARITY_ID=$CLARITY_PROJECT_ID
 RUN npm run build
 
 FROM python:3.13-slim

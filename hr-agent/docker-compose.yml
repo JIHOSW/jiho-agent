@@ -33,7 +33,10 @@ services:
       retries: 30
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        CLARITY_PROJECT_ID: ${CLARITY_PROJECT_ID:-}
     ports:
       - "${WEB_PORT:-3000}:80"
     depends_on:
