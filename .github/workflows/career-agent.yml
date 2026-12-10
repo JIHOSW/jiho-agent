@@ -1,0 +1,140 @@
+name: 지원서 에이전트 (웹 실행)
+
+# 웹 페이지(career-web → /agent/)가 공고 URL을 넣어 이 워크플로를 실행한다.
+# 필요한 저장소 비밀 값: ANTHROPIC_API_KEY 또는 CLAUDE_CODE_OAUTH_TOKEN, 그리고 RESULT_PASSWORD(결과 묶음 암호)
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 공고 URL (여러 개면 공백이나 줄바꿈으로 구분, 최대 6개)
+        required: true
+        type: string
+      note:
+        description: 추가 요청 (선택)
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: career-agent
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: 저장소 받기
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false   # 에이전트 단계에는 저장소 쓰기 권한을 주지 않는다
+
+      - name: 입력 확인
+        env:
+          URLS: ${{ inputs.urls }}
+        run: |
+          set -euo pipefail
+          : > "$RUNNER_TEMP/urls.txt"
+          for u in $URLS; do
+            if ! printf '%s' "$u" | grep -Eq '^https?://[A-Za-z0-9._~:/?#@!$&()*+,;=%-]+$'; then
+              echo "::error::URL 형식이 아닙니다: 입력을 확인해 주세요"; exit 1
+            fi
+            printf '%s\n' "$u" >> "$RUNNER_TEMP/urls.txt"
+          done
+          n=$(wc -l < "$RUNNER_TEMP/urls.txt")
+          [ "$n" -ge 1 ] && [ "$n" -le 6 ] || { echo "::error::URL은 1~6개만 넣을 수 있습니다 (받은 수: $n)"; exit 1; }
+          echo "공고 $n개"
+
+      - name: 환경 준비
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk p7zip-full poppler-utils
+          npm install -g --silent @anthropic-ai/claude-code playwright
+          npx --yes playwright install --with-deps chromium
+          echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
+          claude --version
+
+      - name: 에이전트 실행
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          NOTE: ${{ inputs.note }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -uo pipefail
+          [ -n "${ANTHROPIC_API_KEY:-}" ] || unset ANTHROPIC_API_KEY
+          [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] || unset CLAUDE_CODE_OAUTH_TOKEN
+          if [ -z "${ANTHROPIC_API_KEY:-}${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
+            echo "::error::저장소 비밀 값 ANTHROPIC_API_KEY 또는 CLAUDE_CODE_OAUTH_TOKEN이 없습니다 (Settings → Secrets and variables → Actions)"; exit 1
+          fi
+          PROMPT="먼저 .claude/skills/jiho-career-agent/SKILL.md 와 .claude/skills/jiho-career-agent/references/web-run.md 를 읽고, 그 절차와 웹 실행 모드 규칙을 그대로 따라 아래 채용공고의 지원서를 만든다. RUN_ID는 ${RUN_ID} 이다.
+
+          공고 URL:
+          $(cat "$RUNNER_TEMP/urls.txt")
+
+          사용자의 추가 요청(없으면 비어 있음): ${NOTE:-}"
+          # 실행 로그는 공개 저장소에서 누구나 볼 수 있으므로 에이전트의 출력은 화면에 찍지 않고 파일로만 남긴다
+          claude -p "$PROMPT" --permission-mode bypassPermissions --max-turns 500 \
+            > "$RUNNER_TEMP/agent-output.md" 2> "$RUNNER_TEMP/agent-error.log"
+          code=$?
+          echo "에이전트 종료 코드: $code"
+          ls applications 2>/dev/null | wc -l | xargs echo "만든 지원서 폴더 수:"
+          exit $code
+
+      - name: 포트폴리오 게시
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git add -A apply
+          if git diff --cached --quiet; then echo "게시할 포트폴리오가 없습니다"; exit 0; fi
+          # 공개되는 파일에 전화번호·메일 주소가 없는지 한 번 더 본다
+          bad=0
+          while IFS= read -r f; do
+            [ -f "$f" ] || continue
+            n=$(sed -E 's/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+//g' "$f" | grep -cE '01[016789][- ]?[0-9]{3,4}[- ]?[0-9]{4}|[A-Za-z0-9._]+@(gmail|naver|daum)' || true)
+            [ "$n" = 0 ] || { echo "::error::개인정보 의심 ${n}건이 있어 게시하지 않습니다"; bad=1; }
+          done < <(git diff --cached --name-only)
+          [ "$bad" = 0 ] || exit 1
+          git -c user.name="jiho-career-agent" -c user.email="actions@users.noreply.github.com" \
+            commit -q -m "지원서 에이전트 웹 실행 ${GITHUB_RUN_ID}: 포트폴리오 게시"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q "$remote" main
+          git -c user.name="jiho-career-agent" -c user.email="actions@users.noreply.github.com" rebase -q --autostash FETCH_HEAD
+          git push -q "$remote" HEAD:main
+          # GITHUB_TOKEN으로 한 푸시는 배포 워크플로를 깨우지 않으므로 직접 실행한다
+          gh workflow run pages.yml --ref main
+          {
+            echo "### 게시한 포트폴리오"
+            git diff --name-only HEAD~1 HEAD | sed -n 's#^apply/\([^/_][^/]*\)/index.html$#- https://jihosw.github.io/jiho-agent/apply/\1/#p'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 결과 묶기
+        id: pack
+        if: always()
+        env:
+          RESULT_PASSWORD: ${{ secrets.RESULT_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RESULT_PASSWORD:-}" ]; then
+            echo "::error::저장소 비밀 값 RESULT_PASSWORD가 없어 자기소개서 묶음을 올리지 않습니다 (공개 저장소의 결과 파일은 누구나 받을 수 있어 암호가 필요합니다)"; exit 1
+          fi
+          out="$RUNNER_TEMP/result"; mkdir -p "$out"
+          [ -d applications ] && cp -a applications/. "$out/" || true
+          cp "$RUNNER_TEMP/agent-output.md" "$RUNNER_TEMP/agent-error.log" "$out/" 2>/dev/null || true
+          (cd "$out" && 7z a -tzip -mem=AES256 -p"$RESULT_PASSWORD" "$RUNNER_TEMP/career-result.zip" . > /dev/null)
+          ls -la "$RUNNER_TEMP/career-result.zip" | awk '{print "결과 묶음 크기:", $5}'
+
+      - name: 결과 올리기
+        if: always() && steps.pack.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: career-result-${{ github.run_id }}
+          path: ${{ runner.temp }}/career-result.zip
+          retention-days: 14
+          if-no-files-found: warn
