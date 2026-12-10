@@ -1,0 +1,4 @@
+.env
+.venv/
+dist/
+.pytest_cache/
