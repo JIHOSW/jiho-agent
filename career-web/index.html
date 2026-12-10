@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지원서 에이전트</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202e;--sub:#5b6676;--line:#dfe4ea;--acc:#1d6f5f;--acc-ink:#fff;--warn:#a15c00;--bad:#b3261e;--ok:#1d6f5f;--soft:#eef4f2}
+@media (prefers-color-scheme:dark){:root{--bg:#11151b;--card:#1a2029;--ink:#e8ecf1;--sub:#9aa6b5;--line:#2c3541;--acc:#58c2ab;--acc-ink:#0c1512;--warn:#e0a44a;--bad:#ff8a80;--ok:#58c2ab;--soft:#1f2a2a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+main{max-width:860px;margin:0 auto;padding:32px 16px 72px}
+h1{font-size:1.75rem;line-height:1.3;margin:0 0 6px}
+h2{font-size:1.1rem;margin:0 0 12px}
+p{margin:0 0 10px}.sub{color:var(--sub)}.small{font-size:.875rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:16px}
+label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 6px}
+textarea,input[type=text],input[type=password]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:92px;resize:vertical}
+textarea:focus,input:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:11px 18px;background:var(--acc);color:var(--acc-ink);cursor:pointer}
+button[disabled]{opacity:.5;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+a{color:var(--acc)}
+ol.how{margin:0;padding-left:20px}ol.how li{margin:4px 0}
+ul.steps{list-style:none;margin:12px 0 0;padding:0}
+ul.steps li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+ul.steps li:first-child{border-top:0}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
+.s-run .dot{background:var(--warn);animation:pulse 1.2s infinite}.s-ok .dot{background:var(--ok)}.s-bad .dot{background:var(--bad)}.s-skip{color:var(--sub)}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.s-run .dot{animation:none}}
+.msg{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--soft)}
+.msg.bad{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:10px}
+.card h3{margin:0 0 4px;font-size:1rem}.card .links{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;padding:7px 6px;border-top:1px solid var(--line)}th{color:var(--sub);font-weight:600;border-top:0}
+.scroll{overflow-x:auto}
+details summary{cursor:pointer;font-weight:600}
+code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:.88em}
+</style>
+</head>
+<body>
+<main>
+<h1>지원서 에이전트</h1>
+<p class="sub">채용공고 주소를 넣으면 기업 조사, 자기소개서, 슬라이드 포트폴리오, 웹사이트 포트폴리오를 만듭니다.</p>
+
+<section aria-labelledby="h-run">
+<h2 id="h-run">공고로 지원서 만들기</h2>
+<form id="form">
+<label for="urls">공고 주소 <span class="sub small">(여러 개면 줄을 바꿔 최대 6개)</span></label>
+<textarea id="urls" placeholder="https://www.jobkorea.co.kr/Recruit/GI_Read/…" required></textarea>
+<label for="note">추가 요청 <span class="sub small">(선택)</span></label>
+<input type="text" id="note" maxlength="300" placeholder="예: 해커톤을 강조해서 써 줘">
+<label for="token">GitHub 토큰 <span class="sub small">(이 브라우저에만 저장됩니다)</span></label>
+<input type="password" id="token" autocomplete="off" placeholder="github_pat_…">
+<div class="row">
+<button type="submit" id="go">실행</button>
+<button type="button" class="ghost" id="forget">토큰 지우기</button>
+</div>
+</form>
+<div id="status" aria-live="polite"></div>
+<div id="result"></div>
+</section>
+
+<section aria-labelledby="h-how">
+<h2 id="h-how">에이전트가 하는 일</h2>
+<ol class="how">
+<li>공고 본문을 읽고 업무, 자격 요건, 우대 사항을 옮겨 적습니다.</li>
+<li>회사를 검색과 홈페이지로 조사하고 출처를 남깁니다.</li>
+<li>확인된 경력 사실과 공고 요건을 근거 번호로 연결합니다.</li>
+<li>자기소개서를 쓰고 채용 담당자 관점에서 다시 고칩니다.</li>
+<li>문장을 윤문하고 숫자와 고유명사가 바뀌지 않았는지 대조합니다.</li>
+<li>회사에 맞춘 슬라이드와 웹사이트 포트폴리오를 만들고 화면을 검사합니다.</li>
+<li>포트폴리오를 공개 주소로 게시합니다.</li>
+<li>자기소개서와 보고서는 암호가 걸린 묶음으로 남깁니다.</li>
+</ol>
+<p class="sub small" style="margin-top:10px">한 공고에 보통 15~30분이 걸립니다. 창을 닫아도 실행은 계속되고, 다시 열면 이어서 보입니다.</p>
+</section>
+
+<section aria-labelledby="h-runs">
+<h2 id="h-runs">최근 실행</h2>
+<div class="scroll"><table><thead><tr><th>시작</th><th>상태</th><th>기록</th></tr></thead><tbody id="runs"><tr><td colspan="3" class="sub">불러오는 중</td></tr></tbody></table></div>
+</section>
+
+<section aria-labelledby="h-list">
+<h2 id="h-list">만든 포트폴리오 <span class="sub small" id="count"></span></h2>
+<div class="scroll"><table><thead><tr><th>이름</th><th>슬라이드</th><th>사이트</th></tr></thead><tbody id="list"><tr><td colspan="3" class="sub">불러오는 중</td></tr></tbody></table></div>
+</section>
+
+<section aria-labelledby="h-setup">
+<h2 id="h-setup">처음 한 번 설정</h2>
+<details><summary>설정 방법 보기</summary>
+<ol class="how" style="margin-top:10px">
+<li>저장소 <b>Settings → Secrets and variables → Actions</b>에 비밀 값을 넣습니다.
+<ul><li><code>ANTHROPIC_API_KEY</code> 또는 <code>CLAUDE_CODE_OAUTH_TOKEN</code>: 에이전트를 돌릴 Claude 인증</li>
+<li><code>RESULT_PASSWORD</code>: 자기소개서 묶음을 열 때 쓸 암호</li></ul></li>
+<li>GitHub <b>Settings → Developer settings → Fine-grained tokens</b>에서 이 저장소만 고르고 <b>Actions: Read and write</b> 권한의 토큰을 만들어 위 칸에 넣습니다.</li>
+<li>결과 묶음은 실행 기록 화면 아래 <b>Artifacts</b>에서 받습니다. AES 암호 zip이라 반디집이나 7-Zip으로 엽니다.</li>
+</ol></details>
+</section>
+</main>
+<script>
+"use strict";
+const REPO = "JIHOSW/jiho-agent", WF = "career-agent.yml", API = "https://api.github.com/repos/" + REPO;
+const SITE = "https://jihosw.github.io/jiho-agent/apply/";
+const $ = id => document.getElementById(id);
+const store = { get(k){ try { return localStorage.getItem(k) || ""; } catch { return ""; } }, set(k,v){ try { v ? localStorage.setItem(k,v) : localStorage.removeItem(k); } catch {} } };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => /^https?:\/\//.test(String(u)) ? esc(u) : "#";
+const when = t => new Date(t).toLocaleString("ko-KR", {month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let timer = 0;
+
+async function gh(path, opt = {}) {
+  const h = { Accept: opt.raw ? "application/vnd.github.raw+json" : "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+  const t = $("token").value.trim(); if (t) h.Authorization = "Bearer " + t;
+  const r = await fetch(API + path, { method: opt.method || "GET", headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined, cache: "no-store" });
+  if (!r.ok) { const e = new Error(({401:"토큰이 맞지 않습니다.",403:"권한이 없거나 요청 한도를 넘었습니다.",404:"찾지 못했습니다.",422:"입력을 받아들이지 않았습니다."})[r.status] || ("요청 실패 " + r.status)); e.status = r.status; throw e; }
+  return r.status === 204 ? null : (opt.raw ? r.text() : r.json());
+}
+function say(html, bad) { $("status").innerHTML = '<div class="msg' + (bad ? " bad" : "") + '">' + html + "</div>"; }
+function parseUrls(text) {
+  const list = text.split(/\s+/).filter(Boolean);
+  if (!list.length) throw new Error("공고 주소를 넣어 주세요.");
+  if (list.length > 6) throw new Error("한 번에 6개까지만 넣을 수 있습니다.");
+  for (const u of list) if (!/^https?:\/\/[A-Za-z0-9._~:\/?#@!$&()*+,;=%-]+$/.test(u)) throw new Error("주소 형식이 아닙니다: " + u);
+  return list;
+}
+const STATE = { queued:["s-skip","대기"], in_progress:["s-run","진행 중"], success:["s-ok","완료"], failure:["s-bad","실패"], cancelled:["s-bad","취소"], skipped:["s-skip","건너뜀"] };
+const HIDE = /^(Set up job|Complete job|Post )/;
+function drawSteps(run, job) {
+  const steps = (job?.steps || []).filter(s => !HIDE.test(s.name));
+  const mins = Math.max(0, Math.round((Date.now() - new Date(run.run_started_at || run.created_at)) / 60000));
+  let h = '<div class="msg">' + (run.status === "completed" ? "실행이 끝났습니다." : "실행 중입니다. " + mins + "분 지났습니다.") +
+    ' <a href="' + safeUrl(run.html_url) + '" target="_blank" rel="noopener">실행 기록 열기</a></div><ul class="steps">';
+  for (const s of steps) { const [cls, word] = STATE[s.conclusion || s.status] || ["s-skip", s.status]; h += '<li class="' + cls + '"><span class="dot"></span><span>' + esc(s.name) + '</span><span class="sub small">' + word + "</span></li>"; }
+  $("status").innerHTML = h + "</ul>";
+}
+async function showResult(run) {
+  let h = "";
+  try {
+    const data = JSON.parse(await gh("/contents/apply/_runs/" + run.id + ".json?ref=main", { raw: true }));
+    for (const it of data.items || []) {
+      const ok = it.status === "done" && /^[a-z0-9-]+$/.test(it.slug || "");
+      h += '<div class="card"><h3>' + esc(it.company) + " · " + esc(it.role) + '</h3><div class="sub small">마감 ' + esc(it.deadline || "확인 못 함") + "</div>" +
+        (ok ? '<div class="links"><a href="' + SITE + it.slug + '/" target="_blank" rel="noopener">슬라이드</a><a href="' + SITE + it.slug + '/site/" target="_blank" rel="noopener">사이트</a></div>'
+            : '<div class="small" style="color:var(--bad)">만들지 못했습니다: ' + esc(it.reason || "이유 없음") + "</div>") + "</div>";
+    }
+  } catch { h += '<div class="msg">결과 요약 파일을 찾지 못했습니다. 실행 기록에서 확인해 주세요.</div>'; }
+  h += '<div class="msg">자기소개서와 보고서는 <a href="' + safeUrl(run.html_url) + '#artifacts" target="_blank" rel="noopener">실행 기록의 Artifacts</a>에서 받고, 설정한 암호로 엽니다. 포트폴리오 주소는 게시 뒤 1~2분이 지나야 열립니다.</div>';
+  $("result").innerHTML = h;
+}
+async function watch(id) {
+  clearTimeout(timer); store.set("career.run", String(id)); $("go").disabled = true;
+  try {
+    const run = await gh("/actions/runs/" + id);
+    const jobs = await gh("/actions/runs/" + id + "/jobs");
+    drawSteps(run, jobs.jobs?.[0]);
+    if (run.status === "completed") { store.set("career.run", ""); $("go").disabled = false; await showResult(run); loadRuns(); loadList(); return; }
+  } catch (e) { say("상태를 불러오지 못했습니다. " + esc(e.message) + " 잠시 뒤 다시 확인합니다.", true); }
+  timer = setTimeout(() => watch(id), 10000);
+}
+async function start(ev) {
+  ev.preventDefault(); $("result").innerHTML = "";
+  let urls; try { urls = parseUrls($("urls").value); } catch (e) { return say(esc(e.message), true); }
+  if (!$("token").value.trim()) return say("GitHub 토큰을 넣어 주세요. 아래 '처음 한 번 설정'에 만드는 방법이 있습니다.", true);
+  store.set("career.token", $("token").value.trim()); $("go").disabled = true; say("실행을 요청하는 중입니다.");
+  const t0 = Date.now() - 15000;
+  try {
+    await gh("/actions/workflows/" + WF + "/dispatches", { method: "POST", body: { ref: "main", inputs: { urls: urls.join("\n"), note: $("note").value.trim() } } });
+    for (let i = 0; i < 12; i++) {   // 실행 번호는 요청 응답에 없어서 목록에서 방금 만든 것을 찾는다
+      await sleep(i ? 4000 : 2500);
+      const r = await gh("/actions/workflows/" + WF + "/runs?event=workflow_dispatch&per_page=5");
+      const run = (r.workflow_runs || []).find(x => new Date(x.created_at).getTime() >= t0);
+      if (run) return watch(run.id);
+    }
+    say("실행은 요청했지만 기록을 찾지 못했습니다. 아래 '최근 실행'을 확인해 주세요.", true); loadRuns();
+  } catch (e) { say("실행하지 못했습니다. " + esc(e.message), true); }
+  $("go").disabled = false;
+}
+async function loadRuns() {
+  try {
+    const r = await gh("/actions/workflows/" + WF + "/runs?per_page=8");
+    const rows = (r.workflow_runs || []).map(x => { const [, word] = STATE[x.conclusion || x.status] || ["", x.status];
+      return "<tr><td>" + esc(when(x.created_at)) + "</td><td>" + esc(word) + '</td><td><a href="' + safeUrl(x.html_url) + '" target="_blank" rel="noopener">열기</a></td></tr>'; });
+    $("runs").innerHTML = rows.join("") || '<tr><td colspan="3" class="sub">아직 실행한 적이 없습니다.</td></tr>';
+  } catch (e) { $("runs").innerHTML = '<tr><td colspan="3" class="sub">불러오지 못했습니다. ' + esc(e.message) + "</td></tr>"; }
+}
+async function loadList() {
+  try {
+    const dirs = (await gh("/contents/apply?ref=main")).filter(x => x.type === "dir" && /^[a-z0-9-]+$/.test(x.name));
+    $("count").textContent = dirs.length + "개";
+    $("list").innerHTML = dirs.map(d => "<tr><td>" + esc(d.name) + '</td><td><a href="' + SITE + d.name + '/" target="_blank" rel="noopener">열기</a></td><td><a href="' + SITE + d.name + '/site/" target="_blank" rel="noopener">열기</a></td></tr>').join("");
+  } catch (e) { $("list").innerHTML = '<tr><td colspan="3" class="sub">불러오지 못했습니다. ' + esc(e.message) + "</td></tr>"; }
+}
+$("token").value = store.get("career.token");
+$("form").addEventListener("submit", start);
+$("forget").addEventListener("click", () => { store.set("career.token", ""); $("token").value = ""; say("토큰을 지웠습니다."); });
+loadRuns(); loadList();
+if (/^\d+$/.test(store.get("career.run"))) watch(store.get("career.run"));
+</script>
+</body>
+</html>
