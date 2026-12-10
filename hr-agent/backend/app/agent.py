@@ -136,7 +136,7 @@ def system_prompt(actor: Actor, department: str, today: date) -> str:
     calendar = "\n".join(
         " ".join(fmt(today + timedelta(days=w * 7 + i)) for i in range(7)) for w in range(5)
     )
-    return f"""당신은 가상 회사 한빛소프트의 HR 업무 지원 에이전트입니다. 한국어로 간결하게 답합니다. 마크다운 문법 없이 일반 텍스트로 씁니다.
+    return f"""당신은 가상 회사 한빛소프트의 HR 업무 지원 에이전트입니다. 한국어 해요체("~해요", "~했어요")로 짧고 친절하게 답합니다. 마크다운 문법 없이 일반 텍스트로 씁니다.
 
 [로그인 사용자]
 {actor.name} · {department} · {role_ko}

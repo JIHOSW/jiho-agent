@@ -9,8 +9,8 @@ const CARD_TITLE = {
   create_leave_request: '연차 신청서',
   list_my_leave_requests: '내 신청 내역',
   list_pending_requests: '대기 중인 신청',
-  approve_leave_request: '승인 완료',
-  reject_leave_request: '반려 완료',
+  approve_leave_request: '승인했어요',
+  reject_leave_request: '반려했어요',
 }
 
 async function api(path, body) {
@@ -22,11 +22,11 @@ async function api(path, body) {
   try {
     res = await fetch('/api' + path, options)
   } catch {
-    throw new Error('서버에 연결하지 못했습니다.')
+    throw new Error('서버에 연결하지 못했어요. 잠시 뒤에 다시 시도해 주세요.')
   }
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
-    const error = new Error(typeof data.detail === 'string' ? data.detail : '요청을 처리하지 못했습니다.')
+    const error = new Error(typeof data.detail === 'string' ? data.detail : '요청을 처리하지 못했어요.')
     error.status = res.status
     throw error
   }
@@ -40,7 +40,7 @@ export default function App() {
     api('/me').then(setUser, () => setUser(null))
   }, [])
 
-  if (user === undefined) return <p className="loading">불러오는 중…</p>
+  if (user === undefined) return <p className="loading">불러오고 있어요</p>
   if (!user) return <Login onLogin={setUser} />
   return <Chat user={user} onLogout={() => setUser(null)} />
 }
@@ -51,6 +51,7 @@ function Login({ onLogin }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [accounts, setAccounts] = useState([])
+  const submitButton = useRef(null)
 
   useEffect(() => {
     api('/demo-accounts').then(setAccounts, () => {})
@@ -70,8 +71,12 @@ function Login({ onLogin }) {
 
   return (
     <main className="login">
-      <h1>HR 업무자동화 에이전트</h1>
-      <p className="sub">채팅으로 연차를 신청·승인하고 사내 규정을 물어보세요. 모든 데이터는 가상입니다.</p>
+      <h1>
+        HR 에이전트에
+        <br />
+        로그인해 주세요
+      </h1>
+      <p className="sub">연차 신청과 승인, 사내 규정 질문을 채팅으로 해요. 모든 데이터는 가상이에요.</p>
 
       <form onSubmit={submit}>
         <label>
@@ -88,64 +93,50 @@ function Login({ onLogin }) {
             required
           />
         </label>
-        <button type="submit" disabled={busy}>
-          {busy ? '로그인 중…' : '로그인'}
-        </button>
         <p className="error" role="alert">
           {error}
         </p>
+        <button type="submit" className="primary" disabled={busy} ref={submitButton}>
+          {busy ? '로그인하고 있어요' : '로그인'}
+        </button>
       </form>
 
       {accounts.length > 0 && (
         <section aria-labelledby="demo-title">
           <h2 id="demo-title">데모 계정</h2>
-          <p className="hint">행의 "입력"을 누르면 아이디와 비밀번호가 채워집니다.</p>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>역할</th>
-                  <th>부서</th>
-                  <th>이름</th>
-                  <th>아이디</th>
-                  <th>비밀번호</th>
-                  <th>비고</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {accounts.map((a) => (
-                  <tr key={a.login_id}>
-                    <td>
-                      <span className={'badge ' + a.role}>{ROLE[a.role]}</span>
-                    </td>
-                    <td>{a.department}</td>
-                    <td>{a.name}</td>
-                    <td>
-                      <code>{a.login_id}</code>
-                    </td>
-                    <td>
-                      <code>{a.password}</code>
-                    </td>
-                    <td className="note">{a.note}</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="small"
-                        aria-label={`${a.name} 계정 입력`}
-                        onClick={() => {
-                          setLoginId(a.login_id)
-                          setPassword(a.password)
-                        }}
-                      >
-                        입력
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <p className="hint">계정을 누르면 아이디와 비밀번호가 채워져요.</p>
+          <ul className="rows">
+            {accounts.map((a) => (
+              <li key={a.login_id}>
+                <button
+                  type="button"
+                  className="account"
+                  aria-label={`${a.name} 계정 입력`}
+                  onClick={() => {
+                    setLoginId(a.login_id)
+                    setPassword(a.password)
+                    submitButton.current?.focus()
+                  }}
+                >
+                  <span className={'avatar ' + a.role} aria-hidden="true">
+                    {a.name[0]}
+                  </span>
+                  <span className="grow">
+                    <span className="row-title">
+                      {a.name} <span className={'badge ' + a.role}>{ROLE[a.role]}</span>
+                    </span>
+                    <span className="row-sub">
+                      {a.department} · {a.login_id} / {a.password}
+                      {a.note && ` · ${a.note}`}
+                    </span>
+                  </span>
+                  <span className="chevron" aria-hidden="true">
+                    ›
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </main>
@@ -193,24 +184,31 @@ function Chat({ user, onLogout }) {
   return (
     <div className="chat">
       <header>
-        <strong>HR 에이전트</strong>
-        <span className="who">
-          {user.name} · {user.department} · <span className={'badge ' + user.role}>{ROLE[user.role]}</span>
-        </span>
-        <button type="button" className="small" onClick={logout}>
+        <div>
+          <strong>HR 에이전트</strong>
+          <p className="who">
+            {user.name} · {user.department} · {ROLE[user.role]}
+          </p>
+        </div>
+        <button type="button" className="text" onClick={logout}>
           로그아웃
         </button>
       </header>
 
       <main className="messages" aria-live="polite">
         {messages.length === 0 && (
-          <p className="empty">
-            {user.role === 'MANAGER'
-              ? `${user.department}의 대기 중인 연차 신청을 조회하고 승인·반려할 수 있습니다.`
-              : '연차를 신청하거나 잔여 연차, 사내 규정을 물어볼 수 있습니다.'}
-            <br />
-            아래 예시를 눌러 시작해 보세요.
-          </p>
+          <div className="empty">
+            <h2>
+              {user.name}님,
+              <br />
+              무엇을 도와드릴까요?
+            </h2>
+            <p>
+              {user.role === 'MANAGER'
+                ? `${user.department}의 대기 중인 연차 신청을 보고 승인하거나 반려할 수 있어요.`
+                : '연차를 신청하거나 남은 연차, 사내 규정을 물어볼 수 있어요.'}
+            </p>
+          </div>
         )}
         {messages.map((m, i) => (
           <div key={i} className={`msg ${m.role}${m.error ? ' error' : ''}`}>
@@ -222,7 +220,7 @@ function Chat({ user, onLogout }) {
         ))}
         {busy && (
           <div className="msg assistant">
-            <div className="bubble typing">답변 작성 중…</div>
+            <div className="bubble typing">답변을 쓰고 있어요</div>
           </div>
         )}
         <div ref={bottom} />
@@ -244,15 +242,15 @@ function Chat({ user, onLogout }) {
         >
           <input
             aria-label="메시지"
-            placeholder="메시지를 입력하세요"
+            placeholder="메시지를 입력해 주세요"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             maxLength={2000}
             disabled={busy}
             autoFocus
           />
-          <button type="submit" disabled={busy || !input.trim()}>
-            전송
+          <button type="submit" className="send" aria-label="전송" disabled={busy || !input.trim()}>
+            ↑
           </button>
         </form>
       </footer>
@@ -282,69 +280,44 @@ function Card({ tool, data }) {
   if (tool === 'get_my_leave_balance') {
     return (
       <div className="card">
-        <h3>{data.year}년 연차</h3>
-        <dl className="stats">
-          <div>
-            <dt>부여</dt>
-            <dd>{data.granted_days}일</dd>
-          </div>
-          <div>
-            <dt>사용(승인)</dt>
-            <dd>{data.used_days}일</dd>
-          </div>
-          <div>
-            <dt>잔여</dt>
-            <dd className="strong">{data.remaining_days}일</dd>
-          </div>
-          <div>
-            <dt>대기 중</dt>
-            <dd>{data.pending_days}일</dd>
-          </div>
-        </dl>
+        <h3>{data.year}년 남은 연차</h3>
+        <p className="big">{data.remaining_days}일</p>
+        <p className="row-sub">
+          부여 {data.granted_days}일 · 사용 {data.used_days}일 · 대기 중 {data.pending_days}일
+        </p>
       </div>
     )
   }
 
   const rows = Array.isArray(data) ? data : [data]
   if (!rows.length) return null
-  const showName = rows.some((r) => r.employee_name)
-  const showRemaining = rows.some((r) => r.remaining_days != null)
   return (
     <div className="card">
       <h3>{CARD_TITLE[tool] ?? '결과'}</h3>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>번호</th>
-              {showName && <th>신청자</th>}
-              <th>기간</th>
-              <th>일수</th>
-              <th>상태</th>
-              {showRemaining && <th>잔여</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.id}>
-                <td>#{r.id}</td>
-                {showName && <td>{r.employee_name}</td>}
-                <td>{r.start_date === r.end_date ? r.start_date : `${r.start_date} ~ ${r.end_date}`}</td>
-                <td>{r.days}일</td>
-                <td>
-                  <span className={'badge ' + r.status}>{r.status_ko}</span>
-                  {r.reject_reason && <span className="note"> {r.reject_reason}</span>}
-                </td>
-                {showRemaining && (
-                  <td>
-                    {r.remaining_days}일{r.can_approve === false && <span className="warn"> · 부족</span>}
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ul className="rows">
+        {rows.map((r) => (
+          <li key={r.id} className="request">
+            <span className="grow">
+              <span className="row-title">
+                {r.start_date === r.end_date ? r.start_date : `${r.start_date} ~ ${r.end_date}`}
+              </span>
+              <span className="row-sub">
+                {[
+                  `#${r.id}`,
+                  r.employee_name,
+                  `${r.days}일`,
+                  r.remaining_days != null && `잔여 ${r.remaining_days}일`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+                {r.can_approve === false && <span className="warn"> · 부족</span>}
+              </span>
+              {r.reject_reason && <span className="row-sub">반려 사유: {r.reject_reason}</span>}
+            </span>
+            <span className={'badge ' + r.status}>{r.status_ko}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
