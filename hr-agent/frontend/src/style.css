@@ -17,6 +17,8 @@
   --orange-soft: #fff3e0;
   --red: #d22030;
   --red-soft: #ffeeee;
+  --grad: linear-gradient(135deg, #3182f6, #6b5cff);
+  --shadow: 0 24px 60px rgba(25, 31, 40, 0.1);
   font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic',
     'Noto Sans KR', sans-serif;
   color: var(--grey-900);
@@ -72,6 +74,11 @@ input {
   border-radius: 14px;
   background: var(--grey-100);
   font-size: 1.0625rem;
+  transition: background 0.15s;
+}
+
+input:focus {
+  background: var(--white);
 }
 
 input::placeholder {
@@ -146,16 +153,51 @@ input::placeholder {
   color: var(--red);
 }
 
-/* 로그인 */
+.logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--grad);
+  color: var(--white);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* 태블릿 폭에서는 모바일 구성을 가운데 720px 기둥으로 보여 준다 */
+.login,
+.chat {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 로그인 (모바일 기준: 위아래로 쌓는다) */
 .login {
-  max-width: 560px;
   min-height: 100dvh;
-  margin: 0 auto;
-  padding: 56px 24px 40px;
   background: var(--white);
 }
 
+.login-form {
+  padding: 48px 24px 32px;
+}
+
 .login h1 {
+  margin-top: 24px;
   font-size: 1.625rem;
   font-weight: 700;
   line-height: 1.35;
@@ -193,31 +235,33 @@ input::placeholder {
   color: var(--white);
   font-size: 1.0625rem;
   font-weight: 600;
+  transition: background 0.15s, transform 0.1s;
 }
 
 .primary:hover:not(:disabled) {
   background: var(--blue-dark);
 }
 
+.primary:active:not(:disabled),
+.send:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 .primary:disabled {
   opacity: 0.5;
 }
 
-.login section {
-  margin-top: 40px;
-  padding-top: 32px;
+.demo {
+  padding: 32px 24px 40px;
   border-top: 16px solid var(--grey-100);
-  /* 회색 구분 띠를 화면 폭 끝까지 늘린다 */
-  margin-inline: -24px;
-  padding-inline: 24px;
 }
 
-.login h2 {
+.demo h2 {
   font-size: 1.25rem;
   font-weight: 700;
 }
 
-.login .hint {
+.demo .hint {
   margin: 4px 0 12px;
   font-size: 0.875rem;
   color: var(--grey-600);
@@ -232,10 +276,11 @@ input::placeholder {
   padding: 12px 8px;
   border-radius: 14px;
   text-align: left;
+  transition: background 0.15s;
 }
 
 .account:hover {
-  background: var(--grey-50);
+  background: var(--grey-100);
 }
 
 .avatar {
@@ -260,24 +305,33 @@ input::placeholder {
   color: var(--grey-300);
 }
 
-/* 채팅 */
+/* 채팅 (모바일 기준: 위에 이름과 로그아웃, 아래에 추천 질문과 입력란) */
 .chat {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template:
+    'brand logout' auto
+    'messages messages' 1fr
+    'suggestions suggestions' auto
+    'composer composer' auto / 1fr auto;
   height: 100dvh;
-  max-width: 560px;
-  margin: 0 auto;
   background: var(--white);
 }
 
-.chat header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 24px;
+/* 모바일에서는 aside의 자식들이 그리드에 직접 놓인다 */
+.side {
+  display: contents;
 }
 
-.chat header strong {
+.brand {
+  grid-area: brand;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 0 12px 20px;
+}
+
+.brand strong {
   font-size: 1.0625rem;
 }
 
@@ -295,9 +349,20 @@ input::placeholder {
   background: var(--grey-100);
 }
 
+.text:hover {
+  background: var(--grey-200);
+}
+
+.logout {
+  grid-area: logout;
+  align-self: center;
+  margin-right: 20px;
+}
+
 .messages {
+  grid-area: messages;
   overflow-y: auto;
-  padding: 12px 24px 24px;
+  padding: 12px 20px 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -324,6 +389,14 @@ input::placeholder {
   gap: 8px;
   align-items: flex-start;
   max-width: 92%;
+  animation: rise 0.25s ease-out;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 .msg.user {
@@ -333,14 +406,15 @@ input::placeholder {
 
 .bubble {
   padding: 12px 16px;
-  border-radius: 20px;
+  border-radius: 20px 20px 20px 6px;
   background: var(--grey-100);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .msg.user .bubble {
-  background: var(--blue);
+  border-radius: 20px 20px 6px 20px;
+  background: var(--grad);
   color: var(--white);
 }
 
@@ -350,7 +424,36 @@ input::placeholder {
 }
 
 .typing {
-  color: var(--grey-600);
+  display: flex;
+  gap: 5px;
+  padding: 18px 16px;
+}
+
+.typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--grey-600);
+  animation: blink 1.2s infinite;
+}
+
+.typing i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes blink {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+  }
+  30% {
+    opacity: 1;
+  }
 }
 
 .card {
@@ -358,8 +461,8 @@ input::placeholder {
   min-width: min(100%, 320px);
   padding: 20px;
   border-radius: 20px;
-  background: var(--grey-50);
-  box-shadow: inset 0 0 0 1px var(--grey-200);
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--grey-200), 0 4px 16px rgba(25, 31, 40, 0.05);
 }
 
 .card h3 {
@@ -398,17 +501,17 @@ input::placeholder {
   color: var(--grey-700);
 }
 
-.chat footer {
-  padding: 8px 24px 20px;
-}
-
 .suggestions {
+  grid-area: suggestions;
   display: flex;
   gap: 8px;
-  margin: 0 -24px 12px;
-  padding: 2px 24px;
+  padding: 2px 20px 12px;
   overflow-x: auto;
   scrollbar-width: none;
+}
+
+.side-label {
+  display: none;
 }
 
 .chip {
@@ -419,6 +522,7 @@ input::placeholder {
   font-weight: 500;
   background: var(--grey-100);
   color: var(--grey-700);
+  transition: background 0.15s;
 }
 
 .chip:hover:not(:disabled) {
@@ -429,9 +533,11 @@ input::placeholder {
   opacity: 0.5;
 }
 
-.chat footer form {
+.composer {
+  grid-area: composer;
   display: flex;
   gap: 8px;
+  padding: 0 20px max(20px, env(safe-area-inset-bottom));
 }
 
 .send {
@@ -439,19 +545,150 @@ input::placeholder {
   width: 54px;
   height: 54px;
   border-radius: 50%;
-  background: var(--blue);
+  background: var(--grad);
   color: var(--white);
   font-size: 1.375rem;
   font-weight: 700;
+  transition: transform 0.1s;
 }
 
 .send:disabled {
   background: var(--grey-200);
-  color: var(--white);
+}
+
+/* 웹(넓은 화면): 배경 위에 떠 있는 카드, 로그인은 좌우 2단, 채팅은 사이드바 + 대화 영역 */
+@media (min-width: 900px) {
+  /* 카드를 화면 한가운데에 둔다 */
+  #root {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+  }
+
+  body {
+    background:
+      radial-gradient(60rem 40rem at 5% -10%, #dbeafe 0, transparent 60%),
+      radial-gradient(50rem 36rem at 100% 110%, #e9e5ff 0, transparent 60%),
+      var(--grey-100);
+    background-attachment: fixed;
+  }
+
+  .login,
+  .chat {
+    max-width: none;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .login {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(980px, 100% - 48px);
+    min-height: 0;
+    height: min(700px, 100dvh - 48px);
+  }
+
+  .login-form {
+    padding: 56px 48px;
+    overflow-y: auto;
+  }
+
+  .login h1 {
+    font-size: 2rem;
+  }
+
+  .demo {
+    padding: 48px 32px;
+    border-top: 0;
+    background: var(--grey-50);
+    overflow-y: auto;
+  }
+
+  .account:hover {
+    background: var(--white);
+  }
+
+  .chat {
+    grid-template:
+      'side messages' 1fr
+      'side composer' auto / 300px 1fr;
+    width: min(1200px, 100% - 48px);
+    height: calc(100dvh - 48px);
+  }
+
+  .side {
+    grid-area: side;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-height: 0;
+    padding: 28px 20px;
+    background: var(--grey-50);
+    border-right: 1px solid var(--grey-200);
+  }
+
+  .brand {
+    padding: 0 8px;
+  }
+
+  .suggestions {
+    flex-direction: column;
+    gap: 2px;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .side-label {
+    display: block;
+    padding: 0 12px 6px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--grey-600);
+  }
+
+  .chip {
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 0.9375rem;
+    text-align: left;
+    background: none;
+  }
+
+  .logout {
+    margin: auto 0 0;
+    align-self: stretch;
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  /* 대화 영역은 넓어져도 글줄이 760px을 넘지 않게 가운데로 모은다 */
+  .messages {
+    padding: 32px max(32px, (100% - 760px) / 2);
+  }
+
+  .composer {
+    padding: 0 max(32px, (100% - 760px) / 2) 28px;
+  }
+
+  .msg {
+    max-width: 80%;
+  }
+
+  .empty {
+    margin: auto 0;
+    text-align: center;
+  }
+
+  .empty h2 {
+    font-size: 2rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   * {
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }
