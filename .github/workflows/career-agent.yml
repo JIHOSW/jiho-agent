@@ -13,6 +13,11 @@ on:
         description: 추가 요청 (선택)
         required: false
         type: string
+      check_only:
+        description: 설정만 확인하고 에이전트는 돌리지 않음
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -64,8 +69,15 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           NOTE: ${{ inputs.note }}
           RUN_ID: ${{ github.run_id }}
+          CHECK_ONLY: ${{ inputs.check_only }}
+          HAS_PASSWORD: ${{ secrets.RESULT_PASSWORD != '' }}
         run: |
           set -uo pipefail
+          if [ "$CHECK_ONLY" = true ]; then
+            echo "Claude 인증: $([ -n "${ANTHROPIC_API_KEY:-}${CLAUDE_CODE_OAUTH_TOKEN:-}" ] && echo 있음 || echo 없음)"
+            echo "결과 묶음 암호: $([ "$HAS_PASSWORD" = true ] && echo 있음 || echo 없음)"
+            echo "설정 확인만 하고 끝냅니다"; exit 0
+          fi
           [ -n "${ANTHROPIC_API_KEY:-}" ] || unset ANTHROPIC_API_KEY
           [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] || unset CLAUDE_CODE_OAUTH_TOKEN
           if [ -z "${ANTHROPIC_API_KEY:-}${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
@@ -116,7 +128,7 @@ jobs:
 
       - name: 결과 묶기
         id: pack
-        if: always()
+        if: always() && !inputs.check_only
         env:
           RESULT_PASSWORD: ${{ secrets.RESULT_PASSWORD }}
         run: |
