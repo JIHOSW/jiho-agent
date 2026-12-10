@@ -25,6 +25,7 @@ const cards = [
   ['card-nuri', '11', '개인 기획·구현', '업무 자동화 AI 에이전트', ['대화로 일을 맡기면 AI 비서가 메일·', '회의록을 살피고 처리, 발송은 승인 후'], ['Claude 에이전트', '도구 10개', '사람 승인'], '#7C6CFF'],
   ['card-rulebot', '12', '개인 기획·구현', '사내 규정 RAG 에이전트', ['규정을 찾아 읽고 계산·되묻기·부서 문의', '까지 스스로 고르는 RAG 에이전트'], ['도구 6개', '인용 검사', '사람 승인'], '#5B54F0'],
   ['card-ax', '13', '개인 기획·구현', 'AX 도입 에이전트', ['상담 로그 진단부터 지식·화법·테스트·', '성과 리포트까지 AI 상담 도입 6단계'], ['도입 6단계', '근거 검사', '사람 승인'], '#5E56F0'],
+  ['card-hr', '14', '개인 기획·구현', 'HR 업무자동화 AI 에이전트', ['채팅으로 연차를 신청·승인하고, 규정은', '조항 출처와 함께 답하는 HR 에이전트'], ['PostgreSQL', '도구 7개', '관리자 승인'], '#3B6CF6'],
 ];
 for (const [file, num, cat, title, lines, tags, ac] of cards) {
   let x = 40;
@@ -49,7 +50,7 @@ for (const [file, num, cat, title, lines, tags, ac] of cards) {
 console.log('cards', cards.length);
 
 // '프로젝트 더 보기' 버튼 이미지: 접힌 표에 들어간 프로젝트가 바뀌면 아래 목록을 고치고 다시 실행
-const more = ['한끗', '기술지원 에이전트', 'B2B 제안서', '온보딩 서비스', '온보딩 에이전트', '블로그 에이전트', '모션 PPT', '적성검사', '관제 대시보드'];
+const more = ['업무 자동화', '한끗', '기술지원', 'B2B', '온보딩 서비스', '온보딩 에이전트', '블로그', '모션 PPT', '적성검사', '관제'];
 {
   const sub = more.join(' · ');
   writeFileSync(`${out}/more-projects.svg`, `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="128" viewBox="0 0 1200 128">
