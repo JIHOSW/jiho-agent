@@ -71,6 +71,10 @@ function Login({ onLogin }) {
 
   return (
     <main className="login">
+      <div className="login-form">
+      <span className="logo" aria-hidden="true">
+        HR
+      </span>
       <h1>
         HR 에이전트에
         <br />
@@ -100,9 +104,10 @@ function Login({ onLogin }) {
           {busy ? '로그인하고 있어요' : '로그인'}
         </button>
       </form>
+      </div>
 
       {accounts.length > 0 && (
-        <section aria-labelledby="demo-title">
+        <section className="demo" aria-labelledby="demo-title">
           <h2 id="demo-title">데모 계정</h2>
           <p className="hint">계정을 누르면 아이디와 비밀번호가 채워져요.</p>
           <ul className="rows">
@@ -183,17 +188,30 @@ function Chat({ user, onLogout }) {
 
   return (
     <div className="chat">
-      <header>
-        <div>
-          <strong>HR 에이전트</strong>
-          <p className="who">
-            {user.name} · {user.department} · {ROLE[user.role]}
-          </p>
+      <aside className="side">
+        <div className="brand">
+          <span className="logo" aria-hidden="true">
+            HR
+          </span>
+          <div>
+            <strong>HR 에이전트</strong>
+            <p className="who">
+              {user.name} · {user.department} · {ROLE[user.role]}
+            </p>
+          </div>
         </div>
-        <button type="button" className="text" onClick={logout}>
+        <nav className="suggestions" aria-label="추천 질문">
+          <p className="side-label">추천 질문</p>
+          {SUGGESTIONS[user.role].map((q) => (
+            <button key={q} type="button" className="chip" disabled={busy} onClick={() => send(q)}>
+              {q}
+            </button>
+          ))}
+        </nav>
+        <button type="button" className="text logout" onClick={logout}>
           로그아웃
         </button>
-      </header>
+      </aside>
 
       <main className="messages" aria-live="polite" data-clarity-mask="true">
         {messages.length === 0 && (
@@ -220,40 +238,37 @@ function Chat({ user, onLogout }) {
         ))}
         {busy && (
           <div className="msg assistant">
-            <div className="bubble typing">답변을 쓰고 있어요</div>
+            <div className="bubble typing">
+              <i />
+              <i />
+              <i />
+              <span className="sr-only">답변을 쓰고 있어요</span>
+            </div>
           </div>
         )}
         <div ref={bottom} />
       </main>
 
-      <footer>
-        <div className="suggestions">
-          {SUGGESTIONS[user.role].map((s) => (
-            <button key={s} type="button" className="chip" disabled={busy} onClick={() => send(s)}>
-              {s}
-            </button>
-          ))}
-        </div>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            send(input)
-          }}
-        >
-          <input
-            aria-label="메시지"
-            placeholder="메시지를 입력해 주세요"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            maxLength={2000}
-            disabled={busy}
-            autoFocus
-          />
-          <button type="submit" className="send" aria-label="전송" disabled={busy || !input.trim()}>
-            ↑
-          </button>
-        </form>
-      </footer>
+      <form
+        className="composer"
+        onSubmit={(e) => {
+          e.preventDefault()
+          send(input)
+        }}
+      >
+        <input
+          aria-label="메시지"
+          placeholder="메시지를 입력해 주세요"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          maxLength={2000}
+          disabled={busy}
+          autoFocus
+        />
+        <button type="submit" className="send" aria-label="전송" disabled={busy || !input.trim()}>
+          ↑
+        </button>
+      </form>
     </div>
   )
 }
@@ -299,7 +314,9 @@ function Card({ tool, data }) {
           <li key={r.id} className="request">
             <span className="grow">
               <span className="row-title">
-                {r.start_date === r.end_date ? r.start_date : `${r.start_date} ~ ${r.end_date}`}
+                {/* 좁은 화면에서 날짜 중간이 아니라 두 날짜 사이에서 줄이 바뀌게 한다 */}
+                <span className="nowrap">{r.start_date}</span>
+                {r.start_date !== r.end_date && <span className="nowrap"> ~ {r.end_date}</span>}
               </span>
               <span className="row-sub">
                 {[
