@@ -195,3 +195,9 @@ python3 .claude/skills/jiho-career-agent/scripts/career_packet.py publish <만�
 5. 사용자에게 확인할 질문 묶음
 
 일반 Claude 채팅처럼 파일·터미널이 없는 환경에서는 같은 내용을 복사 가능한 텍스트와 완성 HTML 코드로 주고, 실행·설치했다고 말하지 않는다.
+
+## 채용공고 이미지 (HR 직무 지원용, 2026-12-11 사용자 결정: "hr직무에 지원할때마다 그 기업꺼를 만들 틀")
+HR·채용 직무 공고를 받으면 그 회사 공고를 리디자인한 세로형 이미지를 함께 만든다.
+1. 공고 본문(이미지면 Read로 전사)을 `apply/<회사-직무>/posting.json`에 옮긴다. 형식은 `apply/dongyangems-hr-jobmanager/posting.json`을 따른다. 모집 내용은 원문 그대로, 새로 쓰는 것은 `title`(`*강조*`)·`lead`뿐이다. 없는 항목은 키를 빼면 그 섹션이 사라진다.
+2. `node scripts/posting_image.cjs apply/<회사-직무>/posting.json` → 같은 폴더에 `posting.png`(860px, 2배). 넘침·누락 항목을 스스로 검사한다.
+3. 회사 로고·브랜드 색은 쓰지 않고 `accent`만 바꾼다. `footer`에 "지원자 제안 시안, 공식 제작물 아님"과 원문 출처를 남긴다.

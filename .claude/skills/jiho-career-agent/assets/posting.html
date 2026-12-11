@@ -1,0 +1,80 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>채용공고</title>
+<style>
+@font-face{font-family:Pretendard;font-weight:100 900;src:url("/*FONT*/") format("woff2")}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--a:#FF5B2E;--ink:#0E1014;--sub:#5B616E;--line:#E6E4DE;--bg:#F5F3EE;--card:#fff}
+body{width:860px;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);letter-spacing:-.02em;line-height:1.5;word-break:keep-all;-webkit-font-smoothing:antialiased}
+ul,ol{list-style:none}
+.hero{background:var(--ink);color:#fff;padding:64px 56px 56px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-140px;top:-160px;width:520px;height:520px;border-radius:50%;background:radial-gradient(closest-side,var(--a),transparent);opacity:.55}
+.hero>*{position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:600;opacity:.9}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:15px;padding:7px 14px;border:1px solid #ffffff40;border-radius:99px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--a)}
+h1{font-size:68px;line-height:1.14;font-weight:800;letter-spacing:-.045em;margin:72px 0 22px;white-space:pre-line}
+h1 em{font-style:normal;color:var(--a)}
+.lead{font-size:21px;line-height:1.6;color:#ffffffc4;max-width:620px;white-space:pre-line}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}
+.tags li{font-size:16px;font-weight:600;padding:9px 16px;border-radius:99px;background:#ffffff17}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#ffffff24;margin-top:48px;border-radius:20px;overflow:hidden}
+.facts li{background:#191C22;padding:22px 20px}
+.facts span,.k{display:block;font-size:14px;font-weight:600;color:var(--a);margin-bottom:6px}
+.facts b{font-size:18px;font-weight:700;line-height:1.35;display:block}
+section{padding:64px 56px 0}
+.no{font-size:15px;font-weight:700;color:var(--a);letter-spacing:.04em}
+h2{font-size:38px;font-weight:800;letter-spacing:-.04em;margin:6px 0 28px}
+.grid{display:grid;gap:14px}
+.card{background:var(--card);border-radius:24px;padding:30px 32px}
+.job{display:grid;grid-template-columns:64px 1fr;gap:8px}
+.job>b{font-size:34px;font-weight:800;color:var(--line);line-height:1.1}
+h3{font-size:24px;font-weight:700;margin-bottom:10px}
+.job li,.list li{font-size:18.5px;color:#30343c;padding:4px 0 4px 18px;position:relative}
+.job li:before{content:"";position:absolute;left:0;top:16px;width:6px;height:6px;border-radius:50%;background:var(--a)}
+.list li{padding:14px 0 14px 40px;border-bottom:1px solid var(--line);font-weight:500}
+.list li:last-child{border:0}
+.list li:before{content:"✓";position:absolute;left:0;top:13px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;font-weight:800;display:grid;place-items:center}
+.two{grid-template-columns:1.15fr 1fr;align-items:start}
+.plus{background:var(--ink);color:#fff}
+.plus h3{font-size:18px;color:var(--a)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips li{font-size:16px;font-weight:600;padding:9px 15px;border-radius:99px;background:#ffffff17}
+.light .chips li{background:var(--bg)}
+.conds{grid-template-columns:repeat(2,1fr)}
+.conds .card b{font-size:22px;font-weight:700;display:block;line-height:1.35}
+.conds small{display:block;font-size:15.5px;color:var(--sub);margin-top:6px}
+.wide{grid-column:1/-1}
+.steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.steps li{background:var(--card);border-radius:20px;padding:22px 20px;font-size:20px;font-weight:700;position:relative}
+.steps li span{display:block;font-size:14px;color:var(--a);margin-bottom:22px}
+.steps li:last-child{background:var(--a);color:#fff}.steps li:last-child span{color:#fff}
+.steps li:not(:last-child):after{content:"→";position:absolute;right:16px;top:18px;color:var(--line);font-size:20px}
+.note{font-size:16.5px;color:var(--sub);margin-top:14px}
+.cta{margin:64px 56px 0;background:var(--a);color:#fff;border-radius:32px;padding:44px 40px}
+.cta .k{color:#ffffffc9}
+.cta h2{font-size:44px;margin:0 0 26px}
+.cta ol{counter-reset:n;list-style:none;display:grid;gap:10px}
+.cta ol li{counter-increment:n;background:#00000022;border-radius:16px;padding:16px 20px 16px 56px;font-size:18.5px;font-weight:600;position:relative}
+.cta ol li:before{content:counter(n);position:absolute;left:20px;top:15px;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--a);font-size:14px;font-weight:800;display:grid;place-items:center}
+.contact{display:flex;gap:28px;flex-wrap:wrap;margin-top:26px;padding-top:24px;border-top:1px solid #ffffff55;font-size:20px;font-weight:700}
+.contact small{display:block;font-size:14px;font-weight:600;opacity:.8}
+footer{padding:36px 56px 48px;font-size:13.5px;color:#8b8f98;line-height:1.7}
+</style><body><script>
+const D=/*DATA*/null;
+const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const em=s=>e(s).replace(/\*(.+?)\*/g,'<em>$1</em>');   // *강조* → 포인트 색
+const li=a=>(a||[]).map(x=>`<li>${e(x)}</li>`).join('');
+let n=0;const sec=(title,body,on=true)=>on?`<section><p class="no">${String(++n).padStart(2,'0')}</p><h2>${e(title)}</h2>${body}</section>`:'';
+document.documentElement.style.setProperty('--a',D.accent||'#FF5B2E');
+document.title=`${D.company} 채용공고`;
+document.body.insertAdjacentHTML('afterbegin',`
+<div class="hero"><div class="top"><span>${e(D.company)}</span><span class="live"><i></i>${e(D.status||'채용 중')}</span></div>
+<h1>${em(D.title)}</h1><p class="lead">${e(D.lead)}</p><ul class="tags">${li(D.tags)}</ul>
+<ul class="facts">${(D.facts||[]).map(f=>`<li><span>${e(f.k)}</span><b>${e(f.v)}</b></li>`).join('')}</ul></div>
+${sec('이런 일을 해요',`<div class="grid">${(D.jobs||[]).map((j,i)=>`<div class="card job"><b>${i+1}</b><div><h3>${e(j.t)}</h3><ul>${li(j.items)}</ul></div></div>`).join('')}</div>`,D.jobs?.length)}
+${sec('이런 분과 함께하고 싶어요',`<div class="grid two"><div class="card"><ul class="list">${li(D.must)}</ul></div>${D.plus?.length?`<div class="card plus"><h3>이런 경험이 있다면 더 좋아요</h3><ul class="chips">${li(D.plus)}</ul></div>`:''}</div>`,D.must?.length)}
+${sec('근무 조건과 복지',`<div class="grid conds">${(D.conds||[]).map(c=>`<div class="card${c.wide?' wide':''}"><span class="k">${e(c.k)}</span><b>${e(c.v)}</b>${c.s?`<small>${e(c.s)}</small>`:''}</div>`).join('')}${D.perks?.length?`<div class="card wide light"><span class="k">복리후생</span><ul class="chips">${li(D.perks)}</ul></div>`:''}</div>`,D.conds?.length)}
+${sec('합류 여정',`<ol class="steps">${(D.steps||[]).map((s,i)=>`<li><span>STEP ${i+1}</span>${e(s)}</li>`).join('')}</ol>${D.stepNote?`<p class="note">${e(D.stepNote)}</p>`:''}`,D.steps?.length)}
+${D.apply?`<div class="cta"><span class="k">${e(D.apply.period)}</span><h2>${e(D.apply.title||'지금 지원하세요')}</h2><ol>${li(D.apply.how)}</ol>
+<div class="contact">${(D.apply.contact||[]).map(c=>`<div><small>${e(c.k)}</small>${e(c.v)}</div>`).join('')}</div></div>`:''}
+<footer>${e(D.footer||'')}</footer>`);
+</script></body></html>
