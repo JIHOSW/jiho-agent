@@ -196,8 +196,13 @@ python3 .claude/skills/jiho-career-agent/scripts/career_packet.py publish <만�
 
 일반 Claude 채팅처럼 파일·터미널이 없는 환경에서는 같은 내용을 복사 가능한 텍스트와 완성 HTML 코드로 주고, 실행·설치했다고 말하지 않는다.
 
-## 채용공고 이미지 (HR 직무 지원용, 2026-12-11 사용자 결정: "hr직무에 지원할때마다 그 기업꺼를 만들 틀")
-HR·채용 직무 공고를 받으면 그 회사 공고를 리디자인한 세로형 이미지를 함께 만든다.
-1. 공고 본문(이미지면 Read로 전사)을 `apply/<회사-직무>/posting.json`에 옮긴다. 형식은 `apply/dongyangems-hr-jobmanager/posting.json`을 따른다. 모집 내용은 원문 그대로, 새로 쓰는 것은 `title`(`*강조*`)·`lead`뿐이다. 없는 항목은 키를 빼면 그 섹션이 사라진다.
-2. `node scripts/posting_image.cjs apply/<회사-직무>/posting.json` → 같은 폴더에 `posting.png`(860px, 2배). 넘침·누락 항목을 스스로 검사한다.
-3. 회사 로고·브랜드 색은 쓰지 않고 `accent`만 바꾼다. `footer`에 "지원자 제안 시안, 공식 제작물 아님"과 원문 출처를 남긴다.
+## 채용공고 이미지 2종 (HR 직무 지원용, 2026-12-11 사용자 결정: "앞으로 링크를 보내주면 이렇게 2개 생성해줘")
+HR·채용 직무 공고 링크를 받으면 그 회사 공고를 리디자인한 세로형 이미지를 **항상 2장** 만든다. 명령 한 번에 둘 다 나온다.
+- `posting.png` — 기본형(어두운 머리, 카드형). 회사 색을 쓰지 않고 `accent`만 바꾼다.
+- `posting-brand.png` — 회사 톤앤매너형. 회사 색·말투에 맞추고 직접 그린 SVG 캐릭터가 들어간다.
+
+1. 공고 본문(이미지면 `.jpg`로 받아 Read로 전사)을 `apply/<회사-직무>/posting.json`에 옮긴다. 형식은 `apply/dongyangems-hr-jobmanager/posting.json`. 모집 내용은 원문 그대로, 새로 쓰는 것은 `title`(`*강조*`)·`lead`와 `brand.title`·`brand.lead`·`brand.bubble`뿐이다. 없는 항목은 키를 빼면 그 섹션이 사라진다.
+2. 회사 톤 조사: 홈페이지·회사가 올린 공고 이미지를 열어 대표 색(`brand.main`·`bg`·`point`), 말투, 자주 쓰는 문구를 확인하고 `brand.source`에 무엇을 근거로 했는지 적는다. 홈페이지가 네트워크에서 막히면 공고 이미지에서 색을 뽑고, 막힌 주소를 보고에 적는다.
+3. 캐릭터: `brand.cast`(머리 장면 3명 안팎)와 `jobs[].role`에 `manager`(서류판)·`chef`(조리모)·`crew`(헤드셋)·`office`(노트북)·`wave` 중 그 회사 현장에 맞는 것을 고른다. 새 역할이 필요하면 `assets/posting-brand.html`의 `ACC`에 한 줄 추가한다.
+4. `node scripts/posting_image.cjs apply/<회사-직무>/posting.json` → 같은 폴더에 두 PNG(860px, 2배). 넘침·누락·캐릭터 유무를 스스로 검사한다. 만든 뒤 Read로 직접 보고 어색한 곳을 고친다.
+5. 회사 로고 파일과 실제 사진은 쓰지 않는다. `footer`에 "지원자 제안 시안, 공식 제작물 아님"과 원문 출처를 남긴다.
