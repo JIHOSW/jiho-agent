@@ -1,4 +1,8 @@
 {
+  "extraKnownMarketplaces": {
+    "gptaku-plugins": { "source": { "source": "github", "repo": "fivetaku/gptaku_plugins" } }
+  },
+  "enabledPlugins": { "insane-search@gptaku-plugins": true },
   "hooks": {
     "UserPromptSubmit": [
       { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/ai 블로그 자동화 에이전트/.claude/hooks/trace.mjs\"", "async": true, "timeout": 10 }] }
