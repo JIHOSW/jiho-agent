@@ -76,7 +76,8 @@ def test_create_rejected_when_dates_overlap(db, world, first_status):
     first = create(db, world.emp, TUE, THU)
     if first_status == "APPROVED":
         s.approve_leave_request(db, world.mgr_dev, first["id"])
-    with pytest.raises(s.RuleError, match="날짜가 겹칩니다"):
+    # 겹치는 신청의 번호까지 알려 줘야 한다. DB 배타 제약만 걸렸을 때의 문구와 구분된다.
+    with pytest.raises(s.RuleError, match=rf"신청 #{first['id']}\(.*날짜가 겹칩니다"):
         create(db, world.emp, THU, FRI)  # 목요일 하루가 겹친다
     assert count_requests(db) == 1
 
