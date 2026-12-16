@@ -28,12 +28,12 @@ class TestQuestions(unittest.TestCase):
                 self.assertIn(q['answer'], (1, 2, 3, 4))
                 self.assertTrue(q['explanation'].strip())
                 self.assertIn(q['explanation_by'], ('공식', 'AI'))
-                self.assertIn(q['source']['type'], ('official', 'ai'))
-                if q['source']['type'] == 'official':  # 공식 문항은 출처 URL 필수
+                t = q['source']['type']
+                self.assertIn(t, ('official', 'public', 'ai'))
+                if t in ('official', 'public'):  # 외부 출처 문항은 URL 필수
                     self.assertTrue(q['source']['url'].startswith('https://'))
-                    self.assertEqual(q['explanation_by'], '공식')
-                else:
-                    self.assertEqual(q['explanation_by'], 'AI')
+                # 공식 정답·해설이 있는 건 official뿐, 나머지는 AI 풀이
+                self.assertEqual(q['explanation_by'], '공식' if t == 'official' else 'AI')
 
     def test_table_shape(self):
         for q in self.qs:
