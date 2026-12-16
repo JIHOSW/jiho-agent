@@ -9,6 +9,7 @@ from pathlib import Path
 
 import anthropic
 from fastapi import Depends, FastAPI, Form, HTTPException, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import PlainTextResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
@@ -171,7 +172,8 @@ async def start_upload(request: Request, files: list[UploadFile], store=Depends(
             docs[name] = data.decode("utf-8")
         except UnicodeDecodeError:
             raise HTTPException(400, f"{name}: UTF-8 텍스트가 아닙니다.")
-    return _start(request, store, client, "upload", docs)
+    # 동기 Claude·DB 호출을 이벤트 루프 밖에서 돌려야 다른 요청이 멈추지 않는다
+    return await run_in_threadpool(_start, request, store, client, "upload", docs)
 
 
 @app.get("/runs/{rid}")
@@ -181,16 +183,16 @@ def show(request: Request, rid: int, store=Depends(get_store)):
 
 @app.post("/runs/{rid}/preview")
 async def preview(request: Request, rid: int, store=Depends(get_store)):
-    run, choices = _run(store, rid), await _choices(request)
+    run, choices = await run_in_threadpool(_run, store, rid), await _choices(request)
     excluded = preview_exclusions(run["docs"], _decisions(run, choices))
     return _view(request, run, excluded=excluded, choices=choices)
 
 
 @app.post("/runs/{rid}/approve")
 async def approve(request: Request, rid: int, store=Depends(get_store)):
-    run, choices = _run(store, rid), await _choices(request)
+    run, choices = await run_in_threadpool(_run, store, rid), await _choices(request)
     preview_exclusions(run["docs"], _decisions(run, choices))  # 원문에서 못 찾으면 저장하지 않고 오류
-    store.set_approvals(rid, choices)
+    await run_in_threadpool(store.set_approvals, rid, choices)
     return RedirectResponse(f"/runs/{rid}", status_code=303)
 
 

@@ -66,7 +66,8 @@ class PgStore:
         import psycopg
         from psycopg.types.json import Jsonb
 
-        self._connect, self._jsonb = (lambda: psycopg.connect(url)), Jsonb
+        # 연결이 안 되면 무한정 기다리지 않는다(Neon이 깨어나는 몇 초는 넉넉히 기다림)
+        self._connect, self._jsonb = (lambda: psycopg.connect(url, connect_timeout=10)), Jsonb
         with self._connect() as conn:
             conn.execute(SCHEMA)
 
