@@ -21,7 +21,8 @@ from app.store import MemoryStore, PgStore
 MAX_FILES = 10
 MAX_FILE_BYTES = 100_000
 MAX_TOTAL_BYTES = 300_000
-CLAUDE_CALLS_PER_HOUR = 100  # 평가 1번이 24회라 시간당 평가 4번 남짓
+# 평가 1번이 24회라 기본값이면 시간당 평가 4번 남짓. 배포 뒤 429 확인은 1로 낮춰서 한다
+CLAUDE_CALLS_PER_HOUR = int(os.environ.get("CLAUDE_CALLS_PER_HOUR", "100"))
 
 
 class CallBudget:

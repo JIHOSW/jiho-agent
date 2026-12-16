@@ -12,6 +12,7 @@
   th, td { border: 1px solid #ccc; padding: .4rem .5rem; text-align: left; vertical-align: top; }
   blockquote { margin: .25rem 0; padding-left: .5rem; border-left: 3px solid #999; }
   .muted { color: #555; }
+  td.pick { white-space: nowrap; }
   button { padding: .4rem .9rem; margin-right: .5rem; }
 </style>
 </head>
@@ -53,7 +54,7 @@
         <td>{{ loop.index }}<br><span class="muted">{{ c.topic }}</span></td>
         <td>{{ c.a.doc }}<blockquote>{{ c.a.quote }}</blockquote></td>
         <td>{{ c.b.doc }}<blockquote>{{ c.b.quote }}</blockquote></td>
-        <td>
+        <td class="pick">
           <label><input type="radio" name="c{{ c.id }}" value="a" {% if chosen == "a" %}checked{% endif %}> A</label><br>
           <label><input type="radio" name="c{{ c.id }}" value="b" {% if chosen == "b" %}checked{% endif %}> B</label><br>
           <label><input type="radio" name="c{{ c.id }}" value="" {% if not chosen %}checked{% endif %}> 보류</label>

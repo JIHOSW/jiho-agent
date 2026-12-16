@@ -1,2 +1,9 @@
 anthropic==2.21.0
+fastapi==0.168.1
+jinja2==3.1.6
+python-multipart==0.0.34
+psycopg[binary]==3.3.10
+uvicorn==0.58.0
+# 테스트
 pytest==9.2.0
+httpx==0.29.0

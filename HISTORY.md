@@ -97,3 +97,11 @@
 - AI 제안: 비밀번호는 HTTP Basic 인증으로 받음(사용자 이름은 아무거나, 비밀번호는 환경변수 APP_PASSWORD와 비교). APP_PASSWORD가 없으면 열지 않고 503을 냄. 호출 제한은 사용자별이 아니라 서버 전체 시간당 Claude 100회(탐지 1회, 평가 24회)로, 프로세스 메모리에 셈. 업로드는 파일 10개, 파일당 100KB, 전체 300KB. 본문이 300KB+64KB를 넘으면 읽기 전에 413. /health만 비밀번호 없이 염.
 - 내 판단과 이유:
 - 결과: 테스트 84개 통과(메모리·Postgres). 실제 배포 주소에서는 미확인.
+
+## [2026-12-16 21:03] 배포 준비(h): Dockerfile, GitHub Actions, Render 안내
+- 상황: 배포용 파일과 안내를 만듦. 이 작업 환경에서 Docker 이미지를 빌드해 컨테이너를 실제로 띄워 봄.
+- 내 질문: "h. Dockerfile, GitHub Actions 테스트, Render 배포 순서 안내"
+- 왜 이렇게 물었나:
+- AI 제안: python:3.13-slim 이미지에 앱·샘플·질문·정답만 넣고 root가 아닌 사용자로 실행. 워커 1개(호출 제한을 메모리에 세므로). GitHub Actions는 Postgres 16 서비스를 붙여 테스트 전체와 docker build를 돌림. 배포 뒤 429를 싸게 확인하려고 CLAUDE_CALLS_PER_HOUR 환경변수(기본 100)를 둠. Render 순서는 README에 적음.
+- 내 판단과 이유:
+- 결과: 테스트 84개 통과(메모리·Postgres). 컨테이너 확인: /health 200(PgStore), 비밀번호 없음·틀림 401, 맞음 200, 가짜 키로 첫 호출 502(오류 메시지 표시), 두 번째 429. 이 환경의 프록시 때문에 빌드는 인증서를 더한 임시 Dockerfile로 함(저장소의 Dockerfile 그대로 빌드는 GitHub Actions에서 확인 예정). Render 배포와 실제 API 호출은 미확인.
