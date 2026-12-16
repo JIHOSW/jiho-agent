@@ -176,3 +176,17 @@ def test_old_eval_without_saved_answers_still_shows_scores(env):
     store.save_eval(rid, "after", grade({}))
     page = http.get(url).text
     assert "0/12" in page and "답변이 저장되기 전 기록" in page
+
+
+def test_approving_a_quote_found_twice_is_refused_with_reason(env):
+    http, store, fake = env
+    dup = {"a": {"doc": "a.md", "quote": "사용한다"}, "b": {"doc": "b.md", "quote": "다르게 쓴다."}, "topic": "중복"}
+    fake.replies.append({"conflicts": [dup]})
+    files = [("files", ("a.md", "직원은 사용한다. 장비도 사용한다.".encode(), "text/markdown")),
+             ("files", ("b.md", "다르게 쓴다.".encode(), "text/markdown"))]
+    loc = http.post("/runs/upload", files=files, follow_redirects=False).headers["location"]
+    cid = store.get_run(int(loc.rsplit("/", 1)[1]))["conflicts"][0]["id"]
+    for action in ("preview", "approve"):
+        r = http.post(f"{loc}/{action}", data={f"c{cid}": "b"}, follow_redirects=False)
+        assert r.status_code == 400 and "2번" in r.text and "사용한다" in r.text
+    assert store.get_run(int(loc.rsplit("/", 1)[1]))["conflicts"][0]["approved"] is None   # 저장 안 됨

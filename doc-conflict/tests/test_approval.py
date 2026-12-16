@@ -39,3 +39,12 @@ def test_bad_choice_or_missing_quote_raises_instead_of_silently_keeping():
     gone = {"a": {"doc": "여비규정.md", "quote": "원문에 없는 문장입니다."}, "b": C3["b"]}
     with pytest.raises(ValueError):
         apply_approvals(DOCS, [{"conflict": gone, "approved": "b"}])
+
+
+def test_quote_found_twice_is_refused_instead_of_removing_both():
+    docs = {"a.md": "직원은 사용한다. 장비도 사용한다.", "b.md": "다르게 쓴다."}
+    c = {"a": {"doc": "a.md", "quote": "사용한다"}, "b": {"doc": "b.md", "quote": "다르게 쓴다."}}
+    with pytest.raises(ValueError, match="2번"):
+        preview_exclusions(docs, [{"conflict": c, "approved": "b"}])
+    with pytest.raises(ValueError, match="2번"):
+        apply_approvals(docs, [{"conflict": c, "approved": "b"}])
