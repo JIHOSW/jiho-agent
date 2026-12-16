@@ -21,9 +21,9 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="doc-conflict/"><img src=".github/assets/card-conflict.svg" width="100%" alt="사내 규정 충돌 점검 도구"></a>
+      <a href="https://doc-conflict.onrender.com/"><img src=".github/assets/card-conflict.svg" width="100%" alt="사내 규정 충돌 점검 도구"></a>
       <p align="center">
-        <a href="doc-conflict/README.md#측정-결과-render-배포-실제-claude"><img src="https://img.shields.io/badge/%EC%B8%A1%EC%A0%95%20%EA%B2%B0%EA%B3%BC%2010%E2%86%9212%2F12-0EA5E9?style=for-the-badge" alt="측정 결과 10→12/12" height="28"></a>&nbsp;<a href="HISTORY.md"><img src="https://img.shields.io/badge/%EC%9E%91%EC%97%85%20%EA%B8%B0%EB%A1%9D-1E293B?style=for-the-badge" alt="작업 기록" height="28"></a>&nbsp;<a href="doc-conflict/"><img src="https://img.shields.io/badge/%ED%8F%B4%EB%8D%94-1E293B?style=for-the-badge&logo=github&logoColor=white" alt="폴더" height="28"></a>
+        <a href="https://doc-conflict.onrender.com/"><img src="https://img.shields.io/badge/%E2%96%B6%20%EC%8B%9C%EC%97%B0%20%EB%B3%B4%EA%B8%B0-0EA5E9?style=for-the-badge" alt="▶ 시연 보기(비밀번호 필요)" height="28"></a>&nbsp;<a href="doc-conflict/README.md#측정-결과-render-배포-실제-claude"><img src="https://img.shields.io/badge/%EC%B8%A1%EC%A0%95%20%EA%B2%B0%EA%B3%BC%2010%E2%86%9212%2F12-1E293B?style=for-the-badge" alt="측정 결과 10→12/12" height="28"></a>&nbsp;<a href="HISTORY.md"><img src="https://img.shields.io/badge/%EC%9E%91%EC%97%85%20%EA%B8%B0%EB%A1%9D-1E293B?style=for-the-badge" alt="작업 기록" height="28"></a>&nbsp;<a href="doc-conflict/"><img src="https://img.shields.io/badge/%ED%8F%B4%EB%8D%94-1E293B?style=for-the-badge&logo=github&logoColor=white" alt="폴더" height="28"></a>
       </p>
     </td>
     <td width="50%" valign="top">
