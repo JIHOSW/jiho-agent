@@ -1,0 +1,10 @@
+{
+  "name": "NCS 스터디",
+  "short_name": "NCS 스터디",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0d5c4c",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}
