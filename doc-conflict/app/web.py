@@ -168,10 +168,14 @@ async def start_upload(request: Request, files: list[UploadFile], store=Depends(
             raise HTTPException(413, f"{name}: 파일 하나는 {MAX_FILE_BYTES // 1000}KB까지입니다.")
         if total > MAX_TOTAL_BYTES:
             raise HTTPException(413, f"파일 전체는 {MAX_TOTAL_BYTES // 1000}KB까지입니다.")
+        if name in docs:  # 덮어쓰면 문서 하나가 소리 없이 빠진다
+            raise HTTPException(400, f"{name}: 이름이 같은 파일이 있습니다. 이름을 바꿔 올려 주세요.")
         try:
             docs[name] = data.decode("utf-8")
         except UnicodeDecodeError:
             raise HTTPException(400, f"{name}: UTF-8 텍스트가 아닙니다.")
+    if len(docs) < 2:
+        raise HTTPException(400, "충돌은 두 문서 사이에서 찾으므로 문서를 2개 이상 올려 주세요.")
     # 동기 Claude·DB 호출을 이벤트 루프 밖에서 돌려야 다른 요청이 멈추지 않는다
     return await run_in_threadpool(_start, request, store, client, "upload", docs)
 
