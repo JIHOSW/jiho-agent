@@ -8,6 +8,16 @@
 4. **승인:** 담당자가 맞는 쪽을 고르면, 승인하기 전에 챗봇 입력에서 빠질 문장을 미리 보여줍니다. 승인한 뒤에도 원본은 바꾸지 않습니다. 승인되지 않은 쪽 구간을 뺀 사본만 챗봇에 줍니다.
 5. **전후 평가:** 미리 고정한 질문 12개로 승인 전후의 정답 수를 비교합니다. 이 평가는 고정 샘플에서만 돌립니다.
 
+## 측정 결과 (2026-12-16, Render 배포, 실제 Claude 1회)
+
+| 항목 | 결과 |
+|---|---|
+| 탐지 | 심어둔 6건 중 6건 찾음, 잘못 찾음 0건 |
+| 승인 전 | 10/12. C3, C6이 충돌을 알린 오답, 알리지 않은 오답 0건 |
+| 승인 후 | 12/12. 합격선 통과 |
+
+한계: 직접 만든 문서 4개와 질문 12개로 1회 측정한 결과입니다.
+
 ## 구조
 
 | 파일 | 역할 |
@@ -97,7 +107,7 @@ python -m app.measure
 
 ## Render 배포
 
-1. Render에서 **New → PostgreSQL**로 DB를 만들고 **Internal Database URL**을 복사합니다. 무료 DB는 만든 지 30일이 지나면 만료됩니다.
+1. Postgres DB를 준비하고 연결 주소를 복사합니다. 실제 배포에서는 Render 무료 DB 한도 때문에 Neon을 썼습니다(Neon의 연결 문자열을 `DATABASE_URL`에 넣음). Render DB를 쓴다면 **New → PostgreSQL**로 만들고 **Internal Database URL**을 복사합니다. Render 무료 DB는 만든 지 30일이 지나면 만료됩니다.
 2. **New → Web Service**에서 GitHub 저장소 `jihosw/jiho-agent`를 연결합니다. 설정은 다음과 같이 합니다.
    - Branch: `claude/hopeful-archimedes-gkt1oc` (병합했다면 `main`)
    - Root Directory: `doc-conflict`
@@ -106,7 +116,7 @@ python -m app.measure
 3. **Environment**에 다음 값을 넣습니다.
    - `ANTHROPIC_API_KEY`: Claude API 키
    - `APP_PASSWORD`: 화면 비밀번호. 넣지 않으면 모든 화면이 503을 냅니다.
-   - `DATABASE_URL`: 1번에서 복사한 Internal Database URL
+   - `DATABASE_URL`: 1번에서 복사한 연결 주소
    - `CLAUDE_CALLS_PER_HOUR`: 선택. 기본값은 100이고, 429를 확인할 때만 1로 낮춥니다.
 4. 배포가 끝나면 아래를 확인합니다. `<주소>`는 Render가 준 주소입니다.
    - `curl <주소>/health` → `{"ok":true,"store":"PgStore"}`. 저장소가 `MemoryStore`로 나오면 `DATABASE_URL`이 빠진 것입니다.
