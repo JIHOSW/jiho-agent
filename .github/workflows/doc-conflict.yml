@@ -1,0 +1,35 @@
+name: doc-conflict tests
+
+on:
+  push:
+    paths: ['doc-conflict/**', '.github/workflows/doc-conflict.yml']
+  pull_request:
+    paths: ['doc-conflict/**', '.github/workflows/doc-conflict.yml']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: doc-conflict
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: dc
+          POSTGRES_PASSWORD: dc
+          POSTGRES_DB: dc_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r requirements.txt
+      # 가짜 Claude 응답만 쓴다. API 키 없음
+      - run: python -m pytest -q
+        env:
+          TEST_DATABASE_URL: postgresql://dc:dc@localhost:5432/dc_test
+      - run: docker build -t doc-conflict .
