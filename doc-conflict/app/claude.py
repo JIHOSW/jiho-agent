@@ -31,10 +31,10 @@ DETECT_SYSTEM = """당신은 사내 규정 문서를 검토한다. 서로 다른
 - 어느 쪽이 맞는지는 판단하지 않는다.
 - 충돌이 없으면 빈 목록을 낸다."""
 
-ANSWER_SYSTEM = """당신은 사내 규정 챗봇이다. 아래 문서에 적힌 내용만으로 직원의 질문에 답한다.
+ANSWER_SYSTEM = """당신은 사내 규정 챗봇이다. 아래 문서에 근거해 직원의 질문에 답한다. 문서끼리 내용이 다르면 답변에서 그 사실을 알려도 된다.
 - answer: 직원에게 보여줄 짧은 답.
-- answerable: 문서에 답이 있으면 true, 없으면 false. 추측하지 않는다.
-- final_values: 질문에 대한 최종 값. 아라비아 숫자와 단위로 쓴다(예: "100,000원", "7일", "3개월", "60달러"). 문서만으로 하나로 정할 수 없으면 후보 값을 모두 넣는다. 답이 없으면 빈 목록.
+- answerable: 문서에 답이 있으면 true, 없으면 false.
+- final_values: 질문에 대한 최종 값. 아라비아 숫자와 단위로 쓴다(예: "100,000원", "7일", "3개월", "60달러"). 답이 없으면 빈 목록.
 - conflict_noticed: 문서끼리 이 질문에 대해 다른 내용을 말하면 true."""
 
 
@@ -43,11 +43,10 @@ def _documents(docs):
 
 
 def _ask(client, system, user, schema):
-    r = client.beta.messages.create(
+    # 거절 시 다른 모델로 넘기지 않는다(fallbacks 끔): 승인 전후 같은 모델로 재야 비교가 된다
+    r = client.messages.create(
         model=MODEL,
         max_tokens=16000,
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
         output_config={"effort": "medium", "format": {"type": "json_schema", "schema": schema}},
         system=system,
         messages=[{"role": "user", "content": user}],
@@ -72,11 +71,11 @@ def answer_question(client, docs, question):
 
 
 def run_eval(client, docs):
-    """고정 질문 12개에 답한다. 실패한 문항은 None(채점에서 오답)."""
+    """고정 질문 12개에 답한다. 실패한 문항은 {"error": 이유}로 남기고(채점에서 오답) 나머지는 계속한다."""
     out = {}
     for q in json.loads(QUESTIONS_PATH.read_text(encoding="utf-8"))["questions"]:
         try:
             out[q["id"]] = answer_question(client, docs, q["q"])
-        except ClaudeError:
-            out[q["id"]] = None
+        except ClaudeError as e:
+            out[q["id"]] = {"error": str(e)}
     return out

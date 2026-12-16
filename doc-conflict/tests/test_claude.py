@@ -16,7 +16,7 @@ class FakeClient:
 
     def __init__(self, replies):
         self.replies, self.sent = list(replies), []
-        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
+        self.messages = SimpleNamespace(create=self._create)
 
     def _create(self, **kwargs):
         self.sent.append(kwargs)
@@ -60,7 +60,7 @@ def test_run_eval_asks_12_fixed_questions_and_never_sends_the_answer_key():
     c = FakeClient(["refusal"] + [ok] * 11)
     out = claude.run_eval(c, DOCS)
     assert len(c.sent) == 12 and set(out) == {f"C{i}" for i in range(1, 7)} | {"U1", "U2", "U3", "U4", "N1", "N2"}
-    assert out["C1"] is None                          # 거절된 문항은 오답으로 남기고 나머지는 계속
+    assert "refusal" in out["C1"]["error"]             # 거절은 오류로 기록하고 나머지는 계속
     key = json.loads((ROOT / "eval" / "answers.json").read_text(encoding="utf-8"))
     text = sent_text(c)
     assert key["note"] not in text and all(a.get("reason", "@@") not in text for a in key["answers"])
@@ -72,3 +72,17 @@ def test_after_approval_chatbot_never_sees_the_rejected_quote():
     c = FakeClient([ok] * 12)
     claude.run_eval(c, apply_approvals(DOCS, [{"conflict": REAL, "approved": "a"}]))
     assert "1박 80,000원까지" not in sent_text(c) and "1박 100,000원 한도" in sent_text(c)
+
+
+def test_no_fallback_and_neutral_fixed_prompt():
+    ok = {"answer": "-", "answerable": True, "final_values": ["1일"], "conflict_noticed": False}
+    c = FakeClient([ok])
+    claude.answer_question(c, DOCS, "q")
+    req = c.sent[0]
+    assert "fallbacks" not in req and "betas" not in req
+    assert "후보 값" not in claude.ANSWER_SYSTEM
+    # 승인 전후 같은 지시문, 첫 측정 뒤에는 바꾸지 않는다. 바꾸면 여기서 실패한다.
+    import hashlib
+    assert hashlib.sha256(claude.ANSWER_SYSTEM.encode()).hexdigest() == ANSWER_SYSTEM_SHA256
+
+ANSWER_SYSTEM_SHA256 = "fe8d5a406ee9b692ec2d4b03d2fd857c34fd389afb1e5f3b640bb194ababcbf6"

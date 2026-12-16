@@ -45,9 +45,12 @@ def grade(answers):
     for key in load_key():
         ans = answers.get(key["id"])
         noticed = isinstance(ans, dict) and ans.get("conflict_noticed") is True
-        items.append({"id": key["id"], "kind": key["kind"], "correct": _correct(key, ans), "conflict_noticed": noticed})
+        ok = _correct(key, ans)
+        outcome = "정답" if ok else "충돌을 알린 오답" if noticed else "알리지 않은 오답"
+        items.append({"id": key["id"], "kind": key["kind"], "correct": ok, "conflict_noticed": noticed, "outcome": outcome})
     conflicts = [x for x in items if x["kind"] == "conflict"]
-    return {"correct": sum(x["correct"] for x in items), "total": len(items), "items": items,
+    outcomes = {o: sum(x["outcome"] == o for x in items) for o in ("정답", "충돌을 알린 오답", "알리지 않은 오답")}
+    return {"correct": sum(x["correct"] for x in items), "total": len(items), "items": items, "outcomes": outcomes,
             "conflict_noticed": sum(x["conflict_noticed"] for x in conflicts), "conflict_total": len(conflicts)}
 
 
@@ -55,3 +58,44 @@ def passed(before, after):
     """1단계 합격선: 승인 후 11/12 이상, 충돌과 무관한 6문항의 정답 수가 승인 전보다 줄지 않음. 승인 전 점수는 조건이 아니다."""
     plain = lambda r: sum(x["correct"] for x in r["items"] if x["kind"] != "conflict")
     return after["correct"] >= 11 and plain(after) >= plain(before)
+
+
+def _norm(t):
+    return re.sub(r"\s+", " ", t or "").strip()
+
+
+def _side_matches(det, planted):
+    d, p = _norm(det.get("quote")), _norm(planted["quote"])
+    return det.get("doc") == planted["doc"] and bool(d) and (d in p or p in d)
+
+
+def _match(det):
+    """탐지한 충돌이 심어둔 충돌과 같으면 (문항 id, {탐지 쪽: 심은 쪽}). 아니면 None."""
+    for key in load_key():
+        p = key.get("conflict")
+        if not p:
+            continue
+        for x, y in (("a", "a"), ("a", "b")):
+            other_x, other_y = "b" if x == "a" else "a", "b" if y == "a" else "a"
+            if _side_matches(det[x], p[y]) and _side_matches(det[other_x], p[other_y]):
+                return key["id"], {x: y, other_x: other_y}
+    return None
+
+
+def score_detection(detected):
+    """심어둔 6건 중 찾은 수와, 심어두지 않은 것을 충돌로 낸 수."""
+    matches = [_match(d) for d in detected]
+    found = sorted({m[0] for m in matches if m})
+    planted = sum("conflict" in k for k in load_key())
+    return {"found": len(found), "planted": planted, "false": sum(m is None for m in matches), "found_ids": found}
+
+
+def key_approvals(detected):
+    """측정용 승인: 심어둔 충돌과 맞는 탐지에 정답 쪽을 승인한다. 심어두지 않은 탐지는 승인하지 않는다."""
+    correct = {k["id"]: k["conflict"]["correct"] for k in load_key() if "conflict" in k}
+    out = []
+    for d in detected:
+        m = _match(d)
+        approved = next(x for x, y in m[1].items() if y == correct[m[0]]) if m else None
+        out.append({"conflict": d, "approved": approved})
+    return out
