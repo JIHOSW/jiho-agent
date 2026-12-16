@@ -7,15 +7,23 @@ from app import web
 from app.grading import load_key
 from tests.test_claude import FAKE, REAL, FakeClient, sent_text
 
+def client(pw=None):
+    import base64
+    h = {"Authorization": "Basic " + base64.b64encode(f"u:{pw}".encode()).decode()} if pw else {}
+    return TestClient(web.app, headers=h)
+
+
 OK = {"answer": "-", "answerable": True, "final_values": ["100,000원"], "conflict_noticed": False}
 
 
 @pytest.fixture
-def env(store):
+def env(store, monkeypatch):
+    monkeypatch.setenv("APP_PASSWORD", "pw")
+    monkeypatch.setattr(web, "budget", web.CallBudget(1000))
     fake = FakeClient([])
     web.app.dependency_overrides[web.get_store] = lambda: store
     web.app.dependency_overrides[web.get_client] = lambda: fake
-    yield TestClient(web.app), store, fake
+    yield client("pw"), store, fake
     web.app.dependency_overrides.clear()
 
 
@@ -93,3 +101,50 @@ def test_claude_error_is_shown(env):
 
 def test_unknown_run_is_404(env):
     assert env[0].get("/runs/999").status_code == 404
+
+
+@pytest.mark.parametrize("method, path", [("get", "/"), ("get", "/runs/1"), ("post", "/runs"), ("post", "/runs/upload")])
+def test_every_page_needs_password(env, method, path):
+    http, _, fake = env
+    assert getattr(client(), method)(path).status_code == 401
+    r = getattr(client("wrong"), method)(path)
+    assert r.status_code == 401 and "WWW-Authenticate" in r.headers and not fake.sent
+
+
+def test_health_is_open_and_unset_password_fails_closed(env, monkeypatch):
+    assert TestClient(web.app).get("/health").status_code == 200
+    monkeypatch.delenv("APP_PASSWORD")
+    assert env[0].get("/").status_code == 503
+
+
+def test_claude_call_limit_returns_429_before_calling(env, monkeypatch):
+    http, _, fake = env
+    monkeypatch.setattr(web, "budget", web.CallBudget(2))
+    url = start_sample(http, fake, [REAL])               # 1회 사용
+    r = http.post(f"{url}/eval")                         # 24회가 필요해 거절
+    assert r.status_code == 429 and "호출 제한" in r.text and len(fake.sent) == 1
+    fake.replies.append({"conflicts": []})
+    assert http.post("/runs", data={"source": "sample"}, follow_redirects=False).status_code == 303  # 남은 1회
+    assert http.post("/runs", data={"source": "sample"}).status_code == 429
+
+
+def md(name, size):
+    return ("files", (name, b"a" * size, "text/markdown"))
+
+
+@pytest.mark.parametrize("files, status", [
+    ([md(f"{i}.md", 10) for i in range(web.MAX_FILES + 1)], 400),
+    ([md("big.md", web.MAX_FILE_BYTES + 1)], 413),
+    ([md(f"{i}.md", web.MAX_FILE_BYTES) for i in range(web.MAX_TOTAL_BYTES // web.MAX_FILE_BYTES + 1)], 413),
+])
+def test_upload_limits(env, files, status):
+    http, _, fake = env
+    r = http.post("/runs/upload", files=files)
+    assert r.status_code == status and not fake.sent
+
+
+def test_oversized_body_is_cut_before_parsing(env):
+    http, _, fake = env
+    r = http.post("/runs/upload", content=b"x" * (web.MAX_TOTAL_BYTES + 70_000),
+                  headers={"content-type": "multipart/form-data; boundary=zz"})
+    assert r.status_code == 413 and not fake.sent
