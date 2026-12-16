@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCS 스터디</title>
+<style>
+:root{--g:#0d5c4c;--g2:#0a4a3d;--lime:#8cc63f;--bg:#f6f8f5;--line:#e3e8e2;--ink:#1d2a26;--muted:#6b7a74}
+*{box-sizing:border-box}
+body{font:16px/1.6 "Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;margin:0;color:var(--ink);background:#fff}
+.wrap{max-width:720px;margin:auto;padding:0 18px}
+header{border-bottom:1px solid var(--line);background:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+.logo{font-weight:800;font-size:20px;color:var(--g);letter-spacing:-.5px}.logo small{display:block;font-size:10px;font-weight:500;color:var(--muted);letter-spacing:0;margin-top:-4px}
+.hero{background:linear-gradient(120deg,#eef5e4 0%,#dcebc6 100%);padding:28px 0 32px}
+.tag{display:inline-block;background:var(--g);color:#fff;font-size:12px;font-weight:700;padding:2px 10px;border-radius:4px}
+.hero h1{font-size:22px;line-height:1.45;margin:10px 0 6px;font-weight:700}.hero h1 em{font-style:normal;color:#5f9b1f}
+.hero p{margin:0;color:var(--muted);font-size:14px}
+.stats{display:flex;gap:10px;margin-top:16px}.stats div{background:#fff;border-radius:14px;padding:8px 14px;font-size:13px;color:var(--muted)}.stats b{display:block;font-size:18px;color:var(--g)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:22px 0 6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+nav button{border:0;border-right:1px solid var(--line);border-radius:0;background:none;padding:14px 4px;font-weight:700;font-size:14px;color:var(--ink);text-align:center;min-height:64px;cursor:pointer}
+nav button:nth-child(3n){border-right:0}nav button:nth-child(-n+3){border-bottom:1px solid var(--line)}
+nav button .ic{display:block;height:28px;color:var(--g)}
+nav button.on{color:var(--g);background:#f1f7ea}
+h2{position:relative;font-size:19px;margin:24px 0 12px;padding-left:4px}
+h2::before{content:"";position:absolute;left:-6px;top:-4px;width:12px;height:12px;border-radius:50%;background:var(--lime);opacity:.9;z-index:-1}
+#app{padding-bottom:40px}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px;background:#fff;margin-bottom:14px}
+.q-passage{white-space:pre-line;margin:0 0 12px}
+.q-table{border-collapse:collapse;width:100%;overflow-x:auto;display:block;margin:0 0 12px;font-size:14px}
+.q-table th{background:var(--g);color:#fff;font-weight:600}.q-table td,.q-table th{border:1px solid var(--line);padding:6px 10px;text-align:center}
+.q-choices{list-style:none;padding:0;margin:0;counter-reset:c}
+.q-choices button{font:inherit;width:100%;text-align:left;min-height:48px;margin:5px 0;padding:10px 14px 10px 46px;border:1px solid var(--line);border-radius:12px;background:#fff;position:relative;color:var(--ink);cursor:pointer}
+.q-choices li{counter-increment:c}.q-choices button::before{content:counter(c);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:var(--bg);color:var(--g);font-size:13px;font-weight:700;display:grid;place-items:center}
+.q-choices button.sel{border-color:var(--g);background:#eef6ec}.q-choices button.sel::before{background:var(--g);color:#fff}
+.q-choices button:disabled{cursor:default;opacity:1}
+.btn{display:inline-block;font:inherit;font-weight:700;min-height:46px;padding:10px 26px;border:0;border-radius:999px;background:linear-gradient(90deg,var(--g),#178a6c);color:#fff;cursor:pointer;margin:6px 6px 0 0}
+.btn.ghost{background:#fff;color:var(--muted);border:1px solid var(--line);font-weight:500;font-size:14px}
+.fb{border-radius:16px;padding:16px 18px;background:var(--bg);margin-top:4px}
+.ok{color:#2e8b2e;font-weight:700}.bad{color:#d0402b;font-weight:700}.src{font-size:13px;color:var(--muted)}.src a{color:var(--g)}
+.ai{display:inline-block;font-size:11px;font-weight:700;color:#5f9b1f;border:1px solid #b9dc8c;border-radius:4px;padding:0 6px;margin-right:4px}
+.timer{float:right;background:var(--g);color:#fff;border-radius:999px;padding:2px 14px;font-size:15px}
+.result{background:var(--g);color:#fff;border-radius:16px;padding:26px 20px}.result h2{color:#fff;margin-top:0}.result p{border-top:1px solid rgba(255,255,255,.25);margin:0;padding:12px 0;display:flex;justify-content:space-between}
+.result .big{font-size:40px;font-weight:800;border:0;padding:0 0 10px;display:block}
+footer{background:#1f2321;color:#9aa39f;font-size:12px;padding:22px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="logo">NCS 스터디<small>은행권 필기 대비</small></div></div></header>
+<section class="hero"><div class="wrap">
+<span class="tag">은행권 NCS</span>
+<h1>매일 한 문제씩,<br><em>합격 루틴</em>을 만듭니다.</h1>
+<p>의사소통 · 수리 · 문제해결 영역을 풀고, 틀린 문제는 오답노트로 다시 확인하세요.</p>
+<div class="stats"><div><b id="st-total">-</b>전체 문항</div><div><b id="st-wrong">-</b>오답노트</div></div>
+</div></section>
+<div class="wrap"><nav id="areas"></nav><main id="app"></main></div>
+<footer><div class="wrap">개인 학습용 · 기록은 이 기기 브라우저에만 저장됩니다. 문제 출처는 각 문항에 표시됩니다.</div></footer>
+<script type="module">
+import { AREAS, pickQuestion, grade, recordPracticeAnswer, retryPool, recordRetryAnswer, hideQuestion, MOCK_SECONDS, pickMockExam, gradeMock, applyMockResult } from './logic.js';
+import { renderQuestion } from './render.js';
+
+// All study records live only in this browser (localStorage); no server, no API key.
+const KEY = 'ncs-study-v1';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const save = s => localStorage.setItem(KEY, JSON.stringify(s));
+const state = Object.assign({ wrongNote: [], hiddenIds: [], area: '전체' }, load());
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const questions = await fetch('./data/questions.json').then(r => r.json());
+const nav = document.getElementById('areas');
+const ICON = {'전체': '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>', '의사소통': '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>', '수리': '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>', '문제해결': '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>', '오답노트': '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/><path d="M12 8v4l3 2"/></svg>', '모의고사': '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>'};
+// Nav item: icon + label; .on marks the current mode.
+const navBtn = (label, key, onclick) => { const b = document.createElement('button'); b.dataset.key = key; b.innerHTML = `<span class="ic">${ICON[key]}</span><span class="lb"></span>`; b.querySelector('.lb').textContent = label; b.onclick = onclick; nav.append(b); return b; };
+const mark = key => nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.key === key));
+['전체', ...AREAS].forEach(a => navBtn(a, a, () => { state.area = a; save(state); next(); }));
+document.getElementById('st-total').textContent = questions.length;
+
+const WN = '오답노트';
+const wb = navBtn(WN, WN, () => { state.area = WN; save(state); next(); });
+const wbLabel = () => { const n = retryPool(questions, state.wrongNote, state.hiddenIds).length; wb.querySelector('.lb').textContent = `${WN} ${n}`; document.getElementById('st-wrong').textContent = n; };
+wbLabel();
+navBtn('모의고사 10분', '모의고사', startMock);
+let timer;
+function startMock() {
+  clearInterval(timer); mark('모의고사');
+  const exam = pickMockExam(questions, state.hiddenIds); const answers = {}; let left = MOCK_SECONDS;
+  if (!exam.length) { app.textContent = '풀 수 있는 문제가 없습니다.'; return; }
+  app.innerHTML = '<h2>모의고사 <span class="timer" id="tm"></span></h2><div id="qs"></div><button class="btn" id="sub">제출하기</button>';
+  document.getElementById('qs').innerHTML = exam.map((q, i) => `<div class="card" data-q="${esc(q.id)}"><p class="src">${i + 1}번 · ${esc(q.area)}</p>${renderQuestion(q)}</div>`).join('');
+  app.querySelectorAll('[data-q] [data-choice]').forEach(b => b.onclick = () => {
+    const box = b.closest('[data-q]'); answers[box.dataset.q] = +b.dataset.choice;
+    box.querySelectorAll('[data-choice]').forEach(x => x.classList.toggle('sel', x === b));
+  });
+  const tick = () => { const m = Math.floor(left / 60), s = left % 60; document.getElementById('tm').textContent = m + ':' + String(s).padStart(2, '0'); };
+  const submit = () => {
+    clearInterval(timer);
+    const r = gradeMock(exam, answers);
+    state.wrongNote = applyMockResult(state.wrongNote, r); save(state); wbLabel();
+    app.innerHTML = `<div class="result"><h2>모의고사 결과</h2><span class="big">${r.score} / ${r.total}</span>` + Object.entries(r.byArea).map(([a, v]) => `<p><span>${esc(a)}</span><span>${v.correct}/${v.total} · ${Math.round(v.accuracy * 100)}%</span></p>`).join('') + '<p>틀린 문제는 오답노트에 저장되었습니다.</p></div>';
+  };
+  document.getElementById('sub').onclick = submit;
+  tick();
+  timer = setInterval(() => { left--; tick(); if (left <= 0) submit(); }, 1000);
+}
+
+function next() {
+  clearInterval(timer); mark(state.area);
+  const retry = state.area === WN;
+  const q = retry ? pickQuestion(retryPool(questions, state.wrongNote, state.hiddenIds), '전체') : pickQuestion(questions, state.area, state.hiddenIds);
+  if (!q) { app.textContent = retry ? '오답노트가 비어 있습니다.' : '풀 수 있는 문제가 없습니다.'; return; }
+  app.innerHTML = `<h2>${esc(state.area)}</h2><div class="card"><p class="src">${esc(q.area)}</p>` + renderQuestion(q) + '</div><div id="fb"></div>';
+  app.querySelectorAll('[data-choice]').forEach(b => b.onclick = () => {
+    const r = grade(q, +b.dataset.choice);
+    state.wrongNote = retry ? recordRetryAnswer(state.wrongNote, q.id, r.correct) : recordPracticeAnswer(state.wrongNote, q, r.correct);
+    save(state); wbLabel();
+    app.querySelectorAll('[data-choice]').forEach(x => { x.disabled = true; x.classList.toggle('sel', x === b); });
+    const src = r.sourceUrl ? `<a href="${esc(r.sourceUrl)}" rel="noopener">${esc(r.source)}</a>` : esc(r.source);
+    const fb = document.getElementById('fb'); fb.className = 'fb'; fb.innerHTML =
+      `<p class="${r.correct ? 'ok' : 'bad'}">${r.correct ? '정답!' : '오답 — 정답: ' + (q.answer + 1) + '번'}</p>` +
+      `<p>${r.aiExplanation ? '<span class="ai">AI 해설</span>' : ''}${esc(r.explanation)}</p><p class="src">출처: ${src}</p>` +
+      '<button class="btn" id="nx">다음 문제</button><button class="btn ghost" id="rp">정답이 이상해요 (숨기기)</button>';
+    document.getElementById('nx').onclick = next;
+    document.getElementById('rp').onclick = () => { state.hiddenIds = hideQuestion(state.hiddenIds, q.id); save(state); next(); };
+  });
+}
+next();
+</script>
+</body>
+</html>
