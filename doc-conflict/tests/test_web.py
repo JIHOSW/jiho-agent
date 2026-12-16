@@ -148,3 +148,31 @@ def test_oversized_body_is_cut_before_parsing(env):
     r = http.post("/runs/upload", content=b"x" * (web.MAX_TOTAL_BYTES + 70_000),
                   headers={"content-type": "multipart/form-data; boundary=zz"})
     assert r.status_code == 413 and not fake.sent
+
+
+def test_side_by_side_answers_and_evidence_from_storage_without_new_calls(env):
+    http, store, fake = env
+    url = start_sample(http, fake, [REAL])
+    cid = store.get_run(int(url.rsplit("/", 1)[1]))["conflicts"][0]["id"]
+    http.post(f"{url}/approve", data={f"c{cid}": "a"})
+    before = {**OK, "answer": "승인전답변: 문서마다 다릅니다", "final_values": ["100,000원", "80,000원"], "conflict_noticed": True}
+    after = {**OK, "answer": "승인후답변: 1박 100,000원까지"}
+    fake.replies += [before] * 12 + [after] * 12
+    http.post(f"{url}/eval")
+    calls = len(fake.sent)
+    page = http.get(url).text
+    assert len(fake.sent) == calls                                   # 보기만 해서는 Claude를 부르지 않는다
+    assert "승인전답변" in page and "승인후답변" in page and "국내 출장 숙박비는 1박에 얼마까지 나오나요?" in page
+    assert "1박 80,000원까지 실비로 받을 수 있습니다." in page          # 승인 전 근거: 옛 값이 나오는 원문
+    assert "최종값이 나오는 원문(코드로 찾음)" in page
+
+
+def test_old_eval_without_saved_answers_still_shows_scores(env):
+    http, store, fake = env
+    url = start_sample(http, fake, [REAL])
+    rid = int(url.rsplit("/", 1)[1])
+    from app.grading import grade
+    store.save_eval(rid, "before", grade({}))                         # 답변 저장 전 형식의 기록
+    store.save_eval(rid, "after", grade({}))
+    page = http.get(url).text
+    assert "0/12" in page and "답변이 저장되기 전 기록" in page

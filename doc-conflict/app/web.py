@@ -13,7 +13,10 @@ from fastapi.responses import PlainTextResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app import claude
+import json
+
 from app.approval import apply_approvals, preview_exclusions
+from app.evidence import find_evidence
 from app.grading import grade, passed, score_detection
 from app.measure import load_samples
 from app.store import MemoryStore, PgStore
@@ -71,6 +74,7 @@ def _spend(n):
     if not budget.take(n):
         raise HTTPException(429, f"Claude 호출 제한(시간당 {budget.per_hour}회)을 넘었습니다. 잠시 뒤 다시 시도하세요.")
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
+QUESTIONS = {q["id"]: q["q"] for q in json.loads(claude.QUESTIONS_PATH.read_text(encoding="utf-8"))["questions"]}
 # shortcut: DATABASE_URL이 없으면 메모리 저장(재시작하면 사라짐), 로컬 확인용. 배포에는 반드시 설정한다
 _store = PgStore(os.environ["DATABASE_URL"]) if os.environ.get("DATABASE_URL") else MemoryStore()
 
@@ -123,7 +127,7 @@ def _view(request, run, status=200, **extra):
         ev = run["evals"]
         if {"before", "after"} <= set(ev):
             ctx["passed"] = passed(ev["before"], ev["after"])
-    return page(request, status, **ctx)
+    return page(request, status, questions=QUESTIONS, **ctx)
 
 
 @app.exception_handler(HTTPException)
@@ -200,7 +204,11 @@ def evaluate(request: Request, rid: int, store=Depends(get_store), client=Depend
     # shortcut: 24번을 차례로 불러 수 분 걸린다, 느리면 백그라운드 작업으로 바꾼다
     for phase, docs in (("before", run["docs"]), ("after", approved)):
         try:
-            store.save_eval(rid, phase, grade(claude.run_eval(client, docs)))
+            answers = claude.run_eval(client, docs)
+            # 답변과 근거를 채점 결과와 함께 저장해 두고, 화면은 저장된 것만 보여준다(다시 부르지 않음)
+            evidence = {qid: find_evidence(docs, QUESTIONS[qid], (a or {}).get("final_values") or [])
+                        for qid, a in answers.items()}
+            store.save_eval(rid, phase, {**grade(answers), "answers": answers, "evidence": evidence})
         except anthropic.APIError as e:
             return _view(request, run, 502, error=f"Claude 호출 실패: {e}")
     return RedirectResponse(f"/runs/{rid}", status_code=303)

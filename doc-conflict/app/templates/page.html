@@ -90,9 +90,26 @@
     {% endfor %}
   </table>
   <p>합격선(승인 후 11/12 이상, 충돌과 무관한 6문항이 줄지 않음): <strong>{{ "통과" if passed else "미달" }}</strong></p>
+  <h3>문항별 승인 전후 답변</h3>
+  {% if not (b.answers and a.answers) %}<p class="muted">답변이 저장되기 전 기록이라 점수만 보여줍니다. 전후 평가를 다시 실행하면 답변과 근거가 저장됩니다.</p>{% endif %}
   <table>
     <tr><th>문항</th><th>승인 전</th><th>승인 후</th></tr>
-    {% for x in b["items"] %}<tr><td>{{ x.id }}</td><td>{{ x.outcome }}</td><td>{{ a["items"][loop.index0].outcome }}</td></tr>{% endfor %}
+    {% for x in b["items"] %}{% set y = a["items"][loop.index0] %}
+    <tr>
+      <td>{{ x.id }}<br><span class="muted">{{ questions[x.id] }}</span></td>
+      {% for r, it in ((b, x), (a, y)) %}
+      <td><strong>{{ it.outcome }}</strong>
+        {% set ans = r.answers[it.id] if r.answers else None %}
+        {% if ans and ans.error %}<br>오류: {{ ans.error }}
+        {% elif ans %}<br>{{ ans.answer }}<br><span class="muted">최종값: {{ ans.final_values|join(", ") or "없음" }}{% if not ans.answerable %} (답변 불가){% endif %}</span>
+          {% set ev = r.evidence[it.id] %}
+          {% if ev %}<br><span class="muted">최종값이 나오는 원문(코드로 찾음):</span>
+            {% for e in ev %}<blockquote>{{ e.doc }}: {{ e.text }}</blockquote>{% endfor %}{% endif %}
+        {% endif %}
+      </td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
   </table>
   {% endif %}
 </section>
