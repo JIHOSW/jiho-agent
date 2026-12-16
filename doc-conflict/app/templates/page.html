@@ -174,7 +174,7 @@
 
     {% if excluded is defined %}
     <h3>승인하면 챗봇 입력에서 빠지는 문장 {{ excluded|length }}개</h3>
-    {% for x in excluded %}<blockquote>{{ x.doc }}: {{ x.text }}</blockquote>{% endfor %}
+    {% for x in excluded %}<blockquote>{{ x.doc }}: {{ x.text }}<br>→ 그 자리에 들어갈 표기: {{ x.marker }}</blockquote>{% endfor %}
     {% endif %}
   </section>
 
