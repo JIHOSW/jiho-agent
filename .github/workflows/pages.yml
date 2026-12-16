@@ -19,6 +19,7 @@ on:
       - 'LLM 과정 발표 html 모션 ppt/**'
       - 'apply/**'
       - 'career-web/**'
+      - 'ncs-study/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -89,6 +90,9 @@ jobs:
           # 지원서 에이전트 웹 화면(공고 URL을 넣어 실행): 짧은 주소(agent)
           mkdir -p "$RUNNER_TEMP/jiho-pages/agent"
           cp -a "career-web/." "$RUNNER_TEMP/jiho-pages/agent/"
+          # 은행권 NCS 공부 앱(정적 페이지, 시험 파일·조사 메모는 빼고): 짧은 주소(ncs-study)
+          mkdir -p "$RUNNER_TEMP/jiho-pages/ncs-study"
+          (cd "ncs-study" && cp -a index.html *.js data "$RUNNER_TEMP/jiho-pages/ncs-study/")
           # 회사별 입사지원 포트폴리오(지원서 스킬의 publish 결과): apply/<회사-직무>/
           if [ -d apply ]; then
             mkdir -p "$RUNNER_TEMP/jiho-pages/apply"
