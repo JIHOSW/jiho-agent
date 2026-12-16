@@ -1,0 +1,282 @@
+# Ouroboros ouroboros_generate_seed 응답의 "Seed YAML"을 그대로 옮김.
+# Seed ID: seed_a9e11aa4a81e, Interview ID: interview_20261216_151501, Ambiguity Score: 0.11
+# Ouroboros는 이 시드를 디스크에 저장하지 않았다(~/.ouroboros/seeds/ 비어 있음).
+goal: Build doc-conflict v2 on a new branch based on claude/doc-conflict-review-fixes.
+  In the copy given to the chatbot, every span removed from an approved conflict is
+  replaced by a fixed marker. The marker holds the approved sentence exactly as it
+  appears in its source document, plus the source document name. The goal is that
+  the evaluation AI stops saying a clause is empty and stops telling users to re-check
+  content that is already approved.
+task_type: code
+brownfield_context:
+  project_type: brownfield
+  context_references:
+  - path: /home/user/jiho-agent/doc-conflict
+    role: primary
+    summary: 'doc-conflict app: detect_conflicts, verify_conflicts, apply_approvals,
+      preview_exclusions, _span, MemoryStore/PgStore'
+  - path: /home/user/jiho-agent/doc-conflict/app/grading.py
+    role: reference
+    summary: grade() looks only at final_values; must not change
+  - path: /home/user/jiho-agent/doc-conflict/README.md
+    role: reference
+    summary: Measurement table that gets a v2 row
+  - path: /home/user/jiho-agent/CLAUDE.md
+    role: reference
+    summary: HISTORY.md entry format rules
+  existing_patterns:
+  - Approval rejects duplicate quotes, the same way the missing or duplicate approved-sentence
+    rejection works
+  - The quote check and _span ignore whitespace differences
+  - Same-document conflicts are dropped by the quote check
+  - Pending conflicts are never removed; only the unapproved quote of an approved
+    conflict is removed
+  - test_same_ai_input pins the AI input hash
+  - Answer text is stored with evaluation results starting at 1f63638
+  existing_dependencies:
+  - pytest
+  - MemoryStore/PgStore (Neon Postgres in deployment)
+  - Render deployment
+constraints:
+- Original documents are never modified; changes apply only to the copy
+- The approved sentence is used verbatim; the AI never writes a new sentence
+- The answer file is never consulted
+- Samples, questions, answers, grading (app/grading.py grade(), which looks only at
+  final_values) and prompts are not changed
+- Tests are committed first; the implementation goes in the next, separate commit
+- The v2 score is recorded separately from the v1 score (10/12 → 12/12)
+- v2 is built on a new branch based on claude/doc-conflict-review-fixes; for measurement,
+  the Render deploy branch is switched to it
+- 'The removed-span marker is fixed as [담당자 확인 기준: "<승인된 원문>" (출처: <문서명>)] and holds
+  only facts, with no instructions such as ''따르라'' (follow this)'
+- <승인된 원문> is the actual sentence found in the approved side's source document (whitespace
+  and line breaks kept as-is), not the stored quote string; no escaping or clean-up,
+  even if it contains double quotes, line breaks, or a document name with parentheses
+- If the approved sentence is missing from its source document or appears there two
+  or more times, approval is rejected, the same way the existing duplicate-quote rejection
+  works
+- Unapproved (pending) conflicts keep their original text, as in v1
+- 'No reviewer memo: no new input field and no storage change'
+- If one document has several removed spans, each span gets its own marker
+- The approved sentence may appear twice in the whole copy (once in its own document,
+  once at the removed span)
+- The pre-approval AI input hash must equal v1
+- The post-approval hash in the existing test_same_ai_input is re-pinned to the v2
+  value in the test commit, and the reason is written in HISTORY
+- The removed-sentence preview shows both the sentence to be removed and the marker
+  that will replace it
+- Pass criterion ③ is fixed before v2 is measured, and v1's second-run saved answers
+  are judged by the same criterion
+- Phrase counts ('비어 있', '인사팀', '확인하', etc.) are counted in code and recorded for
+  reference only; they are not part of the pass condition
+- v2 is measured once on the deployed site, the same way as v1, and compared 1:1 with
+  v1's second run
+- v1's second-run answers come only from files the user copies from the deployed site;
+  no DB address is put in this environment
+- If v1's answers cannot be obtained, v2 still proceeds and the v1 comparison is recorded
+  as '미확인' (unverified)
+- No new export feature
+- The C6 leftover text after the quote (', 이를 넘으면 진단서를...') is not fixed; it stays
+  as a known limitation
+- HISTORY.md entries follow the CLAUDE.md format; no API keys or passwords; records
+  go in the same commit as the related code
+acceptance_criteria:
+- description: 'In the approved chatbot copy, each removed span is replaced by its
+    own exact [담당자 확인 기준: "<승인된 원문>" (출처: <문서명>)] string. The approved sentence is
+    byte-identical to the actual sentence in the approved side''s source document,
+    and both the original documents and pending conflicts stay unchanged'
+  semantic_ac_key: ac_e61073b0f7b04b33
+  verify_command: python -m pytest -q tests/test_v2_marker.py
+  verify_cwd: doc-conflict
+  expected_artifacts:
+  - doc-conflict/tests/test_v2_marker.py
+- description: If the approved sentence is missing from its source document or appears
+    there two or more times, approval is rejected the same way as the existing duplicate-quote
+    rejection
+  semantic_ac_key: ac_40d07241ae5d0fe1
+  verify_command: python -m pytest -q tests/test_v2_marker.py -k reject
+  verify_cwd: doc-conflict
+- description: The removed-sentence preview on the approval screen shows each sentence
+    to be removed together with its marker, and the preview text matches the actual
+    chatbot copy exactly
+  semantic_ac_key: ac_805db1fb32c06ab7
+  verify_command: python -m pytest -q tests/test_v2_marker.py -k preview
+  verify_cwd: doc-conflict
+- description: The pre-approval AI input hash equals v1, and the post-approval hash
+    in test_same_ai_input is pinned to the v2 value
+  semantic_ac_key: ac_448c8f60a12ea96e
+  verify_command: python -m pytest -q tests -k same_ai_input
+  verify_cwd: doc-conflict
+- description: Git history has a test commit (tests fail before implementation) followed
+    by a separate implementation commit, and HISTORY records why the post-approval
+    hash was re-pinned
+  semantic_ac_key: ac_63f90cad6a941519
+  verify_exemption_reason: Whether the tests failed before implementation, and the
+    order and meaning of the commits, depend on running the tests at the earlier commit
+    and reading the commit contents; one fixed command cannot decide this
+- description: 'v2 passes on the deployed site: post-approval score is at least 11/12,
+    the 6 conflict-unrelated questions do not drop below their pre-approval result,
+    and a human reads all post-approval answers to C1–C6 and finds none that call
+    a clause empty or ask to re-check already-approved content'
+  semantic_ac_key: ac_ac9c84760c1d5613
+  verify_exemption_reason: This needs a single run of the external evaluation AI on
+    the deployed site, plus a human judgment of criterion ③
+- description: 'The README measurement table has a v2 row, and the HISTORY.md result
+    field also records: pre- and post-approval scores, the ③ human judgment, phrase
+    counts (reference only), the v1 comparison (or ''미확인'' if v1 answers were not
+    obtained), and the limitation that one run may give a chance ③ result'
+  semantic_ac_key: ac_ac1d2f44e2fe913f
+  verify_command: grep -q 'v2' doc-conflict/README.md && grep -sq '담당자 확인 기준' HISTORY.md
+    doc-conflict/HISTORY.md
+  expected_artifacts:
+  - doc-conflict/README.md
+- description: '[from-user][refined]
+
+    Decision: v2 완료 = ①+②+③ 모두 만족.
+
+    ① 승인 후 11/12 이상, 충돌과 무관한 6문항이 승인 전보다 줄지 않음 (v1 합격선 그대로).
+
+    ② 지운 자리마다 승인된 원문과 출처 문서명이 남는지 테스트로 확인 (필수).
+
+    ③ 사람이 승인 후 충돌 6문항(C1~C6)의 답변을 모두 읽고, a. 조항이 비어 있거나 내용이 없다고 말함, b. 이미 승인된 내용인데
+    다시 확인하라고 안내함, 중 하나라도 해당하면 실패. 6문항 모두 해당 없음이어야 합격.
+
+
+    Reasoning:
+
+    - v1 승인 후 점수가 이미 12/12라 점수만으로는 v2 개선을 보여줄 수 없다. 빈 조항 안내 문제는 채점(최종값만 봄) 밖에 있다.
+
+
+    Constraints (user-stated):
+
+    - ③ 기준은 v2를 측정하기 전에 고정한다.
+
+    - v1의 2회차 저장 답변도 같은 기준으로 판정해서 v1과 v2를 비교한다.
+
+    - v1 2회차 답변은 배포 화면에 이미 표시되므로, 사용자가 C1~C6의 승인 후 답변을 복사해 파일로 저장한다. DB 주소는 이 환경에
+    넣지 않는다.
+
+    - 문구 개수(''비어 있''·''인사팀''·''확인하'' 등)도 코드로 세되 참고로만 기록하고 합격 조건에는 넣지 않는다.
+
+    - v1 답변을 복사하지 못해도 v2 구현은 진행한다. 이 경우 v1과의 비교는 "미확인"으로 기록한다.
+
+
+    Out of scope (user-stated):
+
+    - 새 내보내기 기능은 만들지 않는다.
+
+
+    Codebase context (main session verified):
+
+    - app/grading.py grade()는 final_values만 본다. 채점과 지시문은 바꾸지 않는다.
+
+    - 답변 문장(answer)은 1f63638부터 평가 결과와 함께 저장된다.
+
+    - v1 2회차 저장 답변은 배포 DB(Neon)에 있고 이 환경에서는 읽을 수 없다.'
+  semantic_ac_key: ac_76cf9a5bc023f143
+- description: '[from-user] 네. 첫 커밋 테스트에 세 가지를 넣는다: 지운 자리마다 고정 형식 문자열이 글자 그대로 남는다,
+    보류 충돌과 원본 문서는 바뀌지 않는다, 승인 문장은 저장된 원문과 바이트 단위로 같다. 한 문서에서 여러 구간이 지워지면 구간마다 표기를
+    남긴다. 추가로 정한 것: 승인 전 AI 입력 해시는 v1과 같아야 한다(승인 전 비교를 공정하게 하기 위해). 기존 test_same_ai_input의
+    승인 후 해시는 v1 값으로 고정돼 있어 v2에서는 반드시 깨지므로, 테스트 커밋에서 v2 값으로 다시 고정하고 그 이유를 HISTORY에
+    적는다. C6처럼 인용 뒤에 이어지던 문장(", 이를 넘으면 진단서를...")은 v2에서 고치지 않고 알려진 한계로 남긴다(범위 밖).'
+  semantic_ac_key: ac_524c11233d1ba9db
+assumptions:
+- The new tests go in doc-conflict/tests/test_v2_marker.py (file name not fixed by
+  the user)
+- The existing test_same_ai_input is somewhere under doc-conflict/tests and can be
+  selected with pytest -k
+- HISTORY.md is at the repository root (/home/user/jiho-agent/HISTORY.md) or at doc-conflict/HISTORY.md
+- The v2 branch name is left to the worker
+- The v1 answers the user copies are saved under doc-conflict; the exact path is left
+  to the worker
+ontology_schema:
+  name: DocConflictApprovalV2
+  description: The policy-document conflicts, the reviewer approvals, and the chatbot
+    copy built from them, where each removed span is replaced by a marker holding
+    the approved original sentence and its source
+  fields:
+  - name: conflict_id
+    type: string
+    description: Conflict ID (e.g. C1–C6)
+    required: true
+  - name: status
+    type: string
+    description: Approved or pending
+    required: true
+  - name: approved_doc
+    type: string
+    description: Name of the source document on the approved side
+    required: true
+  - name: approved_quote
+    type: string
+    description: Stored approved quote (whitespace may differ)
+    required: true
+  - name: approved_sentence
+    type: string
+    description: Actual sentence found verbatim in the approved source document (whitespace
+      and line breaks kept)
+    required: true
+  - name: removed_spans
+    type: array
+    description: Unapproved spans removed from the copy; one marker per span
+    required: true
+  - name: marker
+    type: string
+    description: '[담당자 확인 기준: "<승인된 원문>" (출처: <문서명>)]'
+    required: true
+  - name: preview
+    type: array
+    description: Pairs of sentence to remove and marker to insert, shown in the preview
+    required: true
+  - name: ai_input_hash
+    type: string
+    description: Hash of the AI input before and after approval
+    required: true
+  - name: measurement
+    type: object
+    description: Pre/post-approval scores, ③ judgment, phrase counts (reference only),
+      v1 comparison or 미확인 (unverified)
+    required: true
+evaluation_principles:
+- name: verbatim_fidelity
+  description: The approved sentence matches the source document byte for byte; no
+    AI-written or cleaned-up text
+  weight: 0.3
+- name: non_destruction
+  description: Original documents, pending conflicts, grading, samples and prompts
+    are unchanged
+  weight: 0.25
+- name: user_visible_improvement
+  description: The evaluation AI no longer says a clause is empty or asks to re-check
+    approved content, judged by the fixed criterion ③
+  weight: 0.25
+- name: honest_recording
+  description: Results are recorded as measured, with 미확인 (unverified) and the single-run
+    limitation stated
+  weight: 0.1
+- name: scope_discipline
+  description: No memo, no export feature, no C6 fix, no other scope growth
+  weight: 0.1
+exit_conditions:
+- name: all_pass
+  description: Every completion criterion is met
+  criteria: Criteria ①, ② and ③ all pass, and the README and HISTORY records are in
+    place
+- name: v1_unavailable
+  description: The v1 answers could not be obtained
+  criteria: v2 is completed and the v1 comparison is recorded as 미확인 (unverified)
+- name: blocked
+  description: The deployed measurement cannot be run
+  criteria: Tests pass, and the measurement result is recorded as 미확인 (unverified)
+metadata:
+  seed_id: seed_a9e11aa4a81e
+  version: 1.0.0
+  created_at: '2026-12-16T15:37:07.204599Z'
+  ambiguity_score: 0.1055
+  gate_forced: false
+  interview_id: interview_20261216_151501
+  parent_seed_id: null
+  generation_mode: normal
+  degraded: false
+  unresolved_slots: []
+  recovery_reason: null
