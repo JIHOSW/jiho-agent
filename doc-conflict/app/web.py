@@ -1,0 +1,144 @@
+"""화면 1개: 샘플 불러오기 또는 업로드 → 충돌 목록 → 제외될 문장 미리보기 → 승인 → 전후 점수."""
+import os
+from pathlib import Path
+
+import anthropic
+from fastapi import Depends, FastAPI, Form, HTTPException, Request, UploadFile
+from fastapi.responses import RedirectResponse
+from fastapi.templating import Jinja2Templates
+
+from app import claude
+from app.approval import apply_approvals, preview_exclusions
+from app.grading import grade, passed, score_detection
+from app.measure import load_samples
+from app.store import MemoryStore
+
+app = FastAPI()
+templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
+_store = MemoryStore()
+
+
+def get_store():
+    return _store
+
+
+def get_client():
+    key = os.environ.get("ANTHROPIC_API_KEY")
+    if not key:
+        raise HTTPException(500, "서버에 ANTHROPIC_API_KEY가 설정되지 않았습니다.")
+    return anthropic.Anthropic(api_key=key)
+
+
+def page(request, status=200, **ctx):
+    return templates.TemplateResponse(request, "page.html", ctx, status_code=status)
+
+
+def _start(request, store, client, source, docs):
+    try:
+        kept, dropped = claude.detect_conflicts(client, docs)
+    except (claude.ClaudeError, anthropic.APIError) as e:
+        return page(request, 502, error=f"Claude 호출 실패: {e}")
+    rid = store.create_run(source, docs, kept, dropped)
+    return RedirectResponse(f"/runs/{rid}", status_code=303)
+
+
+def _run(store, rid):
+    run = store.get_run(rid)
+    if run is None:
+        raise HTTPException(404, "없는 작업입니다.")
+    return run
+
+
+def _decisions(run, choices):
+    return [{"conflict": c, "approved": choices.get(c["id"])} for c in run["conflicts"]]
+
+
+async def _choices(request):
+    form = await request.form()
+    return {int(k[1:]): v for k, v in form.items() if k.startswith("c") and k[1:].isdigit() and v in ("a", "b")}
+
+
+def _view(request, run, status=200, **extra):
+    ctx = {"run": run, **extra}
+    if run["source"] == "sample":
+        ctx["detection"] = score_detection(run["conflicts"])
+        ev = run["evals"]
+        if {"before", "after"} <= set(ev):
+            ctx["passed"] = passed(ev["before"], ev["after"])
+    return page(request, status, **ctx)
+
+
+@app.exception_handler(HTTPException)
+async def http_error(request: Request, exc: HTTPException):
+    return page(request, exc.status_code, error=exc.detail)
+
+
+@app.exception_handler(ValueError)
+async def value_error(request: Request, exc: ValueError):
+    return page(request, 400, error=str(exc))
+
+
+@app.get("/")
+def index(request: Request):
+    return page(request)
+
+
+@app.post("/runs")
+def start_sample(request: Request, source: str = Form(...), store=Depends(get_store), client=Depends(get_client)):
+    if source != "sample":
+        raise HTTPException(400, "알 수 없는 문서 출처입니다.")
+    return _start(request, store, client, "sample", load_samples())
+
+
+@app.post("/runs/upload")
+async def start_upload(request: Request, files: list[UploadFile], store=Depends(get_store), client=Depends(get_client)):
+    docs = {}
+    for f in files:
+        name = Path(f.filename or "").name
+        if not name.lower().endswith((".md", ".txt")):
+            raise HTTPException(400, f"{name}: .md 또는 .txt 파일만 올릴 수 있습니다.")
+        try:
+            docs[name] = (await f.read()).decode("utf-8")
+        except UnicodeDecodeError:
+            raise HTTPException(400, f"{name}: UTF-8 텍스트가 아닙니다.")
+    return _start(request, store, client, "upload", docs)
+
+
+@app.get("/runs/{rid}")
+def show(request: Request, rid: int, store=Depends(get_store)):
+    return _view(request, _run(store, rid))
+
+
+@app.post("/runs/{rid}/preview")
+async def preview(request: Request, rid: int, store=Depends(get_store)):
+    run, choices = _run(store, rid), await _choices(request)
+    excluded = preview_exclusions(run["docs"], _decisions(run, choices))
+    return _view(request, run, excluded=excluded, choices=choices)
+
+
+@app.post("/runs/{rid}/approve")
+async def approve(request: Request, rid: int, store=Depends(get_store)):
+    run, choices = _run(store, rid), await _choices(request)
+    preview_exclusions(run["docs"], _decisions(run, choices))  # 원문에서 못 찾으면 저장하지 않고 오류
+    store.set_approvals(rid, choices)
+    return RedirectResponse(f"/runs/{rid}", status_code=303)
+
+
+@app.post("/runs/{rid}/eval")
+def evaluate(request: Request, rid: int, store=Depends(get_store), client=Depends(get_client)):
+    run = _run(store, rid)
+    if run["source"] != "sample":
+        raise HTTPException(400, "12문항 평가는 고정 샘플에서만 실행합니다.")
+    approved = apply_approvals(run["docs"], [{"conflict": c, "approved": c["approved"]} for c in run["conflicts"]])
+    # shortcut: 24번을 차례로 불러 수 분 걸린다, 느리면 백그라운드 작업으로 바꾼다
+    for phase, docs in (("before", run["docs"]), ("after", approved)):
+        try:
+            store.save_eval(rid, phase, grade(claude.run_eval(client, docs)))
+        except anthropic.APIError as e:
+            return _view(request, run, 502, error=f"Claude 호출 실패: {e}")
+    return RedirectResponse(f"/runs/{rid}", status_code=303)
+
+
+@app.get("/health")
+def health():
+    return {"ok": True}
