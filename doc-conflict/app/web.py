@@ -11,11 +11,12 @@ from app import claude
 from app.approval import apply_approvals, preview_exclusions
 from app.grading import grade, passed, score_detection
 from app.measure import load_samples
-from app.store import MemoryStore
+from app.store import MemoryStore, PgStore
 
 app = FastAPI()
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
-_store = MemoryStore()
+# shortcut: DATABASE_URL이 없으면 메모리 저장(재시작하면 사라짐), 로컬 확인용. 배포에는 반드시 설정한다
+_store = PgStore(os.environ["DATABASE_URL"]) if os.environ.get("DATABASE_URL") else MemoryStore()
 
 
 def get_store():
@@ -141,4 +142,4 @@ def evaluate(request: Request, rid: int, store=Depends(get_store), client=Depend
 
 @app.get("/health")
 def health():
-    return {"ok": True}
+    return {"ok": True, "store": type(_store).__name__}

@@ -5,15 +5,14 @@ from fastapi.testclient import TestClient
 
 from app import web
 from app.grading import load_key
-from app.store import MemoryStore
 from tests.test_claude import FAKE, REAL, FakeClient, sent_text
 
 OK = {"answer": "-", "answerable": True, "final_values": ["100,000원"], "conflict_noticed": False}
 
 
 @pytest.fixture
-def env():
-    store, fake = MemoryStore(), FakeClient([])
+def env(store):
+    fake = FakeClient([])
     web.app.dependency_overrides[web.get_store] = lambda: store
     web.app.dependency_overrides[web.get_client] = lambda: fake
     yield TestClient(web.app), store, fake
