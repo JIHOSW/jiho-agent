@@ -3,3 +3,6 @@
 applications/
 __pycache__/
 node_modules/
+
+# Ouroboros 플러그인 로컬 실행 상태(인터뷰 보조 결과 DB)
+.ouroboros/
