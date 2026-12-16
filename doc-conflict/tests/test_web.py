@@ -190,3 +190,14 @@ def test_approving_a_quote_found_twice_is_refused_with_reason(env):
         r = http.post(f"{loc}/{action}", data={f"c{cid}": "b"}, follow_redirects=False)
         assert r.status_code == 400 and "2번" in r.text and "사용한다" in r.text
     assert store.get_run(int(loc.rsplit("/", 1)[1]))["conflicts"][0]["approved"] is None   # 저장 안 됨
+
+
+@pytest.mark.parametrize("files, msg", [
+    ([md("휴가.md", 10), md("휴가.md", 20)], "이름이 같은"),
+    ([md("a/휴가.md", 10), md("b/휴가.md", 20)], "이름이 같은"),     # 폴더가 달라도 저장 이름은 같다
+    ([md("휴가.md", 10)], "2개 이상"),
+])
+def test_upload_with_duplicate_names_or_one_doc_is_refused_before_claude(env, files, msg):
+    http, _, fake = env
+    r = http.post("/runs/upload", files=files)
+    assert r.status_code == 400 and msg in r.text and not fake.sent and not web.budget.calls
