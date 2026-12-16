@@ -6,9 +6,10 @@ from app.grading import load_key
 from tests.test_web import OK, env, start_sample  # noqa: F401 (env는 fixture)
 
 PLANTED = [dict(k["conflict"], topic=k["id"]) for k in load_key() if "conflict" in k]
-# 리뷰 수정 전 코드(37f78df)에서 잰 값. 지시문·샘플·질문·승인 반영이 바뀌면 달라진다
+# 승인 전: 리뷰 수정 전 코드(37f78df)에서 잰 값. v2에서도 같아야 승인 전 점수를 v1과 비교할 수 있다
 BEFORE_SHA256 = "2cc3443841007de234e10921275738a5ec4786f17a92e6d7fb9b38beaca03c96"
-AFTER_SHA256 = "f60a47bd5a210207b2107cac20e5c702de57ba83ed4f5dc99a0874748b6e81e2"
+# 승인 후: v2는 지운 자리에 표기를 넣으므로 일부러 바꾼 값(v1은 f60a47bd...e81e2)
+AFTER_SHA256 = "45b7c8f79909dce7fa95ac13456d15a32f5184ceea1c2e7070ee64573765e3eb"
 
 
 def _sha(sent):

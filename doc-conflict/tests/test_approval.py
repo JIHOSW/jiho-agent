@@ -28,7 +28,8 @@ def test_no_decision_means_no_change():
 
 def test_preview_shows_exactly_what_will_be_removed_before_approval():
     p = preview_exclusions(DOCS, [{"conflict": C3, "approved": "b"}])
-    assert p == [{"doc": "여비규정.md", "text": "출장 경비는 출장 종료일부터 14일 이내에\n영수증을 첨부해 정산한다."}]
+    assert [{k: x[k] for k in ("doc", "text")} for x in p] == [
+        {"doc": "여비규정.md", "text": "출장 경비는 출장 종료일부터 14일 이내에\n영수증을 첨부해 정산한다."}]
     out = apply_approvals(DOCS, [{"conflict": C3, "approved": "b"}])
     assert p[0]["text"] not in out["여비규정.md"] and p[0]["text"] in DOCS["여비규정.md"]
 
