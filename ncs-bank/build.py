@@ -93,7 +93,7 @@ def ai():
     buy = base * (1 + fee); krw = math.floor(buy * usd)
     choices = [won(base * usd), won(math.floor(base * (1 - fee) * usd)), won(krw), won(math.floor(base * 1.035 * usd))]
     assert krw == 686812
-    add('ai-math-01', '수리', f'오늘 미국 달러화의 매매기준율은 1달러당 {base:,}원이고, 현찰 매매 수수료율은 {fee*100}%이다. 고객이 {usd}달러를 현찰로 살 때 필요한 원화 금액은? (원 미만 절사)',
+    add('ai-math-01', '수리', f'오늘 미국 달러화의 매매기준율은 1달러당 {base:,}원이고, 현찰 매매 수수료율은 {fee*100:g}%이다. 고객이 {usd}달러를 현찰로 살 때 필요한 원화 금액은? (원 미만 절사)',
         choices, 3, f'현찰 살 때 환율 = 매매기준율 × (1 + 수수료율) = {base:,} × {1+fee} = {buy:,}원. {usd}달러 × {buy:,} = {buy*usd:,}원 → 원 미만 절사 {won(krw)}.',
         tags=['환율'])
 

@@ -48,5 +48,11 @@ class TestQuestions(unittest.TestCase):
             with self.subTest(q['id']):
                 self.assertNotRegex(q['question'] + q['passage'], r'다음 그림|아래 그림|다음 그래프를 보고|아래 그래프')
 
+    def test_no_float_artifacts(self):  # f-string에 실수가 그대로 찍히는 실수 방지
+        for q in self.qs:
+            with self.subTest(q['id']):
+                text = json.dumps(q, ensure_ascii=False)
+                self.assertNotRegex(text, r'\d\.\d*(0000|9999)\d')
+
 if __name__ == '__main__':
     unittest.main()
