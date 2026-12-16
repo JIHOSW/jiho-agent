@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCS 스터디</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;margin:0;padding:12px;max-width:640px;margin:auto;color:#222}
+button{font:inherit;min-height:44px;padding:8px 12px;margin:4px 0;border:1px solid #888;border-radius:8px;background:#fff;width:100%;text-align:left}
+nav button{width:auto;text-align:center}.q-choices{list-style:none;padding:0}
+.q-table{border-collapse:collapse;width:100%;overflow-x:auto;display:block}.q-table td,.q-table th{border:1px solid #aaa;padding:4px 8px}
+.q-passage{white-space:pre-line}.ok{color:#0a7d2c}.bad{color:#c00}.src{font-size:13px;color:#666}
+</style>
+</head>
+<body>
+<h1>NCS 스터디</h1>
+<nav id="areas"></nav>
+<main id="app"></main>
+<script type="module">
+import { AREAS, pickQuestion, grade, recordPracticeAnswer, retryPool, recordRetryAnswer, hideQuestion, MOCK_SECONDS, pickMockExam, gradeMock, applyMockResult } from './logic.js';
+import { renderQuestion } from './render.js';
+
+// All study records live only in this browser (localStorage); no server, no API key.
+const KEY = 'ncs-study-v1';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const save = s => localStorage.setItem(KEY, JSON.stringify(s));
+const state = Object.assign({ wrongNote: [], hiddenIds: [], area: '전체' }, load());
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const questions = await fetch('./data/questions.json').then(r => r.json());
+const nav = document.getElementById('areas');
+['전체', ...AREAS].forEach(a => {
+  const b = document.createElement('button'); b.textContent = a;
+  b.onclick = () => { state.area = a; save(state); next(); };
+  nav.append(b);
+});
+
+const WN = '오답노트';
+const wb = document.createElement('button'); wb.onclick = () => { state.area = WN; save(state); next(); }; nav.append(wb);
+const wbLabel = () => { wb.textContent = `${WN} (${retryPool(questions, state.wrongNote, state.hiddenIds).length})`; };
+wbLabel();
+const mb = document.createElement('button'); mb.textContent = '모의고사(10분)'; mb.onclick = startMock; nav.append(mb);
+let timer;
+function startMock() {
+  clearInterval(timer);
+  const exam = pickMockExam(questions, state.hiddenIds); const answers = {}; let left = MOCK_SECONDS;
+  if (!exam.length) { app.textContent = '풀 수 있는 문제가 없습니다.'; return; }
+  app.innerHTML = '<h2>모의고사 <span id="tm"></span></h2><div id="qs"></div><button id="sub">제출</button>';
+  document.getElementById('qs').innerHTML = exam.map((q, i) => `<div data-q="${esc(q.id)}"><h3>${i + 1}번 (${esc(q.area)})</h3>${renderQuestion(q)}</div>`).join('');
+  app.querySelectorAll('[data-q] [data-choice]').forEach(b => b.onclick = () => {
+    const box = b.closest('[data-q]'); answers[box.dataset.q] = +b.dataset.choice;
+    box.querySelectorAll('[data-choice]').forEach(x => x.style.background = x === b ? '#cde' : '');
+  });
+  const tick = () => { const m = Math.floor(left / 60), s = left % 60; document.getElementById('tm').textContent = m + ':' + String(s).padStart(2, '0'); };
+  const submit = () => {
+    clearInterval(timer);
+    const r = gradeMock(exam, answers);
+    state.wrongNote = applyMockResult(state.wrongNote, r); save(state); wbLabel();
+    app.innerHTML = `<h2>결과: ${r.score} / ${r.total}</h2>` + Object.entries(r.byArea).map(([a, v]) => `<p>${esc(a)}: ${v.correct}/${v.total} (${Math.round(v.accuracy * 100)}%)</p>`).join('') + '<p>틀린 문제는 오답노트에 저장되었습니다.</p>';
+  };
+  document.getElementById('sub').onclick = submit;
+  tick();
+  timer = setInterval(() => { left--; tick(); if (left <= 0) submit(); }, 1000);
+}
+
+function next() {
+  clearInterval(timer);
+  const retry = state.area === WN;
+  const q = retry ? pickQuestion(retryPool(questions, state.wrongNote, state.hiddenIds), '전체') : pickQuestion(questions, state.area, state.hiddenIds);
+  if (!q) { app.textContent = retry ? '오답노트가 비어 있습니다.' : '풀 수 있는 문제가 없습니다.'; return; }
+  app.innerHTML = `<h2>${esc(state.area)}</h2>` + renderQuestion(q) + '<div id="fb"></div>';
+  app.querySelectorAll('[data-choice]').forEach(b => b.onclick = () => {
+    const r = grade(q, +b.dataset.choice);
+    state.wrongNote = retry ? recordRetryAnswer(state.wrongNote, q.id, r.correct) : recordPracticeAnswer(state.wrongNote, q, r.correct);
+    save(state); wbLabel();
+    app.querySelectorAll('[data-choice]').forEach(x => x.disabled = true);
+    const src = r.sourceUrl ? `<a href="${esc(r.sourceUrl)}" rel="noopener">${esc(r.source)}</a>` : esc(r.source);
+    document.getElementById('fb').innerHTML =
+      `<p class="${r.correct ? 'ok' : 'bad'}">${r.correct ? '정답!' : '오답 — 정답: ' + (q.answer + 1) + '번'}</p>` +
+      `<p>${r.aiExplanation ? '[AI 해설] ' : ''}${esc(r.explanation)}</p><p class="src">출처: ${src}</p>` +
+      '<button id="nx">다음 문제</button><button id="rp">정답이 이상해요 (이 기기에서 숨기기)</button>';
+    document.getElementById('nx').onclick = next;
+    document.getElementById('rp').onclick = () => { state.hiddenIds = hideQuestion(state.hiddenIds, q.id); save(state); next(); };
+  });
+}
+next();
+</script>
+</body>
+</html>
