@@ -218,4 +218,5 @@
 - 내 판단과 이유:
 - 결과:
   - 실패하는 테스트 먼저 커밋(tests/test_revert.py): 4 failed, 2 passed (memory+Postgres). 버튼이 없고(`formaction=".../revert"` 없음), /revert가 404. 평가 기록 유지 테스트는 아직 구현 전이라 통과
-  - 구현 커밋: 미확인
+  - 구현 후 전체 테스트: 131 passed (memory+Postgres). 구현 커밋은 이 기록이 들어간 커밋
+  - 배포 화면에서 직접 눌러보기: 미확인

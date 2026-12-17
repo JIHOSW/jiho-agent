@@ -200,6 +200,13 @@ async def approve(request: Request, rid: int, store=Depends(get_store)):
     return RedirectResponse(f"/runs/{rid}", status_code=303)
 
 
+@app.post("/runs/{rid}/revert")
+async def revert(rid: int, store=Depends(get_store)):
+    await run_in_threadpool(_run, store, rid)  # 없는 실행이면 404
+    await run_in_threadpool(store.set_approvals, rid, {})  # 모두 보류로. 평가 기록은 그대로 둔다
+    return RedirectResponse(f"/runs/{rid}", status_code=303)
+
+
 @app.post("/runs/{rid}/eval")
 def evaluate(request: Request, rid: int, store=Depends(get_store), client=Depends(get_client)):
     run = _run(store, rid)

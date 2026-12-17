@@ -167,6 +167,7 @@
       <div class="actions">
         <button class="btn btn-line">제외될 문장 미리보기</button>
         <button class="btn btn-blue" formaction="/runs/{{ run.id }}/approve">승인</button>
+        {% if run.conflicts|selectattr("approved")|list %}<button class="btn btn-line" formaction="/runs/{{ run.id }}/revert">되돌리기</button>{% endif %}
         <span class="muted">승인 전에는 문서를 바꾸지 않습니다. 원본은 승인 뒤에도 그대로 두고, 승인되지 않은 쪽 구간을 뺀 사본만 챗봇에 줍니다.</span>
       </div>
     </form>
