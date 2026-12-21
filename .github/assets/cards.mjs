@@ -27,6 +27,7 @@ const cards = [
   ['card-ax', '13', '개인 기획·구현', 'AX 도입 에이전트', ['상담 로그 진단부터 지식·화법·테스트·', '성과 리포트까지 AI 상담 도입 6단계'], ['도입 6단계', '근거 검사', '사람 승인'], '#5E56F0'],
   ['card-hr', '14', '개인 기획·구현', 'HR 업무자동화 AI 에이전트', ['채팅으로 연차를 신청·승인하고, 규정은', '조항 출처와 함께 답하는 HR 에이전트'], ['PostgreSQL', '도구 7개', '관리자 승인'], '#3B6CF6'],
   ['card-conflict', '15', '개인 기획·구현', '사내 규정 충돌 점검 도구', ['규정 문서끼리 다른 곳을 원문 인용으로', '찾고, 승인 전후 챗봇 정답 수를 비교'], ['인용 검사', '사람 승인', '정답 10→12/12'], '#0EA5E9'],
+  ['card-nopo', '16', '팀 프로젝트 · Tech Lead', '오늘의 노포', ['대전 노포 434곳 중 상황에 맞는 3곳을', 'SQL로 고르고 AI가 이유를 쓰는 챗봇'], ['SQL 기반 RAG', 'Docker·Render', '실제 AI 130회'], '#D9541E'],
 ];
 for (const [file, num, cat, title, lines, tags, ac] of cards) {
   let x = 40;
@@ -51,7 +52,7 @@ for (const [file, num, cat, title, lines, tags, ac] of cards) {
 console.log('cards', cards.length);
 
 // '프로젝트 더 보기' 버튼 이미지: 접힌 표에 들어간 프로젝트가 바뀌면 아래 목록을 고치고 다시 실행
-const more = ['누리', '업무 자동화', '한끗', '기술지원', 'B2B', '온보딩 서비스', '온보딩 에이전트', '블로그', '모션 PPT', '적성검사', '관제'];
+const more = ['규정 RAG', '누리', '업무 자동화', '한끗', '기술지원', 'B2B', '온보딩 서비스', '온보딩 에이전트', '블로그', '모션 PPT', '적성검사', '관제'];
 {
   const sub = more.join(' · ');
   writeFileSync(`${out}/more-projects.svg`, `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="128" viewBox="0 0 1200 128">
@@ -63,7 +64,7 @@ const more = ['누리', '업무 자동화', '한끗', '기술지원', 'B2B', '�
 <rect x="40" y="34" width="60" height="60" rx="18" fill="#FFFFFF"/>
 <text x="70" y="77" fill="#0F1422" font-size="30" font-weight="800" text-anchor="middle">+${more.length}</text>
 <text x="124" y="60" fill="#FFFFFF" font-size="32" font-weight="800">프로젝트 더 보기</text>
-<text x="124" y="94" fill="#CBD5E1" font-size="17">${sub}</text>
+<text x="124" y="94" fill="#CBD5E1" font-size="15">${sub}</text>
 <rect x="1000" y="38" width="160" height="52" rx="26" fill="#FFFFFF"/>
 <text x="1062" y="72" fill="#0F1422" font-size="20" font-weight="800" text-anchor="middle">펼치기</text>
 <path d="M1112 58 l10 10 l10 -10" fill="none" stroke="#0F1422" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
