@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-11",
+  "version": "2026-12-21",
   "person": {
     "name": "김지호",
     "location": "대전",
@@ -371,6 +371,27 @@
         "personal"
       ],
       "limit": "가상 회사·가상 직원 10명 데이터로 만든 개인 학습·포트폴리오용 시연이다. 실제 회사의 인사 시스템에 도입·운영한 경험이 아니며 급여·4대보험·채용 업무는 다루지 않는다. AI를 활용해 구현했다(Python을 직접 짜 본 경험은 없다고 확인됨). 채팅 응답(Claude 호출)은 이 세션에서 실행해 보지 않았고 시험은 업무 규칙(services)만 검사한다. 공개 배포 주소는 확인되지 않았다."
+    },
+    "project-doc-conflict": {
+      "text": "규정 문서 충돌 점검 도구(doc-conflict) 개인 프로젝트(2026-12). 사내 규정 문서끼리 내용이 충돌하는 곳을 Claude가 찾아 양쪽 원문을 인용하고, 인용문이 원문에 실제로 있는지 코드가 검사해 없으면 버림. 담당자가 맞는 쪽을 승인하면 원본은 바꾸지 않고 승인된 원문과 출처 표기를 넣은 사본만 챗봇에 줌(v2). Python·FastAPI·PostgreSQL로 만들어 Render에 배포하고 실제 Claude로 측정: 심어 둔 충돌 6건 중 6건 탐지·잘못 찾음 0건, 고정 질문 12개의 정답이 승인 전 10개에서 승인 후 12개(v1 1·2회차, v2). 작업 기록을 HISTORY.md에 남김.",
+      "sources": [
+        "personal"
+      ],
+      "limit": "직접 만든 문서 4개와 질문 12개로 잰 결과이고 측정은 회차마다 1번이라 우연일 수 있다(README 기재). 숫자는 README의 측정 기록이며 2026-12-21 이 세션에서 다시 실행하지 않았다. 시연 화면은 비밀번호가 필요하다. AI를 활용해 구현했으며 실제 회사 도입 경험이 아니다. README에 알려진 한계(승인 후 답변에서 원래 규정이 달랐다는 점이 드러나지 않음 등)가 있다."
+    },
+    "project-nopo": {
+      "text": "오늘의 노포 팀 프로젝트(LLM 아카데미 × CJ올리브네트웍스 대전 실전 AX프로젝트 1기, 2026.12.07~12.18, 5명 팀 team 01). 상황을 말하면 인허가 30년 이상 대전 노포 431곳 중 최대 3곳과 도보 코스를 추천하는 챗봇 서비스. README의 역할표에서 김지호는 Tech Lead로 외부 API 연동, 데이터 전처리·분석, 개발 총괄 담당. 공공데이터를 Python(pandas)으로 정제해 PostgreSQL(Neon)에 적재, FastAPI 서버가 Claude API를 호출, React 화면, 카카오 로그인·지도, Render(Docker) 배포. AI는 말을 알아듣고 추천 이유를 쓰며 노포 판정·후보 검색·순위·거리 계산은 규칙이 맡고 추천은 DB 안에서만 나옴.",
+      "sources": [
+        "personal"
+      ],
+      "limit": "5명 팀 결과물이며 팀장(PM)은 다른 팀원이다. 모든 코드를 혼자 쓴 것이 아니고 AI를 활용해 구현했다. 설문(50명)·기획서·디자인은 다른 팀원 담당이다. 수상·평가 결과와 실제 이용자 수는 확인되지 않았다. 대기·식사 시간 등은 어림값이라고 README가 밝힌다. 배포 주소 동작은 이 세션에서 확인하지 않았다."
+    },
+    "project-ncs-study": {
+      "text": "NCS 스터디 개인 학습 앱(2026-12). 의사소통·수리·문제해결 4지선다 158문항(AI 생성 90, 공식·공개·자체 제작 68)을 푸는 웹 앱과 출처 메모.",
+      "sources": [
+        "personal"
+      ],
+      "limit": "개인 학습용이며 이용자·효과 수치는 없다. 포트폴리오 프로젝트 카드로는 등록하지 않았다."
     }
   },
   "experience": [
@@ -414,6 +435,103 @@
     "SQLD(2024.12) · ADsP(2025.03) · 네트워크관리사 2급(2025.05)"
   ],
   "projects": {
+    "project-doc-conflict": {
+      "title": "규정 문서 충돌 점검 도구",
+      "kind": "개인 프로젝트",
+      "cat": "AI 문서 점검 · 평가",
+      "short": "문서 사이의 충돌을 찾아 인용을 검사하고 담당자가 승인",
+      "role": "기획·설계·AI를 활용한 구현·측정을 혼자 진행하고 작업 기록을 남김",
+      "stack": "Claude API (구조화된 출력) · Python · FastAPI · PostgreSQL · Render",
+      "scope_note": "직접 만든 문서 4개와 질문 12개로 잰 결과이며 측정은 회차마다 1번이라 우연일 수 있습니다. 시연 화면은 비밀번호가 필요합니다. 실제 회사에 도입한 것은 아닙니다.",
+      "flow": [
+        "문서 넣기",
+        "충돌 찾기",
+        "인용 검사",
+        "담당자 승인",
+        "전후 평가"
+      ],
+      "chips": [
+        "인용 검사",
+        "원본 보존",
+        "실제 Claude 측정",
+        "12문항 평가"
+      ],
+      "links": [
+        {
+          "label": "소스",
+          "url": "https://github.com/JIHOSW/jiho-agent/tree/main/doc-conflict"
+        }
+      ],
+      "evidence": [
+        "project-doc-conflict"
+      ],
+      "source_files": [
+        "doc-conflict/README.md",
+        "HISTORY.md"
+      ],
+      "visual": {
+        "type": "solo",
+        "img": "doc-conflict.jpg",
+        "url": "github.com/JIHOSW/jiho-agent · doc-conflict"
+      },
+      "headline": "문서끼리 어긋난 곳을 찾고, 승인 전후를 같은 질문으로 잽니다",
+      "summary": "사내 규정 문서 사이의 충돌을 Claude가 찾아 양쪽 원문을 인용하고 인용이 원문에 있는지 코드가 확인합니다. 담당자가 맞는 쪽을 승인하면 원본은 두고 반영한 사본만 챗봇에 줍니다.",
+      "verify": [
+        "심어 둔 충돌 6건 중 6건을 찾고 잘못 찾은 것은 0건 (실제 Claude, README 측정 기록)",
+        "고정 질문 12개의 정답이 승인 전 10개에서 승인 후 12개",
+        "직접 만든 문서로 회차마다 1번 잰 값이라는 한계를 README에 공개"
+      ]
+    },
+    "project-nopo": {
+      "title": "오늘의 노포",
+      "kind": "팀 프로젝트 (5명)",
+      "cat": "SQL 기반 RAG 챗봇 · 팀",
+      "short": "상황을 말하면 대전 노포 3곳과 도보 코스를 추천",
+      "role": "Tech Lead: 외부 API 연동, 데이터 전처리·분석, 개발 총괄",
+      "stack": "Claude API · Python(pandas) · FastAPI · PostgreSQL · React · Render",
+      "scope_note": "다섯 명 팀의 교육 과정 프로젝트이며 모든 코드를 혼자 쓴 것이 아닙니다. 기획서·설문·디자인은 다른 팀원이 맡았습니다. 실제 이용자 수와 평가 결과는 확인되지 않았습니다.",
+      "flow": [
+        "공공데이터 정제",
+        "DB 적재",
+        "말 알아듣기",
+        "규칙으로 후보·순위",
+        "추천 이유·코스"
+      ],
+      "chips": [
+        "노포 431곳",
+        "AI와 규칙 분리",
+        "DB 안에서만 추천",
+        "Render 배포"
+      ],
+      "links": [
+        {
+          "label": "시연",
+          "url": "https://nopo.onrender.com/"
+        },
+        {
+          "label": "소스",
+          "url": "https://github.com/JIHOSW/jiho-agent/tree/main/sql%20%EA%B8%B0%EB%B0%98%20rag%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8"
+        }
+      ],
+      "evidence": [
+        "project-nopo"
+      ],
+      "source_files": [
+        "sql 기반 rag 프로젝트/README.md"
+      ],
+      "visual": {
+        "type": "solo",
+        "img": "nopo.jpg",
+        "url": "nopo.onrender.com"
+      },
+      "headline": "AI는 말을 알아듣고, 가게는 DB와 규칙이 고릅니다",
+      "summary": "상황을 말하면 인허가 30년 이상 대전 노포 431곳 안에서 최대 3곳과 도보 코스를 추천하는 팀 프로젝트입니다. Tech Lead로 외부 API 연동과 데이터 전처리, 개발 총괄을 맡았습니다.",
+      "verify": [
+        "추천은 DB에 있는 노포 안에서만 나오고 순위와 거리는 규칙이 계산",
+        "공공데이터를 Python으로 정제해 PostgreSQL에 적재",
+        "팀 결과물이며 역할은 저장소 README의 역할표 기준"
+      ]
+    },
     "project-hr-agent": {
       "title": "HR 업무자동화 AI 에이전트",
       "kind": "개인 프로젝트",
@@ -1546,6 +1664,24 @@
       "p": "연차 신청·승인 규칙 시험을 실제 PostgreSQL에서 실행해 통과 (가상 데이터 시연)",
       "evidence": [
         "project-hr-agent"
+      ]
+    },
+    "conflict-eval-12": {
+      "n": "12",
+      "u": "문항",
+      "h": "충돌 승인 전후 평가",
+      "p": "정답이 승인 전 10개에서 승인 후 12개 (직접 만든 문서, 회차마다 1번 측정)",
+      "evidence": [
+        "project-doc-conflict"
+      ]
+    },
+    "nopo-431": {
+      "n": "431",
+      "u": "곳",
+      "h": "오늘의 노포 추천 대상",
+      "p": "팀 프로젝트: 추천은 DB에 있는 대전 노포 안에서만 나옴",
+      "evidence": [
+        "project-nopo"
       ]
     }
   },
