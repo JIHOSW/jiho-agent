@@ -1,0 +1,311 @@
+{
+  "_설명": "인기 코스: 팀이 미리 짠 코스 (AI 안 씀, 기획서 MVP 코스 메뉴). 노포는 Neon dev 의 노포 id 로만 적고 이름·메뉴·업력은 화면이 /api/nopo 에서 가져온다. 볼거리(spot)는 이름·좌표를 여기 적는다. /api/course 가 정해지면 서버 응답으로 바꾼다.",
+  "courses": [
+    {
+      "id": "ss-1",
+      "area": "sungsimdang",
+      "title": "성심당 빵 사고 두루치기 한 끼",
+      "stops": [
+        {
+          "type": "spot",
+          "kind": "cafe",
+          "name": "성심당 본점",
+          "note": "빵집",
+          "lat": 36.32773,
+          "lng": 127.42729
+        },
+        {
+          "type": "nopo",
+          "id": 1
+        },
+        {
+          "type": "spot",
+          "kind": "play",
+          "name": "옛 충남도청사",
+          "note": "근대 건축 구경",
+          "lat": 36.32595,
+          "lng": 127.42029
+        }
+      ]
+    },
+    {
+      "id": "ss-2",
+      "area": "sungsimdang",
+      "title": "원도심 시장 골목 한 바퀴",
+      "stops": [
+        {
+          "type": "spot",
+          "kind": "cafe",
+          "name": "성심당 본점",
+          "note": "빵집",
+          "lat": 36.32773,
+          "lng": 127.42729
+        },
+        {
+          "type": "spot",
+          "kind": "play",
+          "name": "으능정이 문화의거리",
+          "note": "거리 구경",
+          "lat": 36.32801,
+          "lng": 127.42845
+        },
+        {
+          "type": "spot",
+          "kind": "play",
+          "name": "목척교·대전천",
+          "note": "산책",
+          "lat": 36.32994,
+          "lng": 127.42923
+        },
+        {
+          "type": "nopo",
+          "id": 21
+        },
+        {
+          "type": "spot",
+          "kind": "play",
+          "name": "대전 중앙시장",
+          "note": "시장 구경",
+          "lat": 36.3295,
+          "lng": 127.43316
+        }
+      ]
+    },
+    {
+      "id": "ss-3",
+      "area": "sungsimdang",
+      "title": "성당 구경하고 칼국수 한 그릇",
+      "stops": [
+        {
+          "type": "spot",
+          "kind": "cafe",
+          "name": "성심당 본점",
+          "note": "빵집",
+          "lat": 36.32773,
+          "lng": 127.42729
+        },
+        {
+          "type": "spot",
+          "kind": "play",
+          "name": "주교좌 대흥동성당",
+          "note": "근대 건축 구경",
+          "lat": 36.32657,
+          "lng": 127.42647
+        },
+        {
+          "type": "nopo",
+          "id": 240
+        },
+        {
+          "type": "spot",
+          "kind": "play",
+          "name": "우리들공원",
+          "note": "산책",
+          "lat": 36.32742,
+          "lng": 127.42545
+        }
+      ]
+    },
+    {
+      "id": "ss-4",
+      "area": "sungsimdang",
+      "title": "미술관 들렀다가 짬뽕 한 그릇",
+      "stops": [
+        {
+          "type": "spot",
+          "kind": "cafe",
+          "name": "성심당 본점",
+          "note": "빵집",
+          "lat": 36.32773,
+          "lng": 127.42729
+        },
+        {
+          "type": "spot",
+          "kind": "play",
+          "name": "대전시립미술관 창작센터",
+          "note": "미술관",
+          "lat": 36.32682,
+          "lng": 127.42735
+        },
+        {
+          "type": "nopo",
+          "id": 22
+        },
+        {
+          "type": "spot",
+          "kind": "play",
+          "name": "주교좌 대흥동성당",
+          "note": "근대 건축 구경",
+          "lat": 36.32657,
+          "lng": 127.42647
+        }
+      ]
+    },
+    {
+      "id": "ss-5",
+      "area": "sungsimdang",
+      "title": "예술영화 보고 시장 국밥",
+      "stops": [
+        {
+          "type": "spot",
+          "kind": "play",
+          "name": "으능정이 문화의거리",
+          "note": "거리 구경",
+          "lat": 36.32801,
+          "lng": 127.42845
+        },
+        {
+          "type": "spot",
+          "kind": "play",
+          "name": "대전아트시네마",
+          "note": "예술영화관",
+          "lat": 36.33004,
+          "lng": 127.43049
+        },
+        {
+          "type": "nopo",
+          "id": 37
+        },
+        {
+          "type": "spot",
+          "kind": "play",
+          "name": "대전 중앙시장",
+          "note": "시장 구경",
+          "lat": 36.3295,
+          "lng": 127.43316
+        }
+      ]
+    },
+    {
+      "id": "bp-1",
+      "area": "ballpark",
+      "title": "직관 전 든든하게 한 끼",
+      "stops": [
+        {
+          "type": "spot",
+          "kind": "play",
+          "name": "테미오래",
+          "note": "옛 관사촌 산책",
+          "lat": 36.32067,
+          "lng": 127.42327
+        },
+        {
+          "type": "nopo",
+          "id": 36
+        },
+        {
+          "type": "spot",
+          "kind": "play",
+          "name": "한화생명 볼파크",
+          "note": "야구장",
+          "lat": 36.31623,
+          "lng": 127.43152
+        }
+      ]
+    },
+    {
+      "id": "bp-2",
+      "area": "ballpark",
+      "title": "칼국수 먹고 빵 사서 직관",
+      "stops": [
+        {
+          "type": "nopo",
+          "id": 407
+        },
+        {
+          "type": "nopo",
+          "id": 7
+        },
+        {
+          "type": "spot",
+          "kind": "play",
+          "name": "한화생명 볼파크",
+          "note": "야구장",
+          "lat": 36.31623,
+          "lng": 127.43152
+        }
+      ]
+    },
+    {
+      "id": "bp-3",
+      "area": "ballpark",
+      "title": "시장에서 만두 먹고 직관",
+      "stops": [
+        {
+          "type": "spot",
+          "kind": "play",
+          "name": "문창전통시장",
+          "note": "시장 구경",
+          "lat": 36.31551,
+          "lng": 127.43818
+        },
+        {
+          "type": "nopo",
+          "id": 235
+        },
+        {
+          "type": "spot",
+          "kind": "play",
+          "name": "한화생명 볼파크",
+          "note": "야구장",
+          "lat": 36.31623,
+          "lng": 127.43152
+        }
+      ]
+    },
+    {
+      "id": "bp-4",
+      "area": "ballpark",
+      "title": "인동시장 순대 먹고 직관",
+      "stops": [
+        {
+          "type": "spot",
+          "kind": "play",
+          "name": "인동시장",
+          "note": "시장 구경",
+          "lat": 36.32221,
+          "lng": 127.43636
+        },
+        {
+          "type": "nopo",
+          "id": 54
+        },
+        {
+          "type": "spot",
+          "kind": "play",
+          "name": "한화생명 볼파크",
+          "note": "야구장",
+          "lat": 36.31623,
+          "lng": 127.43152
+        }
+      ]
+    },
+    {
+      "id": "bp-5",
+      "area": "ballpark",
+      "title": "공원 걷고 소머리국밥 먹고 직관",
+      "stops": [
+        {
+          "type": "spot",
+          "kind": "play",
+          "name": "테미공원",
+          "note": "산책",
+          "lat": 36.3192,
+          "lng": 127.4218
+        },
+        {
+          "type": "nopo",
+          "id": 373
+        },
+        {
+          "type": "spot",
+          "kind": "play",
+          "name": "한화생명 볼파크",
+          "note": "야구장",
+          "lat": 36.31623,
+          "lng": 127.43152
+        }
+      ]
+    }
+  ]
+}

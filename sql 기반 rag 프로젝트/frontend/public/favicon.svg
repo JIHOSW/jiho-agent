@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 천막은 얇은 띠로, 뚝배기는 크게 -->
+  <clipPath id="c"><rect width="64" height="64" rx="14"/></clipPath>
+  <g clip-path="url(#c)">
+    <rect width="64" height="64" fill="#F3E7CF"/>
+    <path d="M0 0h16v7H0z" fill="#DDBA6A"/><path d="M16 0h16v7H16z" fill="#5E8C6C"/><path d="M32 0h16v7H32z" fill="#BE6A5E"/><path d="M48 0h16v7H48z" fill="#5F7FA6"/>
+  </g>
+  <path d="M21 22c-3-4 3-5 0-10M32 22c-3-4 3-5 0-10M43 22c-3-4 3-5 0-10" stroke="#9A8B74" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M3 30h58c0 17-11 30-29 30S3 47 3 30z" fill="#2E1F19"/>
+  <ellipse cx="32" cy="30" rx="29" ry="8" fill="#4A332A"/>
+  <ellipse cx="32" cy="30" rx="24" ry="5.6" fill="#E04A26"/>
+  <path d="M9 44c5 8 13 11 23 11" stroke="#6E5145" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>
