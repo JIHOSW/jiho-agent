@@ -460,7 +460,9 @@ def flow_html(steps: list, caption: str = "", small: bool = False) -> str:
             items.append(f'<li data-say="{esc(say)}">{esc(s.get("label"))}</li>')
         else:
             desc = f"<small>{esc(s['desc'])}</small>" if s.get("desc") else ""
-            items.append(f'<li data-say="{esc(say)}"><span class="k">{k:02d}</span><b>{esc(s.get("label"))}</b>{desc}</li>')
+            more = f"<p>{esc(say)}</p>" if say not in (s.get("desc"), s.get("label")) else ""
+            items.append(f'<li data-say="{esc(say)}"><span class="ic">{icon(s.get("icon") or ["doc", "tool", "check", "hand", "send", "db"][(k - 1) % 6])}</span>'
+                         f'<span class="k">{k:02d}</span><b>{esc(s.get("label"))}</b>{desc}{more}</li>')
     cls = "pflow" if small else "flow"
     cap = f'<p class="cap">{esc(caption)}</p>' if caption else ""
     return (f'<div class="{cls}" style="--n:{len(steps)}">{cap}<ol>{"".join(items)}</ol>'
@@ -543,6 +545,24 @@ DG_ICON = {  # 동작 구조 장의 선 아이콘
 }
 
 
+def icon(k: str) -> str:
+    return f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{DG_ICON.get(k, DG_ICON["doc"])}</svg>'
+
+
+IC_CYCLE = ["db", "tool", "check", "doc", "hand", "send"]
+
+
+def iso_html(n: str, unit: str) -> str:
+    """숫자 카드 아래 점 그림: 점 하나가 1. 정수 600 이하일 때만 그린다(범위·전후 값은 그리지 않음)."""
+    if not re.fullmatch(r"(약 )?\d+", n.strip()):
+        return ""
+    v = int(re.sub(r"\D", "", n))
+    if not 0 < v <= 600:
+        return ""
+    d, g = (34, 10) if v <= 12 else (20, 8) if v <= 60 else (12, 5) if v <= 150 else (8, 4)
+    return f'<div class="iso" style="--d:{d}px;--g:{g}px" aria-hidden="true">{"<i></i>" * v}</div><small class="isoc">점 하나가 1{esc(unit)}</small>'
+
+
 def shot_html(v: dict, src: str, alt: str, url: str = "") -> str:
     """화면 중심 장(2026-12-23 사용자 선택 A안): 자르지 않은 화면 위에 번호 핀과 테두리. 좌표는 이미지 기준 %."""
     pins = "".join(
@@ -554,7 +574,7 @@ def shot_html(v: dict, src: str, alt: str, url: str = "") -> str:
 
 def diagram_html(dg: dict) -> str:
     """동작 구조 장(2026-12-23 사용자 선택 B안): 흐름도 + 확인된 숫자만 그린 그래프."""
-    ico = lambda k: f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{DG_ICON.get(k, DG_ICON["doc"])}</svg>'
+    ico = icon
     boxes = '<em>→</em>'.join(
         f'<div class="card bx{" on" if st.get("on") else ""}" data-a>{ico(st.get("icon"))}<b>{esc(st["t"])}</b><p>{esc(st["d"])}</p></div>' for st in dg["steps"])
     out = [f'<div class="fl2">{boxes}</div>']
@@ -665,12 +685,12 @@ def render_portfolio(brief: dict, profile: dict) -> str:
         sections["analysis"] = len(S)
         S.append({"title": an_label, "sec": "01", "label": an_label, "h": co.get("analysis_title") or __import__("career_site").eul(company) + " 이렇게 읽었습니다", "html":
                   '<div class="fit analysis">' + "".join(
-                      f'<div class="card{" interp" if a.get("type") == "interpretation" else ""}" data-a><h4>{esc(a.get("label"))}</h4><p>{esc(a.get("finding"))}</p>{src_tag(a)}</div>'
-                      for a in analysis[:6]) + "</div>"})
+                      f'<div class="card{" interp" if a.get("type") == "interpretation" else ""}" data-a><h4><span class="ic">{icon("ask" if a.get("type") == "interpretation" else IC_CYCLE[k % 6])}</span>{esc(a.get("label"))}</h4><p>{esc(a.get("finding"))}</p>{src_tag(a)}</div>'
+                      for k, a in enumerate(analysis[:6])) + "</div>"})
         # 기업 정보는 기업 분석 장에서 출처와 함께 보여 주고, 지원 이유 장 오른쪽에는 공고 업무와 내 경험의 연결을 둔다
         pairs = cov.get("match") or [{"duty": r.get("duty"), "mine": r.get("experience")} for r in p.get("fit", [])[:3]]
-        co_html = ((f'<div class="card co" data-a="right"><h3>{duty_word}와 맞물리는 제 경험</h3><ul>'
-                    + "".join(f"<li><b>{esc(r.get('duty'))}</b> · {esc(r.get('mine'))}</li>" for r in pairs[:3]) + "</ul></div>")
+        co_html = ((f'<div class="wr" data-a="right"><h3>{duty_word}와 맞물리는 제 경험</h3>'
+                    + "".join(f'<div class="card row"><span class="ic">{icon(IC_CYCLE[k % 6])}</span><b>{esc(r.get("duty"))}</b><p>{esc(r.get("mine"))}</p></div>' for k, r in enumerate(pairs[:3])) + "</div>")
                    if pairs else "")
     lead = co.get("motivation") or why.get("paragraphs", [])
     sections["why"] = len(S)
@@ -678,7 +698,7 @@ def render_portfolio(brief: dict, profile: dict) -> str:
               f'<div class="why"><div class="lead" data-a>{"".join(f"<p>{esc(x)}</p>" for x in lead)}</div>{co_html}</div>'})
     if p.get("fit"):
         S.append({"title": f"{duty_word}와 이어지는 경험", "sec": "01", "label": "지원 이유", "h": f"{duty_word}와 이어지는 경험", "html":
-                  '<div class="fit">' + "".join(f'<div class="card" data-a><h4>{esc(r.get("duty"))}</h4><p>{esc(r.get("experience"))}</p></div>' for r in p["fit"][:6]) + "</div>"})
+                  '<div class="fit">' + "".join(f'<div class="card" data-a><h4><span class="ic">{icon(IC_CYCLE[k % 6])}</span>{esc(r.get("duty"))}</h4><p>{esc(r.get("experience"))}</p></div>' for k, r in enumerate(p["fit"][:6])) + "</div>"})
     # 근거: 확인된 수치와 일화 (UI는 공고 성격, 색은 회사 톤)
     for pf in p.get("proof", []):
         S.append({"title": pf["title"], "sec": "01", "label": pf.get("label") or "근거", "h": pf["title"], "html": proof_html(pf)})
@@ -690,7 +710,7 @@ def render_portfolio(brief: dict, profile: dict) -> str:
         S.append({"title": "한눈에 보기", "sec": "02", "label": "한눈에 보기", "h": p.get("glance_title") or "숫자는 무엇의 수인지 함께 적었습니다", "html":
                   (f'<p class="lead2" data-a>{esc(hero.get("lead"))}</p>' if hero.get("lead") else "")
                   + f'<div class="stats" style="grid-template-columns:repeat({len(hl)},1fr)">'
-                  + "".join(f'<div class="card stat" data-a><div class="n">{esc(h["n"])}<u>{esc(h["u"])}</u></div><h3>{esc(h["h"])}</h3><p>{esc(h["p"])}</p></div>' for h in hl)
+                  + "".join(f'<div class="card stat" data-a><div class="n">{esc(h["n"])}<u>{esc(h["u"])}</u></div><h3>{esc(h["h"])}</h3><p>{esc(h["p"])}</p>{iso_html(h["n"], h["u"])}</div>' for h in hl)
                   + "</div>"})
     # 경력
     cards = []
@@ -708,7 +728,7 @@ def render_portfolio(brief: dict, profile: dict) -> str:
     flow = p["flow"]
     sections["flow"] = len(S)
     S.append({"title": "일하는 순서", "sec": "04", "label": "일하는 순서", "h": flow.get("title", "일하는 순서"), "html":
-              f'<div data-a>{flow_html(flow.get("steps", []), flow.get("caption", ""))}</div>'})
+              f'<div class="flowwrap" data-a>{flow_html(flow.get("steps", []), flow.get("caption", ""))}</div>'})
     # 프로젝트 한눈에 + 프로젝트 장 (brief의 강조 프로젝트 먼저, 나머지 저장소 프로젝트는 profile 기본 문구로 전부)
     projs = all_projects(brief, profile)
     map_i = len(S)
