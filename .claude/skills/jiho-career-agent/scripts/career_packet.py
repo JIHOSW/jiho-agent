@@ -191,6 +191,17 @@ def scan_ai_tells(brief: dict, rep: Report) -> None:
         rep.warn("AI 티: 여러 문단이 같은 말투로 끝납니다")
 
 
+def _strings(x: object) -> list[str]:
+    """dict·list 안의 글자만 모은다(근거 장 검사용). evidence ID는 글이 아니라서 뺀다."""
+    if isinstance(x, str):
+        return [x]
+    if isinstance(x, list):
+        return [t for v in x for t in _strings(v)]
+    if isinstance(x, dict):
+        return [t for k, v in x.items() if k not in ("evidence", "type") for t in _strings(v)]
+    return []
+
+
 def portfolio_texts(brief: dict) -> list[tuple[str, str]]:
     p = brief.get("portfolio", {})
     out: list[tuple[str, str]] = []
@@ -208,6 +219,8 @@ def portfolio_texts(brief: dict) -> list[tuple[str, str]]:
     for i, pr in enumerate(p.get("projects", [])):
         out.append((f"portfolio.projects[{i}]", " ".join([pr.get("headline", ""), pr.get("summary", "")] + pr.get("verify", []))))
     out.append(("portfolio.closing", p.get("closing", "")))
+    for i, pf in enumerate(p.get("proof", [])):
+        out.append((f"portfolio.proof[{i}]", " ".join(_strings(pf))))
     cov = p.get("cover") or {}
     out.append(("portfolio.cover", " ".join([cov.get("kicker", ""), cov.get("headline", ""), cov.get("who", ""), cov.get("match_note", "")] + cov.get("keywords", []))))
     for i, r in enumerate(cov.get("match", [])):
@@ -381,6 +394,14 @@ def validate(brief: dict, profile: dict | None = None) -> Report:
         for h in p.get("highlights", []):
             if h not in profile.get("highlights", {}):
                 rep.err(f"portfolio.highlights: 알 수 없는 숫자 카드 ID '{h}' (profile.highlights에 있는 것만 사용)")
+        if p.get("ui") not in (None, "console", "bento"):
+            rep.err("portfolio.ui는 console(AI 개발 공고) 또는 bento(그 밖의 공고)만 됩니다")
+        for i, pf in enumerate(p.get("proof", [])):
+            if pf.get("type") not in ("match", "metric", "story", "split"):
+                rep.err(f"portfolio.proof[{i}].type은 match·metric·story·split 중 하나여야 합니다")
+            ev = pf.get("evidence") or []
+            if not ev or any(e not in profile.get("facts", {}) for e in ev):
+                rep.err(f"portfolio.proof[{i}].evidence: profile.facts에 있는 사실 카드 ID가 필요합니다(확인된 수치·일화만 그린다)")
         if len(p.get("highlights", [])) > 4:
             rep.warn("portfolio.highlights는 4개까지만 화면에 나옵니다")
         accent = p.get("accent", "#2457d6")
@@ -422,6 +443,51 @@ def flow_html(steps: list, caption: str = "", small: bool = False) -> str:
     cap = f'<p class="cap">{esc(caption)}</p>' if caption else ""
     return (f'<div class="{cls}" style="--n:{len(steps)}">{cap}<ol>{"".join(items)}</ol>'
             f'<p class="status" aria-hidden="true"></p></div>')
+
+
+def proof_html(pf: dict) -> str:
+    """근거 장: 공고 ↔ 수치(match), 전후 수치(metric), 대화 일화(story), 요구 나누기(split).
+    같은 HTML을 템플릿의 data-ui(console·bento) 스타일이 다르게 배치한다."""
+    t, now = pf["type"], esc(pf.get("now_label") or "현장에서는")
+    if t == "match":
+        rows = pf["rows"][:3]
+        lead = ('<div class="pf-lead" data-a><ol>' + "".join(f"<li>{esc(r['duty'])}</li>" for r in rows) + "</ol>"
+                + (f"<p>{esc(pf['gap'])}</p>" if pf.get("gap") else "") + "</div>")
+        th = f'<div class="pf-row pf-th" aria-hidden="true"><span>공고 요구</span><span>수치</span><span>내 근거</span><span>{now}</span></div>'
+        body = "".join(
+            f'<div class="pf-row r{k}" data-a><span class="duty">{esc(r["duty"])}</span><span class="n">{esc(r["n"])}</span>'
+            f'<span class="ev"><b>{esc(r["title"])}</b>{esc(r.get("desc", ""))}</span><span class="now"><b>{now}</b>{esc(r.get("now", ""))}</span></div>'
+            for k, r in enumerate(rows))
+        return f'<div class="pf pf-match">{lead}{th}{body}</div>'
+    nowc = f'<div class="pf-nowc" data-a><small>{now}</small><p>{esc(pf.get("now", ""))}</p></div>' if pf.get("now") else ""
+    memo = f'<p class="pf-memo" data-a>{esc(pf["note"])}</p>' if pf.get("note") else ""
+
+    def bars(b: dict, a: dict, u: str, cap: str) -> str:
+        mx = max(b["value"], a["value"])
+        row = lambda x, c: (f'<div class="pf-bar" title="{esc(x["label"])}: {x["value"]}{esc(u)}"><span>{esc(x["label"])}</span>'
+                            f'<i class="{c}" style="--w:{x["value"] / mx * 100:.1f}%"></i><b>{x["value"]}{esc(u)}</b></div>')
+        return f'<div class="pf-plot card" data-a><small>{esc(cap)}</small>{row(b, "b")}{row(a, "a")}</div>'
+    if t == "metric":
+        b, a, u = pf["before"], pf["after"], pf.get("unit", "")
+        pct = round((b["value"] - a["value"]) / b["value"] * 100)
+        pl, per = esc(pf.get("pct_label") or "줄어든 비율"), pf.get("per") or {}
+        kp = [(b["label"], b["value"], u, ""), (a["label"], a["value"], u, ""), (pf.get("pct_label") or "줄어든 비율", pct, "%", " hi")]
+        kp += [(per["label"], per["value"], per.get("unit", ""), "")] if per else []
+        kpis = "".join(f'<div class="card kpi{c}" data-a><small>{esc(l)}</small><b>{esc(v)}<u>{esc(x)}</u></b></div>' for l, v, x, c in kp)
+        per_t = f'<span>{esc(per["label"])} {esc(per["value"])}{esc(per.get("unit", ""))}</span>' if per else ""
+        return (f'<div class="pf pf-metric"><div class="pf-kpis" style="--n:{len(kp)}">{kpis}</div>{bars(b, a, u, pf.get("caption", ""))}'
+                f'<div class="pf-ring" data-a><small>{pl}</small><div class="ring" style="--p:{pct}"><b>{pct}%</b></div>{per_t}</div>'
+                f'<div class="pf-how card" data-a><small>어떻게</small><p>{esc(pf.get("how", ""))}</p>{memo.replace(" data-a", "")}</div>{nowc}</div>')
+    if t == "story":
+        chat = "".join(f'<div class="pf-b {"me" if c.get("me") else "you"}" data-a><small>{esc(c["who"])}</small><p>{esc(c["text"])}</p></div>' for c in pf["chat"])
+        bz = pf.get("bars")
+        side = (bars(bz["before"], bz["after"], bz.get("unit", ""), bz.get("caption", "")) if bz else "") + memo + nowc
+        return f'<div class="pf pf-story"><div class="pf-chat card">{chat}</div><div class="pf-side">{side}</div></div>'
+    lanes = "".join(f'<div class="card lane" data-a><i class="t{k}">{esc(l["tag"])}</i><div><b>{esc(l["title"])}</b><p>{esc(l.get("desc", ""))}</p></div></div>'
+                    for k, l in enumerate(pf["lanes"][:3]))
+    return (f'<div class="pf pf-split"><div class="pf-ask card" data-a><b>{esc(pf["ask"]["title"])}</b><p>{esc(pf["ask"].get("desc", ""))}</p></div>'
+            f'<div class="pf-lanes">{lanes}</div><div class="pf-result card" data-a><b>{esc(pf["result"])}</b><p>{esc(pf.get("result_desc", ""))}</p></div>'
+            f'<div class="pf-side">{memo}{nowc}</div></div>')
 
 
 def mix(hex_color: str, other: str, t: float) -> str:
@@ -546,6 +612,9 @@ def render_portfolio(brief: dict, profile: dict) -> str:
     if p.get("fit"):
         S.append({"title": f"{duty_word}와 이어지는 경험", "sec": "01", "label": "지원 이유", "h": f"{duty_word}와 이어지는 경험", "html":
                   '<div class="fit">' + "".join(f'<div class="card" data-a><h4>{esc(r.get("duty"))}</h4><p>{esc(r.get("experience"))}</p></div>' for r in p["fit"][:6]) + "</div>"})
+    # 근거: 확인된 수치와 일화 (UI는 공고 성격, 색은 회사 톤)
+    for pf in p.get("proof", []):
+        S.append({"title": pf["title"], "sec": "01", "label": pf.get("label") or "근거", "h": pf["title"], "html": proof_html(pf)})
     # 한눈에 보기
     n_proj = len(all_projects(brief, profile))
     hl = [{k: str(v).replace("{N}", str(n_proj)) for k, v in profile["highlights"][h].items()} for h in p.get("highlights", [])][:4]
@@ -648,7 +717,14 @@ def render_portfolio(brief: dict, profile: dict) -> str:
     overview = "".join(f'<li><a href="#s-{i + 1}"><i>{i + 1:02d}</i>{esc(s["title"])}</a></li>' for i, s in enumerate(S))
 
     values = {"PAGE_TITLE": f"김지호 · {role} 포트폴리오" if gen else f"김지호 · {company} {role} 지원 포트폴리오", "C_MAIN": accent, "C_D": mix(accent, "#000000", .2),
-              "C_DD": mix(accent, "#000000", .4), "C_L": mix(accent, "#ffffff", .8), "C_LL": mix(accent, "#ffffff", .92)}
+              "C_DD": mix(accent, "#000000", .4), "C_L": mix(accent, "#ffffff", .8), "C_LL": mix(accent, "#ffffff", .92),
+              # 본문 UI: AI 개발 공고는 console, 그 밖은 bento(2026-12-23 사용자 결정). 어두운 화면은 회사 톤이 어두울 때만
+              "UI": p.get("ui") or ("console" if meta.get("track") == "ax" else "bento"),
+              "DARK": "1" if (p.get("tone") or {}).get("dark") else "0"}
+    tone = p.get("tone") or {}
+    # 어두운 톤은 템플릿의 data-dark 색을 쓰므로 밝은 톤일 때만 바탕·글자색을 덮어쓴다
+    tone_css = "" if tone.get("dark") else "".join(f"--{k}:{tone[k]};" for k in ("bg", "ink") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(tone.get(k, ""))))
+    tpl = tpl.replace("{{TONE}}", tone_css)
     out = tpl
     for k, v in values.items():
         out = out.replace("{{" + k + "}}", esc(v))
