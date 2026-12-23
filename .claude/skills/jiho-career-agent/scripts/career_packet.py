@@ -797,7 +797,7 @@ def render_portfolio(brief: dict, profile: dict) -> str:
     S[toc_i] = {"title": "목차", "cls": "toc", "html":
                 '<div class="l">' + wave("M -60 900 H 300 C 420 900 480 840 480 730 C 480 620 560 560 660 560 H 1000", mix(accent, "#000000", .15), 4, 12, uid="w-toc")
                 + f'<h2 data-a="left">Contents.</h2><p data-a="left">{esc(role + " 직무에 맞춰" if gen else company + " " + role + " 지원을 위해, 공고 업무와")} 이어지는 경험과 작업물을 골라 담았습니다.</p></div>'
-                + '<div class="r"><ol>' + "".join(f'<li data-a><a href="#s-{sections[key] + 1}"><span>{k:02d}</span><span class="ic">{icon({"analysis": "doc", "why": "doc", "glance": "check", "career": "hand", "flow": "tool", "projects": "send"}.get(key, "doc"))}</span>{esc(name)}<em>{esc(sub)}</em></a></li>' for k, (key, name, sub) in enumerate(toc_rows, 1)) + "</ol></div>"}
+                + '<div class="r"><ol>' + "".join(f'<li data-a><a href="#s-{sections[key] + 1}"><span>{k:02d}</span>{esc(name)}<em>{esc(sub)}</em></a></li>' for k, (key, name, sub) in enumerate(toc_rows, 1)) + "</ol></div>"}
     cols = 2 if len(projs) <= 4 else 3 if len(projs) <= 6 else 4 if len(projs) <= 12 else 5 if len(projs) <= 15 else 6 if len(projs) <= 18 else 7 if len(projs) <= 21 else 8  # 3줄을 넘으면 넘치므로 16개부터 6칸, 19개부터 7칸, 22개부터 8칸
     many = " many" if len(projs) > 6 else ""
     S[map_i] = {"title": "프로젝트 한눈에", "sec": "05", "label": "프로젝트", "h": f"작업물 {len(projs)}개를 한눈에", "note":
