@@ -312,6 +312,14 @@ body[data-dark="1"] .flow li,body[data-dark="1"] .pflow li,body[data-dark="1"] .
 .flowwrap .flow li b{font-size:36px}.flowwrap .flow li small{font-size:22px}
 .flowwrap .flow li p{margin-top:auto;padding-top:20px;border-top:2px solid var(--line);font-size:22px;line-height:1.5;color:var(--ink2)}
 .flowwrap .flow li.is-on .ic{background:var(--blue);color:#fff}
+.toc .r{padding:90px 130px 90px 120px;display:flex}.toc ol{flex:1;display:flex;flex-direction:column}.toc li{flex:1;display:flex}.toc li a{flex:1;font-size:38px}
+.toc a .ic{width:64px;height:64px;color:var(--blue-d)}.toc a span.ic svg{width:34px;height:34px}
+.body>.tl{flex:1;min-height:0}.tl .card .ic{position:absolute;right:32px;top:32px}.tl .now .ic{background:rgba(255,255,255,.16);color:#fff}
+.edu{display:flex;align-items:center;gap:14px;padding:0;margin-top:22px;font-size:19px}.edu b{font-size:20px;margin-right:6px;white-space:nowrap}
+.edu span{flex:1;display:flex;align-items:center;gap:12px;padding:18px 22px;line-height:1.4;color:var(--ink2)}.edu svg{width:28px;height:28px;flex:none;color:var(--blue)}
+.end .sum{position:absolute;right:110px;top:170px;width:470px;display:flex;flex-direction:column;gap:22px}
+.end .sum div{padding:34px 40px;border-radius:24px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.22);backdrop-filter:blur(6px)}
+.end .sum b{display:block;font-size:76px;font-weight:800;letter-spacing:-.04em;line-height:1}.end .sum u{font-size:30px;text-decoration:none;margin-left:6px}.end .sum span{display:block;margin-top:10px;font-size:23px;opacity:.9}
 .pf{flex:1;min-height:0;display:grid;gap:20px}
 body[data-ui] .body>.fit{flex:1;grid-auto-rows:1fr}body[data-ui] .fit .card{display:flex;flex-direction:column;justify-content:center}body[data-ui] .fit h4{font-size:29px}body[data-ui] .fit p{font-size:24px}
 .pf small{display:block;font-size:19px;font-weight:700;letter-spacing:.04em;color:var(--blue-d)}
@@ -431,6 +439,10 @@ body[data-ui="console"] .pf-bar i{background-image:none}
   .tl .card{padding:22px;margin-top:12px}.tl .yr{font-size:14px}.tl h3{font-size:21px}.tl h4{font-size:15px;margin-bottom:10px}.tl li{font-size:15px}
   .edu{padding:16px;font-size:14px}
   .flow ol{grid-template-columns:1fr 1fr;gap:10px}.flow li{padding:14px}.flow li .k{font-size:13px}.flow li b{font-size:17px;margin:4px 0}.flow li small{font-size:13.5px}
+  .toc .r{display:block;padding:20px}.toc ol,.toc li{display:block}.toc li a{font-size:17px}.toc a .ic{display:none}
+  .tl .card .ic{right:14px;top:14px}
+  .edu{display:block;font-size:14px}.edu span{margin-top:8px;padding:12px 14px}
+  .end .sum{position:static;width:auto;margin:16px 20px 0;gap:10px}.end .sum div{padding:16px 18px}.end .sum b{font-size:36px}.end .sum u{font-size:16px}.end .sum span{font-size:14px}
   .ic{width:34px;height:34px;border-radius:10px}.ic svg{width:20px;height:20px}.fit h4{gap:10px}
   .body>.why .lead{padding:20px;border-radius:16px}.body>.why .lead p{font-size:16px}
   .wr{margin-top:12px;gap:10px}.wr h3{font-size:15px}.wr .row{grid-template-columns:34px 1fr;column-gap:12px;padding:14px 16px}.wr .row b{font-size:16px}.wr .row p{font-size:14.5px}
