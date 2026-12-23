@@ -532,6 +532,51 @@ def wave(d: str, color: str, n: int = 5, gap: int = 13, uid: str = "w") -> str:
 IMG_DIR = SKILL_DIR / "assets" / "img"
 
 
+DG_ICON = {  # 동작 구조 장의 선 아이콘
+    "ask": '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+    "tool": '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+    "doc": '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+    "check": '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+    "hand": '<path d="M12 3v9M8 6v7M16 6v7M5 12c0 6 3 9 7 9s7-3 7-9"/>',
+    "db": '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
+    "send": '<path d="M3 11l18-8-8 18-2-8z"/>',
+}
+
+
+def shot_html(v: dict, src: str, alt: str, url: str = "") -> str:
+    """화면 중심 장(2026-12-23 사용자 선택 A안): 자르지 않은 화면 위에 번호 핀과 테두리. 좌표는 이미지 기준 %."""
+    pins = "".join(
+        f'<div class="hl{" ok" if p.get("ok") else ""}" style="left:{p["x"]}%;top:{p["y"]}%;width:{p["w"]}%;height:{p["h"]}%"><i>{k}</i></div>'
+        for k, p in enumerate(v["pins"], 1))
+    bar = f'<div class="bar"><b></b><b></b><b></b><span>{esc(url)}</span></div>' if url else ""
+    return f'<div class="shot" data-a="left">{bar}<div class="im"><img src="{src}" alt="{alt}">{pins}</div></div>'
+
+
+def diagram_html(dg: dict) -> str:
+    """동작 구조 장(2026-12-23 사용자 선택 B안): 흐름도 + 확인된 숫자만 그린 그래프."""
+    ico = lambda k: f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{DG_ICON.get(k, DG_ICON["doc"])}</svg>'
+    boxes = '<em>→</em>'.join(
+        f'<div class="card bx{" on" if st.get("on") else ""}" data-a>{ico(st.get("icon"))}<b>{esc(st["t"])}</b><p>{esc(st["d"])}</p></div>' for st in dg["steps"])
+    out = [f'<div class="fl2">{boxes}</div>']
+    if dg.get("back"):
+        out.append(f'<p class="bk" data-a>↺ {esc(dg["back"])}</p>')
+    cs = []
+    for c in dg.get("charts", []):
+        t = f'<h3>{esc(c["title"])}</h3>'
+        if c["type"] == "stack":
+            body = '<div class="stk">' + "".join(f'<span class="k{k}" style="flex:{g["n"]}">{esc(g.get("in", g["n"]))}</span>' for k, g in enumerate(c["parts"])) + '</div>' \
+                   + '<div class="lg">' + "".join(f'<span><i class="k{k}"></i>{esc(g["label"])}</span>' for k, g in enumerate(c["parts"])) + '</div>'
+        elif c["type"] == "dots":
+            body = '<div class="dts">' + "<i></i>" * int(c["n"]) + '</div>'
+        elif c["type"] == "bars":
+            body = "".join(f'<div class="br"><span>{esc(r["label"])}</span><div><b style="width:{100 * r["n"] / r["of"]:.1f}%">{r["n"]}/{r["of"]}</b></div></div>' for r in c["rows"])
+        else:  # lanes
+            body = '<ul class="ln">' + "".join(f'<li><b>{esc(a)}</b><span>{esc(b)}</span></li>' for a, b in c["rows"]) + '</ul>'
+        cs.append(f'<div class="card ch" data-a style="flex:{c.get("flex", 1)}">{t}{body}' + (f'<p class="nt">{esc(c["note"])}</p>' if c.get("note") else "") + '</div>')
+    out.append(f'<div class="chs">{"".join(cs)}</div>')
+    return f'<div class="dg">{"".join(out)}</div>'
+
+
 def img_uri(name: str, cache: dict) -> str:
     if name not in cache:
         p = IMG_DIR / name
@@ -688,13 +733,23 @@ def render_portfolio(brief: dict, profile: dict) -> str:
             for k, l in enumerate(base.get("links", [])))
         pts = "".join(f'<div class="card pt" data-a><i>{k}</i><p>{esc(t)}</p></div>' for k, t in enumerate(pr.get("verify", []), 1))
         proj_idx.append(len(S))
-        S.append({"title": base["title"], "sec": f"{len(proj_idx):02d}", "label": f"프로젝트 · {base['kind']}", "h": base["title"], "back": True, "html":
+        if v.get("pins"):
+            caps = "".join(f'<div class="cap{" ok" if q.get("ok") else ""}" data-a><i>{k}</i><p><b>{esc(q["t"])}</b>{esc(q["d"])}</p></div>' for k, q in enumerate(v["pins"], 1))
+            kp = "".join(f'<div class="card" data-a="pop"><b>{esc(a_)}</b><span>{esc(b_)}</span></div>' for a_, b_ in v.get("kpis", []))
+            S.append({"title": base["title"], "sec": f"{len(proj_idx):02d}", "label": f"프로젝트 · {base['kind']}", "h": base["title"], "back": True, "html":
+                      f'<div class="pj pa">{shot_html(v, img_uri(v["img"], cache), alt, v.get("url", ""))}<div><p class="sub" data-a>{esc(pr.get("headline"))}</p>{caps}'
+                      f'<div class="kp">{kp}</div><p class="role" data-a><b>본인 역할</b> · {esc(base["role"])}</p>'
+                      f'<div class="scope" data-a><b>구현 범위</b>{esc(base["scope_note"])}</div><div class="links" data-a>{links}</div></div></div>'})
+        else:
+          S.append({"title": base["title"], "sec": f"{len(proj_idx):02d}", "label": f"프로젝트 · {base['kind']}", "h": base["title"], "back": True, "html":
                   f'<div class="pj"><div><p class="sub" data-a>{esc(pr.get("headline"))}</p><p class="sum" data-a>{esc(pr.get("summary"))}</p>'
                   f'<p class="role" data-a><b>본인 역할</b> · {esc(base["role"])}</p>{pts}'
                   f'<div class="scope" data-a><b>구현 범위</b>{esc(base["scope_note"])}</div>'
                   f'<div data-a>{flow_html(base.get("flow", []), small=True)}</div>'
                   '<div class="chips" data-a>' + "".join('<span class="chip">' + esc(c) + '</span>' for c in base.get("chips", [])) + '</div>'
                   f'<div class="links" data-a>{links}</div></div><div class="vis">{vis}</div></div>'})
+        if base.get("diagram"):
+            S.append({"title": base["title"] + " · 동작 구조", "sec": f"{len(proj_idx):02d}", "label": f"동작 구조 · {base['kind']}", "h": base["diagram"]["h"], "back": True, "html": diagram_html(base["diagram"])})
         dc = pr.get("decisions") or base.get("decisions")  # 결정 기록(2026-12-23 사용자 선택 B안): 왜 만들었나 / 결정마다 얻은 것·포기한 것 / 배운 점
         if dc and dc.get("rows"):
             rows = "".join(f'<tr data-a><th>{esc(r["d"])}</th><td>{esc(r["gain"])}</td><td class="c">{esc(r["cost"])}</td></tr>' for r in dc["rows"][:5])
