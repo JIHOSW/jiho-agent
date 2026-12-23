@@ -2,6 +2,9 @@
 import json, re, sys
 d, spec = sys.argv[1], json.load(open(sys.argv[2], encoding="utf-8"))
 s = open(d + "/자기소개서.txt", encoding="utf-8").read()
+# 스토리는 문장 끼워 넣기가 아니라 문항을 합격 글 구조로 다시 쓴 것이어야 한다(SKILL.md 6단계, 2026-12-04·12-23 사용자 지적)
+bodies = [b.split("\n", 1)[1] for b in s.strip().split("\n\n")[1:]]
+assert len(spec) == len(bodies) and all(o in bodies for o, _ in spec), "스토리 쌍은 문항 본문 전체를 문항 수만큼 다시 써야 한다"
 for old, new in spec:
     assert s.count(old) == 1, old  # 기준 문장이 없거나 겹치면 멈춘다
     s = s.replace(old, new)
