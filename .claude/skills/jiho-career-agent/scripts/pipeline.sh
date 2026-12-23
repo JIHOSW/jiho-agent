@@ -21,11 +21,12 @@ post)
 ship)
   B=$1 P=$2 SLUG=$3 ZIP=$4 STORY=${5:-}
   D=$(python3 $S/career_packet.py build "$B" ${OUT:+--out "$OUT"} --attach "$P" | sed -n 's/^만든 폴더: //p'); echo "$D"
-  node $S/check_portfolio.mjs "$D" | tail -1; node $S/check_site.cjs "$D" | tail -1
+  node $S/check_portfolio.mjs "$D" | tail -1; [ ! -f "$D/site.html" ] || node $S/check_site.cjs "$D" | tail -1
   [ -n "$STORY" ] || { echo "스토리 쌍 파일이 없다: 스토리 제출용은 건너뛸 수 없다"; exit 1; }
   python3 $S/story.py "$D" "$STORY"
   python3 $S/career_packet.py publish "$D" --slug "$SLUG" | tail -2
   for f in "ax 프로젝트/apply/$SLUG/index.html" "ax 프로젝트/apply/$SLUG/site/index.html"; do
+    [ -f "$f" ] || continue
     n=$(sed -E 's/data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+//g' "$f" | grep -cE '01[016789][- ]?[0-9]{3,4}[- ]?[0-9]{4}|[A-Za-z0-9._]+@(gmail|naver|daum)' || true)
     [ "$n" = 0 ] || { echo "개인정보 의심 $n건: $f"; exit 1; }
   done
