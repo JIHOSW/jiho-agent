@@ -888,11 +888,11 @@ def build(brief_path: Path, out_root: Path, attach: list[Path]) -> Path:
 
 
 PAGES_BASE = "https://jihosw.github.io/jiho-agent/apply/"
-REPO_TREE = "https://github.com/JIHOSW/jiho-agent/tree/main/apply/"
+REPO_TREE = "https://github.com/JIHOSW/jiho-agent/tree/main/ax%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8/apply/"
 
 
 def publish(packet_dir: Path, slug: str, repo_root: Path) -> Path:
-    """검수를 마친 포트폴리오를 GitHub Pages 공개 폴더 apply/<slug>/index.html로 복사한다.
+    """검수를 마친 포트폴리오를 GitHub Pages 공개 폴더 ax 프로젝트/apply/<slug>/index.html로 복사한다.
     같은 slug는 최신 버전으로 바뀐다(버전별 원본은 applications/에 남는다). main에 합쳐져야 주소가 열린다."""
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", slug or ""):
         raise SystemExit("slug는 영문 소문자·숫자·하이픈만 씁니다 (예: stalab-ax-engineer)")
@@ -908,7 +908,7 @@ def publish(packet_dir: Path, slug: str, repo_root: Path) -> Path:
     for pat, why in PRIVATE:
         if why != "퇴사·공백 설명(공개 화면 금지)" and re.search(pat, re.sub(r"<[^>]+>", " ", text)):
             raise SystemExit(f"공개 전 확인 필요: 포트폴리오에 {why} 형식의 문자열이 있습니다")
-    dst = repo_root / "apply" / slug / "index.html"
+    dst = repo_root / "ax 프로젝트" / "apply" / slug / "index.html"
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src, dst)
     site = packet_dir / "site.html"

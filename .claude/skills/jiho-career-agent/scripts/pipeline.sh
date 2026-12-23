@@ -24,8 +24,8 @@ ship)
   node $S/check_portfolio.mjs "$D" | tail -1; node $S/check_site.cjs "$D" | tail -1
   [ -z "$STORY" ] || python3 $S/story.py "$D" "$STORY"
   python3 $S/career_packet.py publish "$D" --slug "$SLUG" | tail -2
-  for f in apply/$SLUG/index.html apply/$SLUG/site/index.html; do
-    n=$(sed -E 's/data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+//g' $f | grep -cE '01[016789][- ]?[0-9]{3,4}[- ]?[0-9]{4}|[A-Za-z0-9._]+@(gmail|naver|daum)' || true)
+  for f in "ax 프로젝트/apply/$SLUG/index.html" "ax 프로젝트/apply/$SLUG/site/index.html"; do
+    n=$(sed -E 's/data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+//g' "$f" | grep -cE '01[016789][- ]?[0-9]{3,4}[- ]?[0-9]{4}|[A-Za-z0-9._]+@(gmail|naver|daum)' || true)
     [ "$n" = 0 ] || { echo "개인정보 의심 $n건: $f"; exit 1; }
   done
   python3 - "$D" "$ZIP" <<'PY'

@@ -35,7 +35,7 @@ description: 김지호의 전용 지원서 에이전트. 채용공고(URL·텍�
 5. 사용자가 중간에 피드백을 주면 남은 공고에도 바로 반영한다.
 
 ## 웹에서 실행할 때
-웹 화면(`career-web/`, 공개 주소 `/agent/`)에서 공고 URL을 넣으면 `.github/workflows/career-agent.yml`이 이 스킬을 사람 없이 실행한다. 그때는 `references/web-run.md`의 규칙(질문 없이 끝까지, 커밋·PR은 워크플로가, 보고는 파일로)을 함께 따른다.
+웹 화면(`ax 프로젝트/career-web/`, 공개 주소 `/agent/`)에서 공고 URL을 넣으면 `.github/workflows/career-agent.yml`이 이 스킬을 사람 없이 실행한다. 그때는 `references/web-run.md`의 규칙(질문 없이 끝까지, 커밋·PR은 워크플로가, 보고는 파일로)을 함께 따른다.
 
 ## 절차
 
@@ -158,7 +158,7 @@ description: 김지호의 전용 지원서 에이전트. 채용공고(URL·텍�
   - `tone_basis`: 왜 이 테마인지 한 문장(없으면 `check` 경고)
 - `build`가 `site.html`을 만들고, `node scripts/check_site.cjs <폴더>`로 검수한다(PC·모바일 넘침, 스크립트 오류, 외부 요청, 탭 전환). `checks/site-pc-first.png`를 직접 열어 색·가독성을 본다.
 - **프로젝트 사진 (2026-12-04 사용자 결정: "웹사이트들에 앞으로 프로젝트 사진 넣어줘")**: Work 영역의 프로젝트마다 `profile.json`의 `projects.<id>.visual` 이미지(`assets/img/`)를 패널 맨 위에 넣는다. `career_site.py`가 data URI로 넣어 외부 요청이 없다. 이미지가 없는 프로젝트는 `check_site.cjs`의 "프로젝트마다 화면 사진"에서 걸리므로, 화면을 찍어 `assets/img/`에 추가한 뒤 싣는다.
-- `publish`는 `apply/<slug>/site/index.html`로 함께 올린다. 주소: `https://jihosw.github.io/jiho-agent/apply/<slug>/site/`. 보고에 슬라이드 주소와 웹사이트 주소를 둘 다 준다.
+- `publish`는 `ax 프로젝트/apply/<slug>/site/index.html`로 함께 올린다. 주소: `https://jihosw.github.io/jiho-agent/apply/<slug>/site/`. 보고에 슬라이드 주소와 웹사이트 주소를 둘 다 준다.
 
 ### 8. 검사·조립·화면 검수
 저장소 루트에서 실행한다. 결과 폴더는 기본 `applications/`(git에 올리지 않음)이다.
@@ -182,13 +182,13 @@ node .claude/skills/jiho-career-agent/scripts/check_portfolio.mjs <만든 폴더
 python3 .claude/skills/jiho-career-agent/scripts/career_packet.py publish <만든 폴더> --slug <company-role>
 ```
 
-- `apply/<slug>/index.html`로 복사된다. 같은 slug는 최신 버전으로 바뀌고, 버전별 원본은 `applications/`에 남는다.
+- `ax 프로젝트/apply/<slug>/index.html`로 복사된다. 같은 slug는 최신 버전으로 바뀌고, 버전별 원본은 `applications/`에 남는다.
 - 공개 폴더에는 포트폴리오만 올린다. 자기소개서·공고분석·근거검토는 올리지 않는다.
 - **묶음 명령:** `scripts/pipeline.sh ship <brief-h.json> <공고.md> <slug> <zip 이름> [스토리 쌍.json]`이 빌드 → 화면 검수 2종 → 스토리 초안·제출용(`scripts/story.py`: 사실본에 [찾을 문장, 바꿀 문장] 쌍을 적용, ⟦ ⟧ 안 숫자와 문항 길이를 검사) → 공개 폴더 복사 → 전화·메일 검사 → zip을 한 번에 한다. 어느 단계든 실패하면 멈춘다.
 - 작업 브랜치에 커밋·푸시하고 main으로 PR을 만들어 합친다. 사용자가 공개 주소를 매번 바로 받기로 했기 때문이다. 합치면 `.github/workflows/pages.yml`이 배포한다.
 - 배포 작업(Actions)이 성공했는지 확인한 뒤 주소를 준다.
   - 공개 주소: `https://jihosw.github.io/jiho-agent/apply/<slug>/`
-  - GitHub 폴더: `https://github.com/JIHOSW/jiho-agent/tree/main/apply/<slug>`
+  - GitHub 폴더: `https://github.com/JIHOSW/jiho-agent/tree/main/ax%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8/apply/<slug>`
   - 배포를 확인하지 못했으면 그렇게 말한다.
 
 ### 9. 보고

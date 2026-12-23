@@ -4,22 +4,22 @@ on:
   push:
     branches: [main]
     paths:
-      - 'html 모션 ppt/dist/**'
-      - '고객 온보딩 에이전트 포트폴리오/demo-dist/**'
-      - 'ai 직무적성검사/**'
-      - '에이전트 팀 관제 대시보드/**'
-      - 'B2B 영업제안서 html 모션 ppt/**'
-      - '기술지원 티켓 에이전트/**'
-      - '업무 자동화 에이전트/**'
-      - 'work-ai-agent/**'
-      - 'rule-agent/**'
-      - 'clinic-agent/**'
-      - 'ax-agent/**'
-      - '포트폴리오 html 모션 ppt/**'
-      - 'LLM 과정 발표 html 모션 ppt/**'
-      - 'apply/**'
-      - 'career-web/**'
-      - 'ncs-study/**'
+      - 'ax 프로젝트/html 모션 ppt/dist/**'
+      - 'ax 프로젝트/고객 온보딩 에이전트 포트폴리오/demo-dist/**'
+      - 'ax 프로젝트/ai 직무적성검사/**'
+      - 'ax 프로젝트/에이전트 팀 관제 대시보드/**'
+      - 'ax 프로젝트/B2B 영업제안서 html 모션 ppt/**'
+      - 'ax 프로젝트/기술지원 티켓 에이전트/**'
+      - 'ax 프로젝트/업무 자동화 에이전트/**'
+      - 'ax 프로젝트/work-ai-agent/**'
+      - 'ax 프로젝트/rule-agent/**'
+      - 'ax 프로젝트/clinic-agent/**'
+      - 'ax 프로젝트/ax-agent/**'
+      - 'ax 프로젝트/포트폴리오 html 모션 ppt/**'
+      - 'ax 프로젝트/LLM 과정 발표 html 모션 ppt/**'
+      - 'ax 프로젝트/apply/**'
+      - 'ax 프로젝트/career-web/**'
+      - 'ax 프로젝트/ncs-study/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -48,55 +48,55 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/jiho-pages/html 모션 ppt/dist"
-          cp -a "html 모션 ppt/dist/." "$RUNNER_TEMP/jiho-pages/"
-          cp -a "html 모션 ppt/dist/." "$RUNNER_TEMP/jiho-pages/html 모션 ppt/dist/"
+          cp -a "ax 프로젝트/html 모션 ppt/dist/." "$RUNNER_TEMP/jiho-pages/"
+          cp -a "ax 프로젝트/html 모션 ppt/dist/." "$RUNNER_TEMP/jiho-pages/html 모션 ppt/dist/"
           # 고객 온보딩 에이전트 시연판(녹화본 재생 전용 정적 빌드)
           mkdir -p "$RUNNER_TEMP/jiho-pages/onboarding-agent"
-          cp -a "고객 온보딩 에이전트 포트폴리오/demo-dist/." "$RUNNER_TEMP/jiho-pages/onboarding-agent/"
+          cp -a "ax 프로젝트/고객 온보딩 에이전트 포트폴리오/demo-dist/." "$RUNNER_TEMP/jiho-pages/onboarding-agent/"
           # AI 직무적성검사(빌드 없는 정적 페이지): 폴더 이름 그대로의 주소 + 짧은 주소(career-agent)
           mkdir -p "$RUNNER_TEMP/jiho-pages/ai 직무적성검사" "$RUNNER_TEMP/jiho-pages/career-agent"
-          cp -a "ai 직무적성검사/." "$RUNNER_TEMP/jiho-pages/ai 직무적성검사/"
-          cp -a "ai 직무적성검사/." "$RUNNER_TEMP/jiho-pages/career-agent/"
+          cp -a "ax 프로젝트/ai 직무적성검사/." "$RUNNER_TEMP/jiho-pages/ai 직무적성검사/"
+          cp -a "ax 프로젝트/ai 직무적성검사/." "$RUNNER_TEMP/jiho-pages/career-agent/"
           # 에이전트 팀 관제 대시보드(단일 HTML): 짧은 주소(agent-switchboard)
           mkdir -p "$RUNNER_TEMP/jiho-pages/agent-switchboard"
-          cp -a "에이전트 팀 관제 대시보드/." "$RUNNER_TEMP/jiho-pages/agent-switchboard/"
+          cp -a "ax 프로젝트/에이전트 팀 관제 대시보드/." "$RUNNER_TEMP/jiho-pages/agent-switchboard/"
           # B2B 영업제안서 모션 HTML(단일 파일): 짧은 주소(b2b-proposal)
           mkdir -p "$RUNNER_TEMP/jiho-pages/b2b-proposal"
-          cp "B2B 영업제안서 html 모션 ppt/대현테크_제안서_모션.html" "$RUNNER_TEMP/jiho-pages/b2b-proposal/index.html"
+          cp "ax 프로젝트/B2B 영업제안서 html 모션 ppt/대현테크_제안서_모션.html" "$RUNNER_TEMP/jiho-pages/b2b-proposal/index.html"
           # 기술지원 티켓 에이전트(단일 HTML): 짧은 주소(support-agent)
           mkdir -p "$RUNNER_TEMP/jiho-pages/support-agent"
-          cp "기술지원 티켓 에이전트/index.html" "$RUNNER_TEMP/jiho-pages/support-agent/index.html"
+          cp "ax 프로젝트/기술지원 티켓 에이전트/index.html" "$RUNNER_TEMP/jiho-pages/support-agent/index.html"
           # 업무 자동화 에이전트(여러 페이지 + docs의 PRD·와이어프레임): 짧은 주소(work-agent)
           mkdir -p "$RUNNER_TEMP/jiho-pages/work-agent"
-          cp -a "업무 자동화 에이전트/." "$RUNNER_TEMP/jiho-pages/work-agent/"
+          cp -a "ax 프로젝트/업무 자동화 에이전트/." "$RUNNER_TEMP/jiho-pages/work-agent/"
           # 업무 자동화 AI 에이전트(대화형 AI 비서 누리): 폴더 work-ai-agent → 짧은 주소(work-ai-agent)
           mkdir -p "$RUNNER_TEMP/jiho-pages/work-ai-agent"
-          cp -a "work-ai-agent/." "$RUNNER_TEMP/jiho-pages/work-ai-agent/"
+          cp -a "ax 프로젝트/work-ai-agent/." "$RUNNER_TEMP/jiho-pages/work-ai-agent/"
           # 사내 규정 RAG 에이전트(여러 페이지 + docs의 PRD·와이어프레임, 서버 함수·시험 파일은 빼고): 짧은 주소(rule-agent)
           mkdir -p "$RUNNER_TEMP/jiho-pages/rule-agent"
-          (cd "rule-agent" && cp -a *.html *.js *.css docs eval "$RUNNER_TEMP/jiho-pages/rule-agent/")
+          (cd "ax 프로젝트/rule-agent" && cp -a *.html *.js *.css docs eval "$RUNNER_TEMP/jiho-pages/rule-agent/")
           # 성형외과 상담·예약 자동화 에이전트(화면 + n8n 워크플로, 서버 함수·시험 파일은 빼고): 짧은 주소(clinic-agent)
           mkdir -p "$RUNNER_TEMP/jiho-pages/clinic-agent"
-          (cd "clinic-agent" && cp -a *.html *.js *.css docs n8n "$RUNNER_TEMP/jiho-pages/clinic-agent/")
+          (cd "ax 프로젝트/clinic-agent" && cp -a *.html *.js *.css docs n8n "$RUNNER_TEMP/jiho-pages/clinic-agent/")
           # AX 도입 에이전트(정적 페이지, 서버 함수·시험·생성 스크립트는 빼고): 짧은 주소(ax-agent)
           mkdir -p "$RUNNER_TEMP/jiho-pages/ax-agent"
-          (cd "ax-agent" && cp -a *.html *.js *.css docs "$RUNNER_TEMP/jiho-pages/ax-agent/")
+          (cd "ax 프로젝트/ax-agent" && cp -a *.html *.js *.css docs "$RUNNER_TEMP/jiho-pages/ax-agent/")
           # 포트폴리오 모션 HTML(index.html + assets): 짧은 주소(portfolio)
           mkdir -p "$RUNNER_TEMP/jiho-pages/portfolio"
-          cp -a "포트폴리오 html 모션 ppt/." "$RUNNER_TEMP/jiho-pages/portfolio/"
+          cp -a "ax 프로젝트/포트폴리오 html 모션 ppt/." "$RUNNER_TEMP/jiho-pages/portfolio/"
           # LLM 과정 프로젝트 발표(index.html + assets): 짧은 주소(llm-talk)
           mkdir -p "$RUNNER_TEMP/jiho-pages/llm-talk"
-          (cd "LLM 과정 발표 html 모션 ppt" && cp -a index.html assets "$RUNNER_TEMP/jiho-pages/llm-talk/")  # 발표 대본.md는 배포하지 않음
+          (cd "ax 프로젝트/LLM 과정 발표 html 모션 ppt" && cp -a index.html assets "$RUNNER_TEMP/jiho-pages/llm-talk/")  # 발표 대본.md는 배포하지 않음
           # 지원서 에이전트 웹 화면(공고 URL을 넣어 실행): 짧은 주소(agent)
           mkdir -p "$RUNNER_TEMP/jiho-pages/agent"
-          cp -a "career-web/." "$RUNNER_TEMP/jiho-pages/agent/"
+          cp -a "ax 프로젝트/career-web/." "$RUNNER_TEMP/jiho-pages/agent/"
           # 은행권 NCS 공부 앱(정적 페이지, 시험 파일·조사 메모는 빼고): 짧은 주소(ncs-study)
           mkdir -p "$RUNNER_TEMP/jiho-pages/ncs-study"
-          (cd "ncs-study" && cp -a index.html *.js manifest.webmanifest icon.png data "$RUNNER_TEMP/jiho-pages/ncs-study/")
+          (cd "ax 프로젝트/ncs-study" && cp -a index.html *.js manifest.webmanifest icon.png data "$RUNNER_TEMP/jiho-pages/ncs-study/")
           # 회사별 입사지원 포트폴리오(지원서 스킬의 publish 결과): apply/<회사-직무>/
-          if [ -d apply ]; then
+          if [ -d "ax 프로젝트/apply" ]; then
             mkdir -p "$RUNNER_TEMP/jiho-pages/apply"
-            cp -a "apply/." "$RUNNER_TEMP/jiho-pages/apply/"
+            cp -a "ax 프로젝트/apply/." "$RUNNER_TEMP/jiho-pages/apply/"
           fi
       - name: Upload presentation
         uses: actions/upload-pages-artifact@v4
