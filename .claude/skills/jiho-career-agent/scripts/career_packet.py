@@ -695,6 +695,13 @@ def render_portfolio(brief: dict, profile: dict) -> str:
                   f'<div data-a>{flow_html(base.get("flow", []), small=True)}</div>'
                   '<div class="chips" data-a>' + "".join('<span class="chip">' + esc(c) + '</span>' for c in base.get("chips", [])) + '</div>'
                   f'<div class="links" data-a>{links}</div></div><div class="vis">{vis}</div></div>'})
+        dc = pr.get("decisions") or base.get("decisions")  # 결정 기록(2026-12-23 사용자 선택 B안): 왜 만들었나 / 결정마다 얻은 것·포기한 것 / 배운 점
+        if dc and dc.get("rows"):
+            rows = "".join(f'<tr data-a><th>{esc(r["d"])}</th><td>{esc(r["gain"])}</td><td class="c">{esc(r["cost"])}</td></tr>' for r in dc["rows"][:5])
+            S.append({"title": base["title"] + " · 결정 기록", "sec": f"{len(proj_idx):02d}", "label": f"결정 기록 · {base['kind']}", "h": base["title"] + ", 왜 이렇게 만들었나", "back": True, "html":
+                      '<div class="dc">' + (f'<p class="why" data-a><b>왜 만들었나</b>{esc(dc["why"])}</p>' if dc.get("why") else "")
+                      + f'<table><thead><tr data-a><th>결정</th><th>얻은 것</th><th>포기한 것</th></tr></thead><tbody>{rows}</tbody></table>'
+                      + (f'<p class="ls" data-a><b>배운 점</b>{esc(dc["lesson"])}</p>' if dc.get("lesson") else "") + '</div>'})
     # 마무리
     sections["end"] = len(S)
     S.append({"title": "마무리", "cls": "end", "html":
@@ -891,8 +898,9 @@ def build(brief_path: Path, out_root: Path, attach: list[Path]) -> Path:
     (d / "자기소개서.md").write_text(render_letter_md(brief, rep), encoding="utf-8")
     (d / "자기소개서.txt").write_text(render_letter_txt(brief), encoding="utf-8")
     (d / "portfolio.html").write_text(html_text, encoding="utf-8")
-    import career_site
-    (d / "site.html").write_text(career_site.render_site(brief, profile, all_projects(brief, profile)[:6]), encoding="utf-8")  # 웹사이트형(기본 생성)
+    if brief["portfolio"].get("make_site"):  # 2026-12-23 사용자 결정: 기본은 슬라이드만, 요청한 공고만 make_site: true
+      import career_site
+      (d / "site.html").write_text(career_site.render_site(brief, profile, all_projects(brief, profile)[:6]), encoding="utf-8")  # 웹사이트형(기본 생성)
     (d / "공고분석.md").write_text(render_analysis(brief, profile), encoding="utf-8")
     (d / "근거검토.md").write_text(render_evidence(brief, profile, rep, d), encoding="utf-8")
     inp = d / "입력"

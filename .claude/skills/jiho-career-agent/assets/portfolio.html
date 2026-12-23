@@ -198,6 +198,14 @@ html[data-motion="on"] .slide.active .tl::after{animation:grow 1.8s var(--ease) 
 .pj .chips{margin:12px 0 18px}
 .pj .chip{height:34px;font-size:16px;padding:0 14px}
 .pj .links{display:flex;gap:14px;flex-wrap:wrap}
+.dc{height:760px;display:flex;flex-direction:column;gap:22px}
+.dc .why,.dc .ls{font-size:23px;line-height:1.6;color:var(--ink2);padding:20px 28px;background:var(--note);border-left:6px solid var(--blue);border-radius:12px}
+.dc .why b,.dc .ls b{display:block;font-size:16px;letter-spacing:.08em;color:var(--blue-d);margin-bottom:6px}
+.dc table{width:100%;border-collapse:collapse;font-size:22px;line-height:1.45}
+.dc thead th{font-size:16px;letter-spacing:.08em;color:var(--ink2);text-align:left;padding:10px 18px;border-bottom:2px solid var(--ink)}
+.dc tbody th{width:27%;text-align:left;font-weight:700;padding:17px 18px;border-bottom:1px solid var(--line,#dfe3ea);vertical-align:top}
+.dc tbody td{padding:17px 18px;border-bottom:1px solid var(--line,#dfe3ea);vertical-align:top}
+.dc tbody td.c{width:30%;color:var(--ink2)}
 .vis{position:relative}
 .frame{position:absolute;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 30px 70px rgba(31,60,120,.22);border:1px solid #D9E2F1}
 .frame .bar{height:42px;background:#EEF2F9;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid #DDE5F2}
@@ -369,6 +377,7 @@ body[data-ui="console"] .pf-bar i{background-image:none}
   .flow ol{grid-template-columns:1fr 1fr;gap:10px}.flow li{padding:14px}.flow li .k{font-size:13px}.flow li b{font-size:17px;margin:4px 0}.flow li small{font-size:13.5px}
   .flow .cap{font-size:15px;margin-bottom:12px}.flow .status{font-size:15px;margin-top:12px}
   .mc{height:auto;margin-top:14px}.mc .th{height:150px}.mc h3{font-size:18px;padding:12px 16px 2px}.mc p{font-size:14px;padding:0 16px 14px}
+  .dc{height:auto;gap:14px}.dc .why,.dc .ls{font-size:15px;padding:14px 16px}.dc .why b,.dc .ls b{font-size:12px}.dc table,.dc tbody,.dc tr,.dc tbody th,.dc tbody td{display:block;width:auto!important}.dc thead{display:none}.dc table{font-size:15px}.dc tbody th{border:0;padding:14px 0 2px}.dc tbody td{border:0;padding:2px 0}.dc tbody td.c{padding-bottom:12px;border-bottom:1px solid #dfe3ea}.dc tbody td::before{content:'얻은 것 · ';color:var(--blue-d);font-weight:700}.dc tbody td.c::before{content:'포기한 것 · '}
   .pj{height:auto}.pj .sub{font-size:19px}.pj .sum,.pt p{font-size:15px}.pj .role{font-size:14px}
   .pt{padding:12px 14px;gap:12px}.pt i{width:28px;height:28px;font-size:13px}
   .scope{font-size:14px}.scope b{font-size:13px}
