@@ -1,6 +1,6 @@
 name: 지원서 에이전트 (웹 실행)
 
-# 웹 페이지(career-web → /agent/)가 공고 URL을 넣어 이 워크플로를 실행한다.
+# 웹 페이지(ax 프로젝트/career-web → /agent/)가 공고 URL을 넣어 이 워크플로를 실행한다.
 # 필요한 저장소 비밀 값: ANTHROPIC_API_KEY 또는 CLAUDE_CODE_OAUTH_TOKEN, 그리고 RESULT_PASSWORD(결과 묶음 암호)
 on:
   workflow_dispatch:
@@ -103,7 +103,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          git add -A apply
+          git add -A "ax 프로젝트/apply"
           if git diff --cached --quiet; then echo "게시할 포트폴리오가 없습니다"; exit 0; fi
           # 공개되는 파일에 전화번호·메일 주소가 없는지 한 번 더 본다
           bad=0
@@ -123,7 +123,7 @@ jobs:
           gh workflow run pages.yml --ref main
           {
             echo "### 게시한 포트폴리오"
-            git diff --name-only HEAD~1 HEAD | sed -n 's#^apply/\([^/_][^/]*\)/index.html$#- https://jihosw.github.io/jiho-agent/apply/\1/#p'
+            git diff --name-only HEAD~1 HEAD | sed -n 's#^ax 프로젝트/apply/\([^/_][^/]*\)/index.html$#- https://jihosw.github.io/jiho-agent/apply/\1/#p'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: 결과 묶기

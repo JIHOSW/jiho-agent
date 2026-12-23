@@ -2,16 +2,16 @@ name: doc-conflict tests
 
 on:
   push:
-    paths: ['doc-conflict/**', '.github/workflows/doc-conflict.yml']
+    paths: ['ax 프로젝트/doc-conflict/**', '.github/workflows/doc-conflict.yml']
   pull_request:
-    paths: ['doc-conflict/**', '.github/workflows/doc-conflict.yml']
+    paths: ['ax 프로젝트/doc-conflict/**', '.github/workflows/doc-conflict.yml']
 
 jobs:
   test:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: doc-conflict
+        working-directory: ax 프로젝트/doc-conflict
     services:
       postgres:
         image: postgres:16

@@ -1,14 +1,14 @@
 # 웹 실행 모드 (GitHub Actions)
 
-웹 페이지(`career-web/`, 공개 주소 `/agent/`)에서 공고 URL을 넣으면 `.github/workflows/career-agent.yml`이 Claude Code를 사람 없이 실행한다. 이때는 SKILL.md 절차를 그대로 따르되 아래만 다르다.
+웹 페이지(`ax 프로젝트/career-web/`, 공개 주소 `/agent/`)에서 공고 URL을 넣으면 `.github/workflows/career-agent.yml`이 Claude Code를 사람 없이 실행한다. 이때는 SKILL.md 절차를 그대로 따르되 아래만 다르다.
 
 ## 다른 점
 - 물어볼 사람이 없다. 질문하지 말고 끝까지 진행하고, 확인하지 못한 것과 사용자에게 물을 것은 보고에 적는다.
-- `git commit`, `git push`, PR, 병합, 배포 확인은 하지 않는다. `apply/`에 만든 폴더는 워크플로의 다음 단계가 커밋·게시한다. `apply/` 밖의 저장소 파일은 고치지 않는다.
+- `git commit`, `git push`, PR, 병합, 배포 확인은 하지 않는다. `ax 프로젝트/apply/`에 만든 폴더는 워크플로의 다음 단계가 커밋·게시한다. `ax 프로젝트/apply/` 밖의 저장소 파일은 고치지 않는다.
 - 이력서 PDF는 만들지 않는다. 증명사진과 연락처가 저장소에 없기 때문이다.
 - 보고는 채팅 대신 파일로 남긴다. 공고마다 `applications/<만든 폴더>/보고.md`에 SKILL.md 9단계 보고 전문(스토리 제출용 자기소개서 전문, 지어낸 부분 표, 대조표, 면접 예상 질문, 못 한 검사)을 쓴다.
 - 작업용 임시 파일은 `$RUNNER_TEMP` 아래에 둔다.
-- 마지막에 `apply/_runs/<RUN_ID>.json`을 쓴다. 이 파일은 공개되므로 자기소개서 본문·연락처·없는 경험 목록을 넣지 않는다.
+- 마지막에 `ax 프로젝트/apply/_runs/<RUN_ID>.json`을 쓴다. 이 파일은 공개되므로 자기소개서 본문·연락처·없는 경험 목록을 넣지 않는다.
 
 ```json
 {"run_id": "123", "finished_at": "2026-12-10T09:00:00+09:00",
