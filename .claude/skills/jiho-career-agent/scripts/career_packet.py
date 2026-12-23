@@ -274,6 +274,27 @@ def validate_company_research(brief: dict, rep: "Report") -> None:
         rep.err("cover_letter[0]은 기업 분석과 지원 이유를 담은 지원 동기 문항이어야 합니다(kind: motivation)")
 
 
+def validate_stages(brief: dict, rep: "Report") -> None:
+    """건너뛰기 방지(2026-12-23 사용자 지시: "앞으로 규칙을 절대 어기지마 왜 니마음대로 건너뛰어").
+    이 날짜부터 쓰는 brief는 문서 재독·인재상 대조·합격 자소서 비교·30초 읽기 기록이 없으면 빌드되지 않는다."""
+    meta = brief.get("meta", {})
+    if meta.get("generic") or str(meta.get("date", "")) < "2026-12-23":
+        return
+    st = brief.get("stages") or {}
+    if st.get("docs_read") != meta.get("date"):
+        rep.err("stages.docs_read: 이 묶음을 쓰기 전에 SKILL.md, writing-guide.md, recruiter-review.md 전문을 다시 읽고 meta.date와 같은 날짜를 적는다")
+    def blocked(x): return isinstance(x, dict) and len(str(x.get("blocked", ""))) >= 20
+    v = st.get("values")
+    if not (blocked(v) or (isinstance(v, list) and v and all(i.get("value") and i.get("where") for i in v))):
+        rep.err("stages.values: 2단계 인재상 대조표가 없다 [{value, source, where}] (못 했으면 {blocked: 시도한 것과 막힌 이유})")
+    p = st.get("pass_essays")
+    if not (blocked(p) or (isinstance(p, list) and len(p) >= 3 and all(i.get("url") and i.get("spec") and i.get("takeaway") for i in p))):
+        rep.err("stages.pass_essays: 4단계 스펙 낮은 합격 자소서 3편 이상이 없다 [{url, spec, takeaway}] (못 했으면 {blocked: 시도한 것과 막힌 이유})")
+    r = st.get("read30") or {}
+    if not (r.get("first_para") and len(r.get("questions") or []) >= 3):
+        rep.err("stages.read30: 5단계 30초 읽기 결과(first_para, questions 3개 이상)가 없다")
+
+
 def validate(brief: dict, profile: dict | None = None) -> Report:
     profile = profile or load_profile()
     facts = profile["facts"]
@@ -411,6 +432,7 @@ def validate(brief: dict, profile: dict | None = None) -> Report:
             scan_banned(label, text, rep)
             scan_numbers(label, text, rep)
             scan_private(label, text, rep, public=True)
+    validate_stages(brief, rep)
     return rep
 
 

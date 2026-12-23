@@ -255,8 +255,8 @@ class PublishTest(unittest.TestCase):
                 cp.publish(d, "stalab-ax-engineer", Path(tmp))
             (d / "checks" / "site-검수.txt").write_text("PASS  pc 가로 넘침 없음", encoding="utf-8")
             dst = cp.publish(d, "stalab-ax-engineer", Path(tmp))
-            self.assertEqual(dst, Path(tmp) / "apply" / "stalab-ax-engineer" / "index.html")
-            site = (Path(tmp) / "apply" / "stalab-ax-engineer" / "site" / "index.html").read_text(encoding="utf-8")
+            self.assertEqual(dst, Path(tmp) / "ax 프로젝트" / "apply" / "stalab-ax-engineer" / "index.html")
+            site = (Path(tmp) / "ax 프로젝트" / "apply" / "stalab-ax-engineer" / "site" / "index.html").read_text(encoding="utf-8")
             self.assertIn('href="../"', site)
             self.assertIn("Why 스타랩", site)
             self.assertTrue((d / "공개주소.txt").exists())
@@ -307,6 +307,16 @@ class ParticleTest(unittest.TestCase):
         self.assertEqual(career_site.eul("팝성형외과의원"), "팝성형외과의원을")
         self.assertEqual(career_site.eul("무월소프트"), "무월소프트를")
         self.assertEqual(career_site.eul("ABC"), "ABC를")
+
+
+class StagesGateTest(unittest.TestCase):
+    def test_new_brief_without_stage_records_fails(self):
+        rep = cp.Report()
+        cp.validate_stages({"meta": {"date": "2026-12-23"}}, rep)
+        self.assertEqual(len(rep.errors), 4)
+        rep = cp.Report()
+        cp.validate_stages({"meta": {"date": "2026-11-24"}}, rep)  # 규칙 이전 brief는 그대로 통과
+        self.assertEqual(rep.errors, [])
 
 
 if __name__ == "__main__":
