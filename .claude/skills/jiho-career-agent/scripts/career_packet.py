@@ -135,6 +135,8 @@ def scan_banned(label: str, text: str, rep: Report) -> None:
             m = re.search(pat, sent)
             if not m:
                 continue
+            if why == "측정되지 않은 성과 수치" and re.search(r"목표|겠습니다", sent):
+                continue  # 입사 후 목표는 목표라고 밝히면 쓸 수 있다(2026-12-24 사용자 지시)
             msg = f"{label}: {why} - \"{sent.strip()[:70]}\""
             if NEGATION.search(sent):
                 rep.warn(msg + " (부정 문맥이라 경고로 처리, 의도 확인)")
@@ -214,6 +216,8 @@ def portfolio_texts(brief: dict) -> list[tuple[str, str]]:
         out.append((f"portfolio.why.paragraphs[{i}]", para))
     for i, row in enumerate(p.get("fit", [])):
         out.append((f"portfolio.fit[{i}]", row.get("duty", "") + " " + row.get("experience", "")))
+    for i, row in enumerate((p.get("plan") or {}).get("items", [])):
+        out.append((f"portfolio.plan[{i}]", " ".join(str(row.get(k, "")) for k in ("goal", "how", "measure", "basis"))))
     flow = p.get("flow", {})
     out.append(("portfolio.flow", " ".join([flow.get("title", ""), flow.get("caption", "")] + [s.get("label", "") + " " + s.get("desc", "") for s in flow.get("steps", [])])))
     for i, pr in enumerate(p.get("projects", [])):
@@ -290,6 +294,12 @@ def validate_stages(brief: dict, rep: "Report") -> None:
     p = st.get("pass_essays")
     if not (blocked(p) or (isinstance(p, list) and len(p) >= 3 and all(i.get("url") and i.get("spec") and i.get("takeaway") for i in p))):
         rep.err("stages.pass_essays: 4단계 스펙 낮은 합격 자소서 3편 이상이 없다 [{url, spec, takeaway}] (못 했으면 {blocked: 시도한 것과 막힌 이유})")
+    if str(meta.get("date", "")) >= "2026-12-25":  # 2026-12-24 사용자 지시: 입사 후 개선할 것을 수치 목표로
+        items = ((brief.get("portfolio") or {}).get("plan") or {}).get("items") or []
+        if not (2 <= len(items) <= 3 and all(i.get(k) for i in items for k in ("area", "n", "goal", "how", "measure", "basis"))):
+            rep.err("portfolio.plan.items: 입사 후 개선 목표 2~3개가 없다 [{area, n(목표 수치), goal, how, measure(재는 법), basis(목표의 근거)}]")
+        if not any(re.search(r"\d+\s*%", str(c.get("body", ""))) and "목표" in str(c.get("body", "")) for c in brief.get("cover_letter", [])):
+            rep.err("cover_letter: 입사 후 개선 목표(무엇을 몇 % 이상, '목표'라고 밝힘)가 자기소개서에 없다")
     r = st.get("read30") or {}
     if not (r.get("first_para") and len(r.get("questions") or []) >= 3):
         rep.err("stages.read30: 5단계 30초 읽기 결과(first_para, questions 3개 이상)가 없다")
@@ -696,6 +706,14 @@ def render_portfolio(brief: dict, profile: dict) -> str:
     sections["why"] = len(S)
     S.append({"title": "지원 이유", "sec": "01", "label": "지원 이유", "h": why.get("title", ""), "html":
               f'<div class="why"><div class="lead" data-a>{"".join(f"<p>{esc(x)}</p>" for x in lead)}</div>{co_html}</div>'})
+    pl = p.get("plan") or {}
+    if pl.get("items"):
+        S.append({"title": "입사 후 개선 목표", "sec": "01", "label": "입사 후", "h": pl.get("title") or f"{company}에서 이렇게 줄이고 올리겠습니다", "html":
+                  '<div class="plan">' + "".join(
+                      f'<div class="card" data-a><small>{esc(r["area"])}</small><b class="n">{esc(r["n"])}</b><h4>{esc(r["goal"])}</h4>'
+                      f'<p>{esc(r["how"])}</p><p class="ms"><i>재는 법</i>{esc(r["measure"])}</p><p class="ms"><i>목표의 근거</i>{esc(r["basis"])}</p></div>'
+                      for r in pl["items"][:3]) + "</div>"
+                  f'<p class="plan-note">{esc(pl.get("note") or "입사 전에 세운 목표입니다. 첫 달에 지금 걸리는 시간과 건수를 먼저 재고 숫자를 다시 맞추겠습니다.")}</p>'})
     if p.get("fit"):
         S.append({"title": f"{duty_word}와 이어지는 경험", "sec": "01", "label": "지원 이유", "h": f"{duty_word}와 이어지는 경험", "html":
                   '<div class="fit">' + "".join(f'<div class="card" data-a><h4><span class="ic">{icon(IC_CYCLE[k % 6])}</span>{esc(r.get("duty"))}</h4><p>{esc(r.get("experience"))}</p></div>' for k, r in enumerate(p["fit"][:6])) + "</div>"})
