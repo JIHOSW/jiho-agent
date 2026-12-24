@@ -353,6 +353,11 @@ def validate(brief: dict, profile: dict | None = None) -> Report:
     if not meta.get("tone"):
         rep.warn("meta.tone(회사 톤앤매너와 근거)이 비어 있습니다")
     scan_banned("자기소개서", full + "\n" + brief.get("resume_title", ""), rep)
+    if str(meta.get("date", "")) >= "2026-12-25":  # 2026-12-24 사용자: 가운뎃점은 잡코리아에 입력되지 않는 문자
+        for where, txt in (("이력서 제목", brief.get("resume_title", "")), ("자기소개서", full)):
+            bad = sorted(set(re.findall(r"[·ㆍ･‧∙•]", txt)))
+            if bad:
+                rep.err(f"{where}에 잡코리아에서 입력되지 않는 가운뎃점({' '.join(bad)})이 있습니다. '와/과', 쉼표, '/'로 바꾸세요")
     scan_numbers("자기소개서", full, rep)
     scan_private("자기소개서", full, rep, public=False)
 
