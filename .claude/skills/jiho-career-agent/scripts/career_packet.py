@@ -761,10 +761,8 @@ def render_portfolio(brief: dict, profile: dict) -> str:
            + (f'<small>{esc(cov.get("match_note"))}</small>' if cov.get("match_note") else "") + "</div>" if rows else "")
         + f'<div class="date" data-a="fade"><span>{esc(year_month)}</span><span>github.com/JIHOSW/jiho-agent</span></div>')})
 
-    toc_i = len(S)
-    S.append(None)  # 목차는 장 번호가 정해진 뒤 채운다
-
-    sections = {}
+    toc = {"title": "목차", "cls": "toc"}  # 내용은 장 번호가 정해진 뒤 채운다
+    S.append(toc)
     # 지원 이유
     why = p["why"]
     co = brief.get("company") or {}
@@ -783,7 +781,6 @@ def render_portfolio(brief: dict, profile: dict) -> str:
             names = [srcs[j].get("title", "") for j in a.get("src", []) if isinstance(j, int) and 0 <= j < len(srcs)]
             day = next((srcs[j].get("read_on") for j in a.get("src", []) if isinstance(j, int) and 0 <= j < len(srcs)), "")
             return f'<small class="src">출처 · {esc(" / ".join(names))}{" · " + esc(day) + " 확인" if day else ""}</small>'
-        sections["analysis"] = len(S)
         S.append({"title": an_label, "sec": "01", "label": an_label, "h": co.get("analysis_title") or __import__("career_site").eul(company) + " 이렇게 읽었습니다", "html":
                   '<div class="fit analysis">' + "".join(
                       f'<div class="card{" interp" if a.get("type") == "interpretation" else ""}" data-a><h4><span class="ic">{icon("ask" if a.get("type") == "interpretation" else IC_CYCLE[k % 6])}</span>{esc(a.get("label"))}</h4><p>{esc(a.get("finding"))}</p>{src_tag(a)}</div>'
@@ -794,7 +791,6 @@ def render_portfolio(brief: dict, profile: dict) -> str:
                     + "".join(f'<div class="card row"><span class="ic">{icon(IC_CYCLE[k % 6])}</span><b>{esc(r.get("duty"))}</b><p>{esc(r.get("mine"))}</p></div>' for k, r in enumerate(pairs[:3])) + "</div>")
                    if pairs else "")
     lead = co.get("motivation") or why.get("paragraphs", [])
-    sections["why"] = len(S)
     S.append({"title": "지원 이유", "sec": "01", "label": "지원 이유", "h": why.get("title", ""), "html":
               f'<div class="why"><div class="lead" data-a>{"".join(f"<p>{esc(x)}</p>" for x in lead)}</div>{co_html}</div>'})
     pl = p.get("plan") or {}
@@ -814,6 +810,7 @@ def render_portfolio(brief: dict, profile: dict) -> str:
     if p.get("fit"):
         S.append({"title": f"{duty_word}와 이어지는 경험", "sec": "01", "label": "지원 이유", "h": f"{duty_word}와 이어지는 경험", "html":
                   '<div class="fit">' + "".join(f'<div class="card" data-a><h4><span class="ic">{icon(IC_CYCLE[k % 6])}</span>{esc(r.get("duty"))}</h4><p>{esc(r.get("experience"))}</p></div>' for k, r in enumerate(p["fit"][:6])) + "</div>"})
+    i_proof = len(S)
     # 근거: 확인된 수치와 일화 (UI는 공고 성격, 색은 회사 톤)
     for pf in p.get("proof", []):
         S.append({"title": pf["title"], "sec": "01", "label": pf.get("label") or "근거", "h": pf["title"], "html": proof_html(pf)})
@@ -821,7 +818,6 @@ def render_portfolio(brief: dict, profile: dict) -> str:
     n_proj = len(all_projects(brief, profile))
     hl = [{k: str(v).replace("{N}", str(n_proj)) for k, v in profile["highlights"][h].items()} for h in p.get("highlights", [])][:4]
     if hl:
-        sections["glance"] = len(S)
         S.append({"title": "한눈에 보기", "sec": "02", "label": "한눈에 보기", "h": p.get("glance_title") or "숫자는 무엇의 수인지 함께 적었습니다", "html":
                   (f'<p class="lead2" data-a>{esc(hero.get("lead"))}</p>' if hero.get("lead") else "")
                   + f'<div class="stats" style="grid-template-columns:repeat({len(hl)},1fr)">'
@@ -836,7 +832,7 @@ def render_portfolio(brief: dict, profile: dict) -> str:
     if now:
         cards.append(f'<div class="card now" data-a><span class="ic">{icon("tool")}</span><div class="yr">{esc(now["period"])}</div><h3>{esc(now["org"])}</h3><h4>{esc(now["title"])}</h4><ul>'
                      + "".join(f"<li>{esc(x)}</li>" for x in now["points"]) + "</ul></div>")
-    sections["career"] = len(S)
+    i_career = len(S)
     S.append({"title": "경력", "sec": "03", "label": "경력", "h": "운영하고, 설명하고, 개발자에게 전달하는 일을 해 왔습니다", "html":
               f'<div class="tl">{"".join(cards)}</div><div class="edu" data-a><b>교육·자격</b>' + "".join(f'<span class="card">{icon("check" if k == len(profile["education"]) - 2 else "doc")}{esc(x)}</span>' for k, x in enumerate(profile["education"][1:])) + '</div>'})
     # 동료 추천사 (brief의 portfolio.testimonials 순서가 먼저, 나머지는 profile 순서)
@@ -849,16 +845,15 @@ def render_portfolio(brief: dict, profile: dict) -> str:
                       for r in refs[:4]) + "</div>"})
     # 일하는 순서
     flow = p["flow"]
-    sections["flow"] = len(S)
+    i_flow = len(S)
     S.append({"title": "일하는 순서", "sec": "04", "label": "일하는 순서", "h": flow.get("title", "일하는 순서"), "html":
               f'<div class="flowwrap" data-a>{flow_html(flow.get("steps", []), flow.get("caption", ""))}</div>'})
     # 프로젝트 한눈에 + 프로젝트 장 (brief의 강조 프로젝트 먼저, 나머지 저장소 프로젝트는 profile 기본 문구로 전부)
     projs = all_projects(brief, profile)
-    map_i = len(S)
-    sections["projects"] = map_i
-    S.append(None)
-    proj_idx = []
+    n_feat = len(p.get("projects", []))  # 공고에 맞춰 고른 대표 프로젝트. 나머지는 '그 밖의 작업물' 장으로 간다
+    details = []  # 프로젝트마다 설명 장 목록
     for pr in projs:
+        start = len(S)
         base = profile["projects"][pr["id"]]
         v = base.get("visual", {})
         bar = lambda u: f'<div class="bar"><b></b><b></b><b></b><span>{esc(u)}</span></div>' if u else ""
@@ -875,16 +870,16 @@ def render_portfolio(brief: dict, profile: dict) -> str:
             f'<a class="btn{" ghost" if k else ""}" href="{safe_url(l["url"])}" data-print="{esc(urllib.parse.unquote(l["url"]))}" target="_blank" rel="noopener">{esc(l["label"])} ↗</a>'
             for k, l in enumerate(base.get("links", [])))
         pts = "".join(f'<div class="card pt" data-a><i>{k}</i><p>{esc(t)}</p></div>' for k, t in enumerate(pr.get("verify", []), 1))
-        proj_idx.append(len(S))
+        no = f"{len(details) + 1:02d}"
         if v.get("pins"):
             caps = "".join(f'<div class="cap{" ok" if q.get("ok") else ""}" data-a><i>{k}</i><p><b>{esc(q["t"])}</b>{esc(q["d"])}</p></div>' for k, q in enumerate(v["pins"], 1))
             kp = "".join(f'<div class="card" data-a="pop"><b>{esc(a_)}</b><span>{esc(b_)}</span></div>' for a_, b_ in v.get("kpis", []))
-            S.append({"title": base["title"], "sec": f"{len(proj_idx):02d}", "label": f"프로젝트 · {base['kind']}", "h": base["title"], "back": True, "html":
+            S.append({"title": base["title"], "sec": no, "label": f"프로젝트 · {base['kind']}", "h": base["title"], "back": True, "html":
                       f'<div class="pj pa">{shot_html(v, img_uri(v["img"], cache), alt, v.get("url", ""))}<div><p class="sub" data-a>{esc(pr.get("headline"))}</p>{caps}'
                       f'<div class="kp">{kp}</div><p class="role" data-a><b>본인 역할</b> · {esc(base["role"])}</p>'
                       f'<div class="scope" data-a><b>구현 범위</b>{esc(base["scope_note"])}</div><div class="links" data-a>{links}</div></div></div>'})
         else:
-          S.append({"title": base["title"], "sec": f"{len(proj_idx):02d}", "label": f"프로젝트 · {base['kind']}", "h": base["title"], "back": True, "html":
+          S.append({"title": base["title"], "sec": no, "label": f"프로젝트 · {base['kind']}", "h": base["title"], "back": True, "html":
                   f'<div class="pj"><div><p class="sub" data-a>{esc(pr.get("headline"))}</p><p class="sum" data-a>{esc(pr.get("summary"))}</p>'
                   f'<p class="role" data-a><b>본인 역할</b> · {esc(base["role"])}</p>{pts}'
                   f'<div class="scope" data-a><b>구현 범위</b>{esc(base["scope_note"])}</div>'
@@ -892,24 +887,25 @@ def render_portfolio(brief: dict, profile: dict) -> str:
                   '<div class="chips" data-a>' + "".join('<span class="chip">' + esc(c) + '</span>' for c in base.get("chips", [])) + '</div>'
                   f'<div class="links" data-a>{links}</div></div><div class="vis">{vis}</div></div>'})
         if base.get("diagram"):
-            S.append({"title": base["title"] + " · 동작 구조", "sec": f"{len(proj_idx):02d}", "label": f"동작 구조 · {base['kind']}", "h": base["diagram"]["h"], "back": True, "html": diagram_html(base["diagram"])})
+            S.append({"title": base["title"] + " · 동작 구조", "sec": no, "label": f"동작 구조 · {base['kind']}", "h": base["diagram"]["h"], "back": True, "html": diagram_html(base["diagram"])})
         cb = pr.get("contrib") or base.get("contrib")  # 맡은 범위(2026-12-30 사용자 지시: "프로젝트 부분 내가 한 게 뭔지 역할 상세히")
         if cb and cb.get("rows"):
             rest = "팀이 한 일" if base["kind"].startswith("팀") else "AI 코딩 도구로 구현"
             rows = "".join(f'<tr data-a><th>{esc(r["f"])}</th><td>{esc(r["mine"])}</td><td class="c">{esc(r["rest"])}</td></tr>' for r in cb["rows"][:4])
-            S.append({"title": base["title"] + " · 맡은 범위", "sec": f"{len(proj_idx):02d}", "label": f"맡은 범위 · {base['kind']}", "h": base["title"] + ", 제가 한 일", "back": True, "html":
+            S.append({"title": base["title"] + " · 맡은 범위", "sec": no, "label": f"맡은 범위 · {base['kind']}", "h": base["title"] + ", 제가 한 일", "back": True, "html":
                       f'<div class="dc"><p class="why" data-a><b>목적과 기술</b>{esc(cb["goal"])}</p>'
                       f'<table><thead><tr data-a><th>주요 기능</th><th>제가 한 일</th><th>{rest}</th></tr></thead><tbody>{rows}</tbody></table>'
                       f'<p class="ls" data-a><b>겪은 문제와 해결</b>{esc(cb["fix"])}</p></div>'})
         dc = pr.get("decisions") or base.get("decisions")  # 결정 기록(2026-12-23 사용자 선택 B안): 왜 만들었나 / 결정마다 얻은 것·포기한 것 / 배운 점
         if dc and dc.get("rows"):
             rows = "".join(f'<tr data-a><th>{esc(r["d"])}</th><td>{esc(r["gain"])}</td><td class="c">{esc(r["cost"])}</td></tr>' for r in dc["rows"][:5])
-            S.append({"title": base["title"] + " · 결정 기록", "sec": f"{len(proj_idx):02d}", "label": f"결정 기록 · {base['kind']}", "h": base["title"] + ", 왜 이렇게 만들었나", "back": True, "html":
+            S.append({"title": base["title"] + " · 결정 기록", "sec": no, "label": f"결정 기록 · {base['kind']}", "h": base["title"] + ", 왜 이렇게 만들었나", "back": True, "html":
                       '<div class="dc">' + (f'<p class="why" data-a><b>왜 만들었나</b>{esc(dc["why"])}</p>' if dc.get("why") else "")
                       + f'<table><thead><tr data-a><th>결정</th><th>얻은 것</th><th>포기한 것</th></tr></thead><tbody>{rows}</tbody></table>'
                       + (f'<p class="ls" data-a><b>배운 점</b>{esc(dc["lesson"])}</p>' if dc.get("lesson") else "") + '</div>'})
+        details.append(S[start:])
+        del S[start:]
     # 마무리
-    sections["end"] = len(S)
     S.append({"title": "마무리", "cls": "end", "html":
               wave("M 2000 280 H 1600 C 1450 280 1370 370 1370 500 V 680 C 1370 820 1460 900 1600 900 H 2000", mix(accent, "#ffffff", .15), uid="w-end")
               + f'<div class="in"><h2 data-a>감사합니다.</h2><p data-a>{esc(p.get("closing", ""))}</p><div class="ct">'
@@ -919,38 +915,68 @@ def render_portfolio(brief: dict, profile: dict) -> str:
               + ('<div class="sum" data-a="right">' + "".join(f'<div><b>{esc(h["n"])}<u>{esc(h["u"])}</u></b><span>{esc(h["h"])}</span></div>' for h in hl[:3]) + '</div>' if hl else "")
               + f'<div class="fine" data-a="fade">AI·HTML 프로젝트는 개인 학습과 실습 작업물이며, 등장하는 고객사와 데이터는 가상입니다. 팀 프로젝트는 역할을 따로 적었습니다. {esc(meta["date"])} 작성, 외부 스크립트·추적 코드 없음.</div>'})
 
-    # 목차·지도 채우기 (장 번호 = 인덱스+1)
-    toc_rows = [("analysis", an_label, "조사한 사실과 제 해석"), ("why", "지원 이유", "회사와 공고 업무"),("glance", "한눈에 보기", "숫자와 맥락"), ("career", "경력", "실무 경력·교육·동료 추천사" if profile.get("testimonials") else "실무 경력·교육"),
-                ("flow", "일하는 순서", "업무 자동화를 만드는 순서"), ("projects", "프로젝트", f"작업물 {len(projs)}개")]
-    if "analysis" in sections:  # 두 장이 같은 01번이므로 목차에서도 한 줄로 묶어 번호를 맞춘다
-        toc_rows = [("analysis", f"{an_label}·지원 이유", "직무를 읽은 방식과 지원 이유" if gen else "조사한 사실과 지원 이유")] + [r for r in toc_rows if r[0] not in ("analysis", "why")]
-    toc_rows = [r for r in toc_rows if r[0] in sections]
-    S[toc_i] = {"title": "목차", "cls": "toc", "html":
-                '<div class="l">' + wave("M -60 900 H 300 C 420 900 480 840 480 730 C 480 620 560 560 660 560 H 1000", mix(accent, "#000000", .15), 4, 12, uid="w-toc")
-                + f'<h2 data-a="left">Contents.</h2><p data-a="left">{esc(role + " 직무에 맞춰" if gen else company + " " + role + " 지원을 위해, 공고 업무와")} 이어지는 경험과 작업물을 골라 담았습니다.</p></div>'
-                + '<div class="r"><ol>' + "".join(f'<li data-a><a href="#s-{sections[key] + 1}"><span>{k:02d}</span>{esc(name)}<em>{esc(sub)}</em></a></li>' for k, (key, name, sub) in enumerate(toc_rows, 1)) + "</ol></div>"}
-    cols = 2 if len(projs) <= 4 else 3 if len(projs) <= 6 else 4 if len(projs) <= 12 else 5 if len(projs) <= 15 else 6 if len(projs) <= 18 else 7 if len(projs) <= 21 else 8  # 3줄을 넘으면 넘치므로 16개부터 6칸, 19개부터 7칸, 22개부터 8칸
-    many = " many" if len(projs) > 6 else ""
-    S[map_i] = {"title": "프로젝트 한눈에", "sec": "05", "label": "프로젝트", "h": f"작업물 {len(projs)}개를 한눈에", "note":
-                "AI 프로젝트는 개인 학습·실습 작업물이며 고객사와 데이터는 가상입니다. 팀 프로젝트는 역할을 따로 적었습니다.", "html":
-                f'<div class="map{many}" style="--cols:{cols}">' + "".join(
-                    f'<a class="card mc" data-a="pop" href="#s-{proj_idx[k] + 1}"><div class="th" style="background-image:url({img_uri(profile["projects"][pr["id"]]["visual"]["img"], cache)})"><span>{k + 1:02d} · {esc(profile["projects"][pr["id"]].get("cat", ""))}</span></div>'
-                    f'<h3>{esc(profile["projects"][pr["id"]]["title"])}</h3><p>{esc(profile["projects"][pr["id"]].get("short", ""))}</p></a>'
-                    for k, pr in enumerate(projs)) + "</div>"}
+    # 순서(2026-12-30 사용자 결정: "A인데 주르륵 나오는게 아니라 클릭하면 프로젝트에 대한 설명이 나오는 게 좋을 거 같아"):
+    # 표지 → 목차 → 대표 프로젝트 → 일하는 순서·근거 → 기업 분석·목표 → 경력·추천사 → 그 밖의 작업물 → 마무리.
+    # 프로젝트 설명 장(grp)은 자기 지도 장 바로 뒤에 두되, 넘길 때는 건너뛰고 카드를 눌러야 열린다.
+    feat = {"title": "대표 프로젝트", "label": "프로젝트", "h": p.get("projects_title") or "먼저 볼 프로젝트"}
+    rest = {"title": "그 밖의 작업물", "label": "프로젝트", "h": f"그 밖의 작업물 {len(projs) - n_feat}개"}
+    company_part, proof_part, career_part, flow_part, end = S[2:i_proof], S[i_proof:i_career], S[i_career:i_flow], S[i_flow:-1], S[-1]
+    for home, group in ((feat, details[:n_feat]), (rest, details[n_feat:])):
+        for d in group:
+            for k, x in enumerate(d):
+                x.update(home=home, grp=d[0]["sec"], step=f"{k + 1} / {len(d)}")
+    parts = [("AX 프로젝트", "카드를 누르면 설명이 열립니다", [feat]), ("일하는 순서·근거", "AI와 일하는 방법과 숫자", flow_part + proof_part),
+             (f"{an_label}·지원 이유" if analysis else "지원 이유", "직무를 읽은 방식" if gen else "입사 후 개선 목표까지", company_part),
+             ("경력", "실무 경력·교육·동료 추천사" if refs else "실무 경력·교육", career_part)]
+    if len(projs) > n_feat:
+        parts.append(("그 밖의 작업물", f"{len(projs) - n_feat}개, 눌러서 보기", [rest]))
+    for k, (_, _, part) in enumerate(parts, 1):
+        for x in part:
+            x["sec"] = f"{k:02d}"
+    S = [S[0], toc]
+    for _, _, part in parts:
+        S += part
+        S += [x for d in (details[:n_feat] if part == [feat] else details[n_feat:] if part == [rest] else []) for x in d]
+    S.append(end)
+    at = {id(x): i + 1 for i, x in enumerate(S)}  # 장 번호
 
-    total = len(S)
+    toc["html"] = ('<div class="l">' + wave("M -60 900 H 300 C 420 900 480 840 480 730 C 480 620 560 560 660 560 H 1000", mix(accent, "#000000", .15), 4, 12, uid="w-toc")
+                + f'<h2 data-a="left">Contents.</h2><p data-a="left">{esc(role + " 직무에 맞춰" if gen else company + " " + role + " 지원을 위해, 공고 업무와")} 이어지는 경험과 작업물을 골라 담았습니다.</p></div>'
+                + '<div class="r"><ol>' + "".join(f'<li data-a><a href="#s-{at[id(part[0])]}"><span>{k:02d}</span>{esc(name)}<em>{esc(sub)}</em></a></li>' for k, (name, sub, part) in enumerate(parts, 1)) + "</ol></div>")
+
+    def card(k: int, big: bool) -> str:
+        pr, d = projs[k], details[k]
+        base = profile["projects"][pr["id"]]
+        text = pr.get("headline") if big else base.get("short", "")
+        return (f'<a class="card mc" data-a="pop" href="#s-{at[id(d[0])]}"><div class="th" style="background-image:url({img_uri(base["visual"]["img"], cache)})"><span>{k + 1:02d} · {esc(base.get("cat", ""))}</span></div>'
+                f'<h3>{esc(base["title"])}</h3><p>{esc(text)}</p>' + (f'<b class="open">눌러서 설명 보기 · {len(d)}장</b>' if big else "") + "</a>")
+
+    guide = lambda t: f'<p class="guide" data-a>{icon("hand")}<span>{t}</span></p>'
+    scope = "AI 프로젝트는 개인 학습·실습 작업물이며 고객사와 데이터는 가상입니다. 팀 프로젝트는 역할을 따로 적었습니다."
+    feat.update(note=scope, html=guide("<b>카드를 누르면 그 프로젝트의 설명이 열립니다.</b> ‘작업물 목록으로’를 누르면 여기로 돌아오고, 그냥 넘기면 다음 주제로 갑니다.")
+                + f'<div class="map feat n{n_feat}">' + "".join(card(k, True) for k in range(n_feat)) + "</div>")
+    n_rest = len(projs) - n_feat
+    cols = 4 if n_rest <= 12 else 5 if n_rest <= 15 else 6 if n_rest <= 18 else 7 if n_rest <= 21 else 8  # 3줄을 넘으면 넘친다
+    rest.update(note=scope, html=guide("<b>궁금한 카드를 누르면 설명이 열립니다.</b> 누르지 않고 넘기면 마무리로 갑니다.")
+                + f'<div class="map many" style="--cols:{cols}">' + "".join(card(k, False) for k in range(n_feat, len(projs))) + "</div>")
+
+    total = sum(1 for s in S if not s.get("grp"))
     out_slides = []
+    main_no, labels = 0, []
     for i, s in enumerate(S):
+        main_no += not s.get("grp")
+        labels.append(f'{s["grp"]} · {s["step"]}' if s.get("grp") else f"{main_no:02d}")
+        data = f' data-grp="{s["grp"]}" data-home="{at[id(s["home"])]}" data-step="{s["step"]}"' if s.get("grp") else ""
         if s.get("cls"):
             inner = s["html"]
         else:
-            back = f'<a class="back" href="#s-{map_i + 1}">▦ 전체 작업물로</a>' if s.get("back") else ""
+            back = f'<a class="back" href="#s-{at[id(s["home"])]}">▦ 작업물 목록으로</a>' if s.get("back") else ""
             note = f'<div class="note">{esc(s["note"])}</div>' if s.get("note") else ""
             inner = (f'<div class="brand">KIM JIHO · {esc(role if gen else company)}</div>'
                      f'<div class="hd" data-a><div class="no">{esc(s["sec"])}</div><div><small>{esc(s["label"])}</small><h2>{esc(s["h"])}</h2></div>{back}</div>'
-                     f'<div class="body">{s["html"]}</div>{note}<div class="pg">{i + 1:02d} / {total:02d}</div>')
-        out_slides.append(f'<section class="slide {s.get("cls", "")}" id="s-{i + 1}" tabindex="-1" aria-label="{i + 1}. {esc(s["title"])}">{inner}</section>')
-    overview = "".join(f'<li><a href="#s-{i + 1}"><i>{i + 1:02d}</i>{esc(s["title"])}</a></li>' for i, s in enumerate(S))
+                     f'<div class="body">{s["html"]}</div>{note}<div class="pg">{"프로젝트 " + labels[i] if data else f"{main_no:02d} / {total:02d}"}</div>')
+        out_slides.append(f'<section class="slide {s.get("cls", "")}{" det" if data else ""}" id="s-{i + 1}"{data} tabindex="-1" aria-label="{i + 1}. {esc(s["title"])}">{inner}</section>')
+    overview = "".join(f'<li><a href="#s-{i + 1}"><i>{labels[i]}</i>{esc(s["title"])}</a></li>' for i, s in enumerate(S))
 
     values = {"PAGE_TITLE": f"김지호 · {role} 포트폴리오" if gen else f"김지호 · {company} {role} 지원 포트폴리오", "C_MAIN": accent, "C_D": mix(accent, "#000000", .2),
               "C_DD": mix(accent, "#000000", .4), "C_L": mix(accent, "#ffffff", .8), "C_LL": mix(accent, "#ffffff", .92),

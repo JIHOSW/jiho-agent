@@ -166,6 +166,18 @@ class RenderTest(unittest.TestCase):
 
 
 class AllProjectsTest(unittest.TestCase):
+    def test_projects_first_and_open_on_click(self):
+        out = cp.render_portfolio(example(), cp.load_profile())
+        slides = re.findall(r'<section class="slide ([^"]*)" id="s-(\d+)"([^>]*)', out)
+        main = [int(n) for c, n, _ in slides if "det" not in c]
+        first = out.index('class="map feat')
+        self.assertIn('id="s-3"', out[:first])
+        self.assertNotIn('id="s-4"', out[:first])  # 대표 프로젝트가 표지·목차 다음 장
+        self.assertEqual(out.count('class="guide"'), 2)  # 카드 화면 두 곳에 누르는 방법 안내
+        for c, _, attrs in slides:
+            if "det" in c:
+                self.assertIn(int(re.search(r'data-home="(\d+)"', attrs).group(1)), main)
+
     def test_contrib_slide(self):
         p = cp.load_profile()
         out = cp.render_portfolio(example(), p)

@@ -193,7 +193,13 @@ html[data-motion="on"] .slide.active .tl::after{animation:grow 1.8s var(--ease) 
 .mc .th span{position:absolute;left:14px;top:14px;height:32px;padding:0 12px;border-radius:8px;background:var(--blue);color:#fff;font-size:16px;font-weight:800;display:grid;place-items:center}
 .mc h3{font-size:24px;font-weight:800;padding:18px 22px 4px}
 .mc p{font-size:18px;color:var(--ink3);padding:0 22px}
-.map.many{gap:20px}.map.many .mc{height:236px}.map.many .mc .th{height:128px}
+.guide{display:flex;align-items:center;gap:16px;margin:0 0 22px;padding:14px 22px;border-radius:14px;background:var(--blue-ll);color:var(--ink2,#33405c);font-size:20px;line-height:1.5}
+.guide svg{width:30px;height:30px;flex:none;color:var(--blue)}.guide b{color:var(--blue-d)}
+.map.feat{grid-template-columns:repeat(6,1fr);flex:1;min-height:0}.map.feat .mc{height:auto;grid-column:span 2;min-height:0}
+.map.feat.n1 .mc{grid-column:span 6}.map.feat.n2 .mc,.map.feat.n4 .mc,.map.feat.n5 .mc:nth-child(n+4){grid-column:span 3}
+.map.feat .th{flex:1;height:auto;min-height:0}.map.feat .open{align-self:flex-start;margin:12px 22px 16px;padding:7px 16px;border-radius:999px;background:var(--blue);color:#fff;font-size:17px}
+.mc:focus-visible{outline:4px solid var(--blue);outline-offset:4px}
+.map.many{gap:16px}.map.many .mc{height:206px}.map.many .mc .th{height:104px}
 .map.many .mc h3{font-size:21px;padding:14px 18px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .map.many .mc p{font-size:16px;padding:0 18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
@@ -478,6 +484,8 @@ body[data-ui="console"] .pf-bar i{background-image:none}
   .pflow li{font-size:13px;padding:6px 10px}
   .vis{margin-top:20px}.vis .frame{position:relative;inset:auto;width:100%!important;height:auto!important;margin-top:12px}
   .frame.f2.ph{width:60%!important;margin:12px auto 0!important;border-width:8px;border-radius:24px}
+  .slide.det:not(.open){display:none}
+  .guide{font-size:15px;padding:12px 14px;margin-top:14px}.map.feat .th{flex:none;height:150px}.map.feat .open{margin:0 16px 14px;font-size:14px}
   .map.many .mc h3,.map.many .mc p{white-space:normal}.map.many .mc{height:auto}.map.many .mc .th{height:150px}
   .frame img,.frame.plain img{height:auto}
   .end{padding:48px 16px 120px!important}.end .in{position:static;width:auto}.end h2{font-size:44px}.end p{font-size:17px;margin:16px 0 24px}
@@ -550,10 +558,19 @@ body[data-ui="console"] .pf-bar i{background-image:none}
 
   function fit(){if(!deck()){stage.style.transform='';return}
     var k=Math.min(innerWidth/1920,innerHeight/1080)*.96; stage.style.transform='scale('+k+') translate(-50%,-50%)'}
-  function go(n,focus){n=Math.max(0,Math.min(N-1,n));
+  // 프로젝트 설명 장은 카드를 눌러야 열린다. 넘기기(step)는 본 장끼리만 잇고, 설명 안에서는 그 프로젝트 안에서만 움직인다.
+  function grp(i){return slides[i]&&slides[i].getAttribute('data-grp')}
+  function home(i){return +slides[i].getAttribute('data-home')-1}
+  var mains=slides.map(function(s,i){return i}).filter(function(i){return !grp(i)});
+  function step(d){var g=grp(cur);
+    if(g)return go(grp(cur+d)===g?cur+d:home(cur));
+    go(mains[Math.max(0,Math.min(mains.length-1,mains.indexOf(cur)+d))])}
+  function open(g){slides.forEach(function(s){s.classList.toggle('open',!!g&&s.getAttribute('data-grp')===g)})}
+  function go(n,focus){n=Math.max(0,Math.min(N-1,n)); open(grp(n));
     if(!deck()){slides[n].scrollIntoView({behavior:motionOn()?'smooth':'auto'});cur=n;return}
     slides.forEach(function(s,i){s.classList.toggle('active',i===n);s.classList.toggle('prev',i<n);s.setAttribute('aria-hidden',i===n?'false':'true')});
-    cur=n; bar.style.width=((n+1)/N*100)+'%'; cnt.textContent=(n+1)+' / '+N;
+    cur=n; var m=mains.indexOf(grp(n)?home(n):n); bar.style.width=((m+1)/mains.length*100)+'%';
+    cnt.textContent=grp(n)?'프로젝트 '+grp(n)+' · '+slides[n].getAttribute('data-step'):(m+1)+' / '+mains.length;
     if(focus!==undefined||location.hash){try{history.replaceState(null,'','#s-'+(n+1))}catch(e){}}
     if(focus)slides[n].focus({preventScroll:true}); runFlows()}
   function mode(){root.classList.toggle('deck',deck());
@@ -564,8 +581,8 @@ body[data-ui="console"] .pf-bar i{background-image:none}
   document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#s-"]'); if(!a)return;
     var n=parseInt(a.getAttribute('href').slice(3),10)-1; if(isNaN(n))return; e.preventDefault(); overview(false); go(n,true)});
   document.getElementById('bh').onclick=function(){overview(false);if(deck())go(0,true);else{scrollTo({top:0,behavior:motionOn()?'smooth':'auto'});cur=0}};
-  document.getElementById('bp').onclick=function(){go(cur-1)};
-  document.getElementById('bn').onclick=function(){go(cur+1)};
+  document.getElementById('bp').onclick=function(){step(-1)};
+  document.getElementById('bn').onclick=function(){step(1)};
   document.getElementById('bo').onclick=function(){overview()};
   document.getElementById('ov-close').onclick=function(){overview(false)};
   toggle.onclick=function(){setMotion(!motionOn(),true)};
@@ -573,16 +590,16 @@ body[data-ui="console"] .pf-bar i{background-image:none}
   addEventListener('keydown',function(e){if(e.metaKey||e.ctrlKey||e.altKey)return; var k=e.key;
     if(k==='Escape'){overview(false);return} if(!deck()||ov.classList.contains('on'))return;
     var onControl=e.target.closest&&e.target.closest('a,button');
-    if(k==='ArrowRight'||k==='PageDown'||(k===' '&&!onControl)){e.preventDefault();go(cur+1)}
-    else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(cur-1)}
+    if(k==='ArrowRight'||k==='PageDown'||(k===' '&&!onControl)){e.preventDefault();step(1)}
+    else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();step(-1)}
     else if(k==='Home'){go(0)}else if(k==='End'){go(N-1)}else if(k==='o'||k==='O'){overview()}});
   var tx=null; addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
-  addEventListener('touchend',function(e){if(tx===null||!deck())return;var d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60)go(cur+(d<0?1:-1));tx=null},{passive:true});
+  addEventListener('touchend',function(e){if(tx===null||!deck())return;var d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60)step(d<0?1:-1);tx=null},{passive:true});
   addEventListener('resize',fit); readMQ.addEventListener&&readMQ.addEventListener('change',mode);
   reduce.addEventListener&&reduce.addEventListener('change',function(e){if(!userChoice)setMotion(!e.matches,false)});
   window.__deck={go:go,cur:function(){return cur},count:N};
 
-  var h=/^#s-(\d+)$/.exec(location.hash); cur=h?Math.min(N,+h[1])-1:0;
+  var h=/^#s-(\d+)$/.exec(location.hash); cur=h?Math.max(0,Math.min(N,+h[1])-1):0; open(grp(cur));
   setMotion(userChoice?userChoice==='on':!reduce.matches,false); mode();
 })();
 </script>
