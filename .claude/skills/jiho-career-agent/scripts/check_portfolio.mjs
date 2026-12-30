@@ -52,12 +52,14 @@ try {
     await page.screenshot({ path: path.join(outDir, `pc-${String(i + 1).padStart(2, '0')}.png`) });
     const o = await page.evaluate(() => { const s = document.querySelector('.slide.active'); const r = s.getBoundingClientRect();
       return [...s.querySelectorAll('*')].some(el => { if (el.closest('[aria-hidden="true"]')) return false; const b = el.getBoundingClientRect(); return b.width && (b.bottom > r.bottom + 2 || b.right > r.right + 2); }); });
-    if (o) overflow.push(i + 1);
+    const hit = await page.evaluate(() => { const s = document.querySelector('.slide.active'), h = s.querySelector('.hd'), b = s.querySelector('.body');
+      return !!h && !!b && [...b.children].some(c => { const r = c.getBoundingClientRect(); return r.height && r.top < h.getBoundingClientRect().bottom - 2; }); }); // 본문이 제목을 가리는지
+    if (o || hit) overflow.push(i + 1);
   }
-  rec('PC: 슬라이드 밖으로 넘치는 내용 없음', overflow.length === 0, overflow.length ? `넘침: ${overflow.join(', ')}장` : `${N}장 확인`);
+  rec('PC: 슬라이드 밖으로 넘치거나 제목을 가리는 내용 없음', overflow.length === 0, overflow.length ? `넘침: ${overflow.join(', ')}장` : `${N}장 확인`);
   await page.click('#motion-toggle');
 
-  // 2) 장 이동 링크 (목차·작업물 카드·전체 작업물로 버튼)
+  // 2) 장 이동 링크 (목차·작업물 카드·작업물 목록으로 버튼)
   const anchors = await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].map(a => a.getAttribute('href')));
   const missing = await page.evaluate(hs => hs.filter(h => h === '#' || !document.getElementById(h.slice(1))), anchors);
   rec('페이지 안 링크 대상 존재', missing.length === 0, missing.length ? missing.join(', ') : `${anchors.length}개`);
@@ -78,7 +80,18 @@ try {
     const okCard = (await activeId(page)) === href.slice(1);
     await page.click('.slide.active .back');
     await wait(300);
-    rec('작업물 카드 → 프로젝트 장 → "전체 작업물로" 복귀', okCard && (await activeId(page)) === mapSlide);
+    rec('작업물 카드 → 프로젝트 장 → "작업물 목록으로" 복귀', okCard && (await activeId(page)) === mapSlide);
+    rec('카드 화면에 누르는 방법 안내', await page.evaluate(() => [...document.querySelectorAll('.map')].every(m => m.closest('.slide').querySelector('.guide')?.textContent.includes('누르면'))));
+    // 넘기기만 하면 설명 장이 나오지 않고, 설명 안에서 끝까지 넘기면 카드 화면으로 돌아온다
+    await page.click(`#${mapSlide} .mc`); await wait(200);
+    const steps = await page.evaluate(() => document.querySelectorAll(`[data-grp="${document.querySelector('.slide.active').dataset.grp}"]`).length);
+    for (let i = 0; i < steps; i++) { await page.keyboard.press('ArrowRight'); await wait(60); }
+    const backHome = (await activeId(page)) === mapSlide;
+    await page.keyboard.press('Home'); await wait(100);
+    const seen = [];
+    for (let i = 0; i < N; i++) { const id = await activeId(page); if (seen.includes(id)) break; seen.push(id); await page.keyboard.press('ArrowRight'); await wait(60); }
+    const mains = await page.evaluate(() => [...document.querySelectorAll('.slide:not(.det)')].map(x => x.id));
+    rec('넘기기만 하면 프로젝트 설명을 건너뛰고, 설명 끝에서는 카드 화면으로 복귀', backHome && seen.join() === mains.join(), `본 장 ${mains.length}개, 눌러야 열리는 장 ${N - mains.length}개`);
   }
 
   // 3) 처음으로 / 키보드 이동
@@ -172,6 +185,11 @@ try {
   const m = await browser.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
   const mp = await m.newPage();
   await mp.goto(url); await wait(500);
+  const shown = () => mp.evaluate(() => [...document.querySelectorAll('.det')].filter(s => s.getBoundingClientRect().height > 0).length);
+  const before = await shown(); await mp.click('.mc'); await wait(300); const opened = await shown();
+  await mp.click('.det.open .back'); await wait(300);
+  rec('모바일: 카드를 눌러야 설명이 열리고 목록으로 돌아가면 닫힘', before === 0 && opened > 0 && (await shown()) === 0, `열린 장 ${opened}개`);
+  await mp.evaluate(() => { document.querySelectorAll('.det').forEach(s => s.classList.add('open')); scrollTo(0, 0); }); await wait(300); // 숨은 장까지 넘침을 본다
   const mw = await mp.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth, tall: document.body.scrollHeight,
     cut: [...document.querySelectorAll('.slide')].filter(s => { const r = s.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1; }).length }));
   rec('모바일 375px: 세로 읽기 모드·좌우 잘림 없음', mw.sw <= mw.iw + 1 && mw.cut === 0 && mw.tall > 3000, `scrollWidth=${mw.sw}, 화면 밖으로 나간 장=${mw.cut}, 높이=${mw.tall}`);
