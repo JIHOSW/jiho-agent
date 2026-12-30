@@ -72,5 +72,6 @@
     "points": ["지금 하는 일 한 줄"]
   },
   "unresolved": ["아직 확인하지 못한 것. 예: 입사 가능일은 미확인이다."],
-  "repo_discrepancies": []
+  "repo_discrepancies": [],
+  "testimonials": []
 }

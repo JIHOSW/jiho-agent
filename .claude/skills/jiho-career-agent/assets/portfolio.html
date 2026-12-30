@@ -128,6 +128,11 @@ html[data-motion="on"] .slide.active .wave path{animation:draw 2.6s cubic-bezier
 .plan h4{font-size:29px;line-height:1.3}.plan p{font-size:22px;line-height:1.5;color:var(--ink2)}
 .plan .ms{font-size:19px;margin-top:auto}.plan .ms+.ms{margin-top:0}.plan .ms i{font-style:normal;font-weight:700;color:var(--ink);margin-right:10px}
 .plan-note{margin-top:18px;font-size:19px;color:var(--ink3);background:var(--note,#f2f4f6);border-radius:12px;padding:12px 20px}
+.refs{height:760px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:22px}
+.refs .card{margin:0;display:flex;flex-direction:column;gap:16px;padding:30px 36px}
+.refs h4{font-size:28px;line-height:1.3;color:var(--blue-d)}.refs blockquote{margin:0;font-size:22px;line-height:1.6;color:var(--ink2)}
+.refs figcaption{margin-top:auto;font-size:19px;color:var(--ink2)}.refs figcaption b{font-size:22px;color:var(--ink);margin-right:12px}
+@media(max-width:900px){.refs{height:auto;grid-template-columns:1fr;grid-auto-rows:auto}.refs .card{padding:20px}.refs h4{font-size:18px}.refs blockquote,.refs figcaption,.refs figcaption b{font-size:15px}}
 @media(max-width:900px){.plan{grid-template-columns:1fr}.plan .n{font-size:48px}.plan h4{font-size:19px}.plan p,.plan .ms,.plan small,.plan-note{font-size:15px}}
 .fit .card{padding:30px 34px}
 .fit h4{font-size:24px;font-weight:800;margin-bottom:10px;color:var(--blue-d)}
@@ -243,6 +248,8 @@ html[data-motion="on"] .slide.active .tl::after{animation:grow 1.8s var(--ease) 
 .dc tbody th{width:27%;text-align:left;font-weight:700;padding:17px 18px;border-bottom:1px solid var(--line,#dfe3ea);vertical-align:top}
 .dc tbody td{padding:17px 18px;border-bottom:1px solid var(--line,#dfe3ea);vertical-align:top}
 .dc tbody td.c{width:30%;color:var(--ink2)}
+.dc.do table{height:100%;font-size:24px}.dc.do tbody th{width:20%}.dc.do tbody th em{display:block;font-style:normal;color:var(--blue-d);margin-bottom:6px}.dc.do tbody th b{display:block;font-size:40px;line-height:1.1;color:var(--blue-d);margin-bottom:8px}.dc.do tbody td{width:20%}.dc.do tbody td.st{width:40%}
+.dc.do .st p{margin:0 0 10px;display:grid;grid-template-columns:92px 1fr}.dc.do .st i{font-style:normal;font-weight:700;color:var(--blue-d)}
 .vis{position:relative}
 .frame{position:absolute;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 30px 70px rgba(31,60,120,.22);border:1px solid #D9E2F1}
 .frame .bar{height:42px;background:#EEF2F9;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid #DDE5F2}
@@ -462,6 +469,7 @@ body[data-ui="console"] .pf-bar i{background-image:none}
   .pj.pa{display:block}.shot{margin-bottom:18px}.hl{border-width:2px}.hl i{width:22px;height:22px;font-size:12px;left:-9px;top:-9px;box-shadow:none}.hl.ok i{right:-9px}.cap p{font-size:14px}.cap p b{font-size:16px}.cap i{width:26px;height:26px;font-size:13px}.kp b{font-size:20px}.kp span{font-size:12px}.kp .card{padding:10px}
 .dg{height:auto;display:block}.fl2{display:block}.fl2 em{display:none}.bx{margin-bottom:10px;padding:16px}.bx svg{width:28px;height:28px}.bx b{font-size:17px;margin:6px 0 4px}.bx p{font-size:14px}.bk{font-size:13px;margin:8px 0 14px}.chs{display:block}.ch{margin-bottom:12px;padding:18px}.ch h3{font-size:16px}.stk{height:52px}.stk span{font-size:17px}.lg,.ln li,.br{font-size:13px}.ln li{display:block}.ln b{display:block;width:auto}.nt{font-size:12px}
 .dc{height:auto;gap:14px}.dc .why,.dc .ls{font-size:15px;padding:14px 16px}.dc .why b,.dc .ls b{font-size:12px}.dc table,.dc tbody,.dc tr,.dc tbody th,.dc tbody td{display:block;width:auto!important}.dc thead{display:none}.dc table{font-size:15px}.dc tbody th{border:0;padding:14px 0 2px}.dc tbody td{border:0;padding:2px 0}.dc tbody td.c{padding-bottom:12px;border-bottom:1px solid #dfe3ea}.dc tbody td::before{content:'얻은 것 · ';color:var(--blue-d);font-weight:700}.dc tbody td.c::before{content:'포기한 것 · '}
+.dc.do table{height:auto;font-size:15px}.dc.do tbody th b{font-size:28px}.dc.do .st p{grid-template-columns:64px 1fr;margin:0 0 4px}.dc.do tbody td:nth-child(2)::before{content:"막힐 만한 곳 · "}.dc.do tbody td.st::before{content:"하는 순서"}.dc.do tbody td:last-child::before{content:"남기는 것 · "}.dc.do tbody td:last-child{padding-bottom:12px;border-bottom:1px solid #dfe3ea}
   .pj{height:auto}.pj .sub{font-size:19px}.pj .sum,.pt p{font-size:15px}.pj .role{font-size:14px}
   .pt{padding:12px 14px;gap:12px}.pt i{width:28px;height:28px;font-size:13px}
   .scope{font-size:14px}.scope b{font-size:13px}

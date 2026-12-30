@@ -217,7 +217,8 @@ def portfolio_texts(brief: dict) -> list[tuple[str, str]]:
     for i, row in enumerate(p.get("fit", [])):
         out.append((f"portfolio.fit[{i}]", row.get("duty", "") + " " + row.get("experience", "")))
     for i, row in enumerate((p.get("plan") or {}).get("items", [])):
-        out.append((f"portfolio.plan[{i}]", " ".join(str(row.get(k, "")) for k in ("goal", "how", "measure", "basis"))))
+        out.append((f"portfolio.plan[{i}]", " ".join(str(row.get(k, "")) for k in ("goal", "how", "measure", "basis", "duty", "stuck", "output"))
+                    + " " + " ".join(f'{x.get("when", "")} {x.get("do", "")}' for x in row.get("steps", []))))
     flow = p.get("flow", {})
     out.append(("portfolio.flow", " ".join([flow.get("title", ""), flow.get("caption", "")] + [s.get("label", "") + " " + s.get("desc", "") for s in flow.get("steps", [])])))
     for i, pr in enumerate(p.get("projects", [])):
@@ -278,6 +279,35 @@ def validate_company_research(brief: dict, rep: "Report") -> None:
         rep.err("cover_letter[0]은 기업 분석과 지원 이유를 담은 지원 동기 문항이어야 합니다(kind: motivation)")
 
 
+def quoted(text: str) -> list[str]:
+    """본문 따옴표 안의 문장(10자 이상). 짧은 강조 따옴표는 추천사로 보지 않는다."""
+    return [q.strip() for q in re.findall(r'["“]([^"“”]{10,})["”]', text)]
+
+
+def validate_reference(brief: dict, profile: dict, rep: "Report") -> None:
+    """동료 추천사 문항(2026-12-30 사용자 지시). 실명이 붙는 남의 말이라 원문과 한 글자라도 다르면 막는다."""
+    meta, refs = brief.get("meta", {}), profile.get("testimonials", [])
+    secs = [c for c in brief.get("cover_letter", []) if c.get("kind") == "reference"]
+    lim = meta.get("limits") or {}
+    if not secs:
+        if refs and str(meta.get("date", "")) >= "2026-12-30" and not (meta.get("generic") or lim.get("fixed_questions") or lim.get("cover_letter_chars")):
+            rep.err("cover_letter: 동료 추천사 문항(kind: reference)이 없다")
+        return
+    for c in secs:
+        qs = quoted(c.get("body", ""))
+        if not qs:
+            rep.err("추천사 문항에 따옴표로 인용한 추천사 원문이 없다")
+        for q in qs:
+            who = [r for r in refs if q in r["text"]]
+            if not who:
+                rep.err(f"추천사 인용이 원문(profile.testimonials)과 다르다: {q[:30]}…")
+            elif who[0]["name"] not in c["body"]:
+                rep.err(f"추천사를 쓴 사람의 이름({who[0]['name']})이 문항에 없다")
+    for i in (brief.get("portfolio") or {}).get("testimonials", []):
+        if i not in {r["id"] for r in refs}:
+            rep.err(f"portfolio.testimonials: 알 수 없는 추천사 ID '{i}'")
+
+
 def validate_stages(brief: dict, rep: "Report") -> None:
     """건너뛰기 방지(2026-12-23 사용자 지시: "앞으로 규칙을 절대 어기지마 왜 니마음대로 건너뛰어").
     이 날짜부터 쓰는 brief는 문서 재독·인재상 대조·합격 자소서 비교·30초 읽기 기록이 없으면 빌드되지 않는다."""
@@ -300,6 +330,14 @@ def validate_stages(brief: dict, rep: "Report") -> None:
             rep.err("portfolio.plan.items: 입사 후 개선 목표 2~3개가 없다 [{area, n(목표 수치), goal, how, measure(재는 법), basis(목표의 근거)}]")
         if not any(re.search(r"\d+\s*%", str(c.get("body", ""))) and "목표" in str(c.get("body", "")) for c in brief.get("cover_letter", [])):
             rep.err("cover_letter: 입사 후 개선 목표(무엇을 몇 % 이상, '목표'라고 밝힘)가 자기소개서에 없다")
+        # 2026-12-30 사용자 지시: 직무를 더 자세히 분석해 무엇을 어떻게 줄일지 구체적으로
+        if str(meta.get("date", "")) >= "2026-12-30":
+            if not all(i.get("duty") and i.get("stuck") and i.get("output") and len(i.get("steps") or []) == 3
+                       and all(x.get("when") and x.get("do") for x in i["steps"]) for i in items):
+                rep.err("portfolio.plan.items: 업무별 실행 계획이 없다 [{duty(공고 업무 문장), stuck(막힐 만한 곳, 내 해석), steps 3개[{when, do}], output(남기는 것)}]")
+            goal = [str(c.get("body", "")) for c in brief.get("cover_letter", []) if "목표" in str(c.get("body", "")) and "%" in str(c.get("body", ""))]
+            if not any(len(set(re.findall(r"첫 주|첫 달|(?:두|석|넉|여섯) 달|반년", b))) >= 2 for b in goal):
+                rep.err("cover_letter: 개선안 문항에 언제 무엇을 할지가 없다(첫 주·첫 달·석 달·여섯 달 중 두 시점 이상)")
     r = st.get("read30") or {}
     if not (r.get("first_para") and len(r.get("questions") or []) >= 3):
         rep.err("stages.read30: 5단계 30초 읽기 결과(first_para, questions 3개 이상)가 없다")
@@ -352,7 +390,12 @@ def validate(brief: dict, profile: dict | None = None) -> Report:
     scan_ai_tells(brief, rep)
     if not meta.get("tone"):
         rep.warn("meta.tone(회사 톤앤매너와 근거)이 비어 있습니다")
-    scan_banned("자기소개서", full + "\n" + brief.get("resume_title", ""), rep)
+    validate_reference(brief, profile, rep)
+    said = full  # 원문 그대로인 추천사 인용은 남의 평가라 과장어 검사에서 뺀다
+    for q in quoted(full):
+        if any(q in r["text"] for r in profile.get("testimonials", [])):
+            said = said.replace(q, "")
+    scan_banned("자기소개서", said + "\n" + brief.get("resume_title", ""), rep)
     if str(meta.get("date", "")) >= "2026-12-25":  # 2026-12-24 사용자: 가운뎃점은 잡코리아에 입력되지 않는 문자
         for where, txt in (("이력서 제목", brief.get("resume_title", "")), ("자기소개서", full)):
             bad = sorted(set(re.findall(r"[·ㆍ･‧∙•]", txt)))
@@ -375,6 +418,8 @@ def validate(brief: dict, profile: dict | None = None) -> Report:
             rep.warn(f"글자 수 {counted}자가 제한 {limit}자의 80% 미만입니다")
     else:
         lo, hi = DEFAULT_RANGE
+        if any(c.get("kind") == "reference" for c in sections):
+            hi += SECTION_RANGE[1]  # 추천사 문항 하나만큼 늘린다
         if not lo <= with_sp <= hi:
             rep.warn(f"분량 제한이 없을 때 권장 범위({lo}~{hi}자, 공백 포함)를 벗어났습니다: {with_sp}자")
         # 문항(소제목)마다 500~700자 (2026-11-26 사용자 요청). limits.section_chars: null 이면 끔
@@ -719,6 +764,12 @@ def render_portfolio(brief: dict, profile: dict) -> str:
                       f'<p>{esc(r["how"])}</p><p class="ms"><i>재는 법</i>{esc(r["measure"])}</p><p class="ms"><i>목표의 근거</i>{esc(r["basis"])}</p></div>'
                       for r in pl["items"][:3]) + "</div>"
                   f'<p class="plan-note">{esc(pl.get("note") or "입사 전에 세운 목표입니다. 첫 달에 지금 걸리는 시간과 건수를 먼저 재고 숫자를 다시 맞추겠습니다.")}</p>'})
+        if all(r.get("steps") for r in pl["items"][:3]):
+            S.append({"title": "업무별 실행 계획", "sec": "01", "label": "입사 후", "h": pl.get("steps_title") or "언제 무엇을 할지까지 적었습니다", "html":
+                      '<div class="dc do"><table><thead><tr data-a><th>공고 업무</th><th>막힐 만한 곳(제 해석)</th><th>하는 순서</th><th>남기는 것</th></tr></thead><tbody>' + "".join(
+                          f'<tr data-a><th><b>{esc(r["n"])}</b><em>{esc(r["area"])}</em>{esc(r["duty"])}</th><td>{esc(r["stuck"])}</td><td class="st">'
+                          + "".join(f'<p><i>{esc(x["when"])}</i>{esc(x["do"])}</p>' for x in r["steps"]) + f'</td><td>{esc(r["output"])}</td></tr>'
+                          for r in pl["items"][:3]) + '</tbody></table></div>'})
     if p.get("fit"):
         S.append({"title": f"{duty_word}와 이어지는 경험", "sec": "01", "label": "지원 이유", "h": f"{duty_word}와 이어지는 경험", "html":
                   '<div class="fit">' + "".join(f'<div class="card" data-a><h4><span class="ic">{icon(IC_CYCLE[k % 6])}</span>{esc(r.get("duty"))}</h4><p>{esc(r.get("experience"))}</p></div>' for k, r in enumerate(p["fit"][:6])) + "</div>"})
@@ -747,6 +798,14 @@ def render_portfolio(brief: dict, profile: dict) -> str:
     sections["career"] = len(S)
     S.append({"title": "경력", "sec": "03", "label": "경력", "h": "운영하고, 설명하고, 개발자에게 전달하는 일을 해 왔습니다", "html":
               f'<div class="tl">{"".join(cards)}</div><div class="edu" data-a><b>교육·자격</b>' + "".join(f'<span class="card">{icon("check" if k == len(profile["education"]) - 2 else "doc")}{esc(x)}</span>' for k, x in enumerate(profile["education"][1:])) + '</div>'})
+    # 동료 추천사 (brief의 portfolio.testimonials 순서가 먼저, 나머지는 profile 순서)
+    order = p.get("testimonials", [])
+    refs = sorted(profile.get("testimonials", []), key=lambda r: order.index(r["id"]) if r["id"] in order else len(order))
+    if refs:
+        S.append({"title": "동료 추천사", "sec": "03", "label": "함께 일한 사람들", "h": p.get("testimonials_title") or "같이 일한 동료들은 이렇게 말합니다", "html":
+                  '<div class="refs">' + "".join(
+                      f'<figure class="card" data-a><h4>{esc(r["point"])}</h4><blockquote>“{esc(r["text"])}”</blockquote><figcaption><b>{esc(r["name"])}</b>{esc(r["rel"])}</figcaption></figure>'
+                      for r in refs[:4]) + "</div>"})
     # 일하는 순서
     flow = p["flow"]
     sections["flow"] = len(S)
@@ -812,7 +871,7 @@ def render_portfolio(brief: dict, profile: dict) -> str:
               + f'<div class="fine" data-a="fade">AI·HTML 프로젝트는 개인 학습과 실습 작업물이며, 등장하는 고객사와 데이터는 가상입니다. 팀 프로젝트는 역할을 따로 적었습니다. {esc(meta["date"])} 작성, 외부 스크립트·추적 코드 없음.</div>'})
 
     # 목차·지도 채우기 (장 번호 = 인덱스+1)
-    toc_rows = [("analysis", an_label, "조사한 사실과 제 해석"), ("why", "지원 이유", "회사와 공고 업무"),("glance", "한눈에 보기", "숫자와 맥락"), ("career", "경력", "실무 경력·교육"),
+    toc_rows = [("analysis", an_label, "조사한 사실과 제 해석"), ("why", "지원 이유", "회사와 공고 업무"),("glance", "한눈에 보기", "숫자와 맥락"), ("career", "경력", "실무 경력·교육·동료 추천사" if profile.get("testimonials") else "실무 경력·교육"),
                 ("flow", "일하는 순서", "업무 자동화를 만드는 순서"), ("projects", "프로젝트", f"작업물 {len(projs)}개")]
     if "analysis" in sections:  # 두 장이 같은 01번이므로 목차에서도 한 줄로 묶어 번호를 맞춘다
         toc_rows = [("analysis", f"{an_label}·지원 이유", "직무를 읽은 방식과 지원 이유" if gen else "조사한 사실과 지원 이유")] + [r for r in toc_rows if r[0] not in ("analysis", "why")]
