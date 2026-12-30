@@ -8,8 +8,8 @@ assert len(spec) == len(bodies) and all(o in bodies for o, _ in spec), "스토�
 for old, new in spec:
     assert s.count(old) == 1, old  # 기준 문장이 없거나 겹치면 멈춘다
     s = s.replace(old, new)
-head, rest = s.split("\n", 1)
-s = head + "\n\n※ ⟦ ⟧ 안은 지어낸 장면·대사·동기입니다. 실제와 다르면 고치거나 지우세요. 숫자·회사명·성과는 지어내지 않았습니다.\n" + rest
+head, rest = s.split("\n\n", 1)  # 첫 블록은 제목과 맨 위 세 줄
+s = head + "\n\n※ ⟦ ⟧ 안은 지어낸 장면·대사·동기입니다. 실제와 다르면 고치거나 지우세요. 숫자·회사명·성과는 지어내지 않았습니다.\n\n" + rest
 inv = re.findall(r"⟦(.*?)⟧", s, flags=re.S)
 assert not any(re.search(r"\d", x) for x in inv), "지어낸 부분에 숫자"
 open(d + "/자기소개서_스토리초안.txt", "w", encoding="utf-8").write(s)
