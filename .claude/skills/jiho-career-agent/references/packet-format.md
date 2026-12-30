@@ -28,6 +28,8 @@ brief는 한 지원 건의 전체 입력이다. Claude가 직접 쓰고, `script
 | `flow` | 첫 화면 업무 흐름 모션: `title`, `caption`, `steps`[{`label`, `desc`, `say`}] (4~6단계). 단계는 차례로 강조될 뿐 클릭 대상이 아니다 |
 | `why` | `title`, `paragraphs`[] |
 | `fit` | [{`duty`, `experience`, `evidence`[]}] 공고 업무와 이어지는 경험 (gap은 넣지 않음) |
+| `plan` | {`title`, `items` 2~3개 [{`area`, `n`, `goal`, `how`, `measure`, `basis`, `duty`, `stuck`, `steps` 3개 [{`when`, `do`}], `output`}]} — 입사 후 개선 목표 장과 업무별 실행 계획 장 |
+| `testimonials` | 앞에 둘 추천사 ID(`ref-lee` 등). 비워도 네 편이 모두 나온다. 자기소개서 추천사 문항은 `cover_letter`에 `kind: "reference"` |
 | `highlights` | 숫자 카드 ID 최대 4개 (profile.highlights: edu-300, slides-44, tools-13, skills-2, tests-172, projects-n=실린 작업물 수). 숫자는 카운트업 없이 맥락과 함께 표시 |
 | `projects` | [{`id`(profile.projects 키), `headline`, `summary`, `verify`[]}] — 종류·역할·기술·구현 범위·링크·프로젝트 흐름·화면 이미지는 profile에서 자동. 사용 가능한 ID: project-hankkeut, project-ticket, project-onboarding, project-saas, project-blog, project-switchboard, project-b2b, project-motion, project-career, project-study, project-lms, project-training. 여기 적은 것이 앞에 오고 나머지는 기본 문구로 자동 추가 |
 | `include_all_projects` | 기본 true: 저장소 모든 프로젝트를 싣는다. false면 `projects`에 적은 것만 |

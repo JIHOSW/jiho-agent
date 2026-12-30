@@ -318,6 +318,30 @@ class StagesGateTest(unittest.TestCase):
         cp.validate_stages({"meta": {"date": "2026-11-24"}}, rep)  # 규칙 이전 brief는 그대로 통과
         self.assertEqual(rep.errors, [])
 
+    def test_reference_quotes_must_match_original(self):
+        prof = {"testimonials": [{"id": "r", "name": "홍길동", "rel": "동료", "text": "약속한 범위를 분명히 설명하는 동료였습니다."}]}
+        def errs(body, **meta):
+            rep = cp.Report()
+            cp.validate_reference({"meta": {"date": "2026-12-30", **meta}, "cover_letter": [{"kind": "reference", "body": body}] if body else []}, prof, rep)
+            return rep.errors
+        self.assertEqual(errs('홍길동 님은 "약속한 범위를 분명히 설명하는 동료였습니다."라고 썼습니다.'), [])
+        self.assertTrue(errs('홍길동 님은 "약속한 범위를 명확히 설명하는 동료였습니다."라고 썼습니다.'))  # 한 낱말만 달라도
+        self.assertTrue(errs('한 동료는 "약속한 범위를 분명히 설명하는 동료였습니다."라고 썼습니다.'))  # 이름 없음
+        self.assertTrue(errs(None))
+        self.assertEqual(errs(None, date="2026-12-24"), [])
+        self.assertEqual(errs(None, limits={"fixed_questions": True}), [])
+
+    def test_plan_needs_work_steps_from_1230(self):
+        item = {k: "x" for k in ("area", "n", "goal", "how", "measure", "basis")}
+        full = {**item, "duty": "x", "stuck": "x", "output": "x", "steps": [{"when": "첫 달", "do": "x"}] * 3}
+        def bad(date, it):
+            rep = cp.Report()
+            cp.validate_stages({"meta": {"date": date}, "portfolio": {"plan": {"items": [it, it]}}}, rep)
+            return any("실행 계획" in e for e in rep.errors)
+        self.assertTrue(bad("2026-12-30", item))
+        self.assertFalse(bad("2026-12-30", full))
+        self.assertFalse(bad("2026-12-25", item))
+
 
 if __name__ == "__main__":
     unittest.main()
