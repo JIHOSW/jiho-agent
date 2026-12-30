@@ -328,19 +328,57 @@ def validate_stages(brief: dict, rep: "Report") -> None:
         items = ((brief.get("portfolio") or {}).get("plan") or {}).get("items") or []
         if not (2 <= len(items) <= 3 and all(i.get(k) for i in items for k in ("area", "n", "goal", "how", "measure", "basis"))):
             rep.err("portfolio.plan.items: 입사 후 개선 목표 2~3개가 없다 [{area, n(목표 수치), goal, how, measure(재는 법), basis(목표의 근거)}]")
-        if not any(re.search(r"\d+\s*%", str(c.get("body", ""))) and "목표" in str(c.get("body", "")) for c in brief.get("cover_letter", [])):
-            rep.err("cover_letter: 입사 후 개선 목표(무엇을 몇 % 이상, '목표'라고 밝힘)가 자기소개서에 없다")
+        goal = [b for b in (str(c.get("body", "")) for c in brief.get("cover_letter", [])) if ("목표" in b and "%" in b)
+                or any("목표" in x and re.search(r"\d+\s*(?:%|건|회|분|시간)", x) for x in sentences(b))]
+        if not goal:
+            rep.err("cover_letter: 입사 후 개선 목표(몇 % 이상, 또는 누락 0건처럼 셀 수 있는 값, '목표'라고 밝힘)가 자기소개서에 없다")
         # 2026-12-30 사용자 지시: 직무를 더 자세히 분석해 무엇을 어떻게 줄일지 구체적으로
         if str(meta.get("date", "")) >= "2026-12-30":
             if not all(i.get("duty") and i.get("stuck") and i.get("output") and len(i.get("steps") or []) == 3
                        and all(x.get("when") and x.get("do") for x in i["steps"]) for i in items):
                 rep.err("portfolio.plan.items: 업무별 실행 계획이 없다 [{duty(공고 업무 문장), stuck(막힐 만한 곳, 내 해석), steps 3개[{when, do}], output(남기는 것)}]")
-            goal = [str(c.get("body", "")) for c in brief.get("cover_letter", []) if "목표" in str(c.get("body", "")) and "%" in str(c.get("body", ""))]
             if not any(len(set(re.findall(r"첫 주|첫 달|(?:두|석|넉|여섯) 달|반년", b))) >= 2 for b in goal):
                 rep.err("cover_letter: 개선안 문항에 언제 무엇을 할지가 없다(첫 주·첫 달·석 달·여섯 달 중 두 시점 이상)")
     r = st.get("read30") or {}
     if not (r.get("first_para") and len(r.get("questions") or []) >= 3):
         rep.err("stages.read30: 5단계 30초 읽기 결과(first_para, questions 3개 이상)가 없다")
+
+
+WEAKNESS = re.compile(r"(?:경력|경험|적)[은이도]? (?:아직 )?(?:없|부족)|처음(?:이지만|입니다|부터 배)|써 보지 않|해 보지 않")
+
+
+def first_look(brief: dict) -> str:
+    """10초 시험에서 별도 에이전트에게 보여 줄 부분: 제목, 맨 위 세 줄, 소제목과 첫 문장만."""
+    out = [brief.get("resume_title", ""), "", *(brief.get("lead") or [])]
+    for s in brief.get("cover_letter", []):
+        out += ["", s.get("heading", ""), (sentences(s.get("body", "")) or [""])[0]]
+    return "\n".join(out)
+
+
+def validate_first_look(brief: dict, rep: "Report") -> None:
+    """10초 안에 강점이 보이게(2026-12-30 사용자 승인). 회사가 문항을 정한 공고는 세 줄 요약만 뺀다."""
+    meta, lead, secs = brief.get("meta", {}), brief.get("lead") or [], brief.get("cover_letter", [])
+    if meta.get("generic") or (str(meta.get("date", "")) < "2026-12-31" and not lead):
+        return
+    lim = meta.get("limits") or {}
+    if not (lim.get("fixed_questions") or lim.get("cover_letter_chars")) and len(lead) != 3:
+        rep.err("lead: 맨 위 세 줄(만든 것, 해 본 것, 입사 후 할 것)이 없다")
+    for x in lead:
+        if "\n" in x or len(x) > 60:
+            rep.err(f"lead: 한 줄에 60자까지: {x[:30]}…")
+    for i, s in enumerate(secs):
+        head = s.get("heading", "")
+        if len(head) > 30 and not lim.get("fixed_questions"):
+            rep.warn(f"cover_letter[{i}]: 소제목이 {len(head)}자다. 25자 안팎으로 줄인다")
+        if any(len(sentences(p)) > 3 for p in s.get("body", "").split("\n")):
+            rep.err(f"cover_letter[{i}] '{head[:20]}': 두세 문장마다 줄을 바꾼다")
+    if secs:
+        ss = sentences(secs[0].get("body", ""))
+        if any(WEAKNESS.search(x) for x in ss[:len(ss) // 2]):
+            rep.warn("첫 문항 앞쪽 절반에 약점이 나온다. 근거, 회사 업무와의 연결, 약점 순으로 쓴다")
+    t = (brief.get("stages") or {}).get("scan10") or {}
+    if len(str(t.get("blocked", ""))) < 20 and not (t.get("who") and t.get("why") and t.get("more") is True):
+        rep.err("stages.scan10: 10초 시험(who, why, more=true)을 통과한 기록이 없다. 더 읽고 싶지 않다는 답이면 고쳐서 다시 시험한다")
 
 
 def validate(brief: dict, profile: dict | None = None) -> Report:
@@ -391,17 +429,20 @@ def validate(brief: dict, profile: dict | None = None) -> Report:
     if not meta.get("tone"):
         rep.warn("meta.tone(회사 톤앤매너와 근거)이 비어 있습니다")
     validate_reference(brief, profile, rep)
+    validate_first_look(brief, rep)
+    lead = "\n".join(brief.get("lead") or [])
     said = full  # 원문 그대로인 추천사 인용은 남의 평가라 과장어 검사에서 뺀다
     for q in quoted(full):
         if any(q in r["text"] for r in profile.get("testimonials", [])):
             said = said.replace(q, "")
-    scan_banned("자기소개서", said + "\n" + brief.get("resume_title", ""), rep)
+    scan_banned("자기소개서", said + "\n" + brief.get("resume_title", "") + "\n" + lead, rep)
     if str(meta.get("date", "")) >= "2026-12-25":  # 2026-12-24 사용자: 가운뎃점은 잡코리아에 입력되지 않는 문자
-        for where, txt in (("이력서 제목", brief.get("resume_title", "")), ("자기소개서", full)):
+        for where, txt in (("이력서 제목", brief.get("resume_title", "")), ("맨 위 세 줄", lead), ("자기소개서", full)):
             bad = sorted(set(re.findall(r"[·ㆍ･‧∙•]", txt)))
             if bad:
                 rep.err(f"{where}에 잡코리아에서 입력되지 않는 가운뎃점({' '.join(bad)})이 있습니다. '와/과', 쉼표, '/'로 바꾸세요")
     scan_numbers("자기소개서", full, rep)
+    scan_numbers("맨 위 세 줄", lead, rep)
     scan_private("자기소개서", full, rep, public=False)
 
     with_sp, no_sp = char_counts(full)
@@ -928,13 +969,14 @@ def render_letter_md(brief: dict, rep: Report) -> str:
              f"- 흐름: {TRACKS[meta['track']]}", f"- 작성일: {meta['date']}",
              f"- {rep.stats.get('글자 수(소제목 포함)')}", "",
              "## 이력서 제목", "", brief["resume_title"], ""]
+    lines += [f"- {x}" for x in brief.get("lead") or []] + [""]
     for s in brief["cover_letter"]:
         lines += [f"## {s['heading']}", "", s["body"].strip(), ""]
     return "\n".join(lines)
 
 
 def render_letter_txt(brief: dict) -> str:
-    out = [f"[이력서 제목] {brief['resume_title']}", ""]
+    out = [f"[이력서 제목] {brief['resume_title']}", *(brief.get("lead") or []), ""]
     for s in brief["cover_letter"]:
         out += [s["heading"], s["body"].strip(), ""]
     return "\n".join(out).rstrip() + "\n"
@@ -1132,9 +1174,14 @@ def main(argv: list[str] | None = None) -> int:
     pb.add_argument("packet", type=Path)
     pb.add_argument("--slug", required=True)
     pb.add_argument("--repo", type=Path, default=Path.cwd())
+    fl = sub.add_parser("first-look")
+    fl.add_argument("brief", type=Path)
     n = sub.add_parser("count")
     n.add_argument("file", type=Path)
     a = ap.parse_args(argv)
+    if a.cmd == "first-look":
+        print(first_look(load_json(a.brief)))
+        return 0
     if a.cmd == "check":
         rep = validate(load_json(a.brief))
         print(rep.text())

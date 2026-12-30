@@ -331,6 +331,31 @@ class StagesGateTest(unittest.TestCase):
         self.assertEqual(errs(None, date="2026-12-24"), [])
         self.assertEqual(errs(None, limits={"fixed_questions": True}), [])
 
+    def test_first_look_rules_from_1231(self):
+        ok = {"meta": {"date": "2026-12-31"}, "lead": ["만든 것", "해 본 것", "할 것"],
+              "cover_letter": [{"heading": "연차 승인 도구를 만들었습니다", "body": "하나다. 둘이다. 셋이다.\n넷이다."}],
+              "stages": {"scan10": {"who": "x", "why": "x", "more": True}}}
+        def run(**kw):
+            rep = cp.Report()
+            cp.validate_first_look({**ok, **kw}, rep)
+            return rep
+        self.assertEqual((run().errors, run().warnings), ([], []))
+        self.assertTrue(run(lead=[]).errors)
+        self.assertEqual(run(lead=[], meta={"date": "2026-12-30"}).errors, [])  # 규칙 이전 brief는 그대로 통과
+        self.assertEqual(run(lead=[], meta={"date": "2026-12-31", "limits": {"fixed_questions": True}}).errors, [])
+        self.assertTrue(run(stages={"scan10": {"who": "x", "why": "x", "more": False}}).errors)
+        self.assertTrue(run(cover_letter=[{"heading": "가", "body": "하나다. 둘이다. 셋이다. 넷이다."}]).errors)
+        self.assertTrue(run(cover_letter=[{"heading": "가", "body": "인사 경력은 없습니다. 둘이다.\n셋이다. 넷이다."}]).warnings)
+        self.assertNotIn("둘이다", cp.first_look(ok))
+
+    def test_countable_goal_is_accepted(self):
+        def missing(body):
+            rep = cp.Report()
+            cp.validate_stages({"meta": {"date": "2026-12-31"}, "cover_letter": [{"body": body}]}, rep)
+            return any("개선 목표(몇" in e for e in rep.errors)
+        self.assertFalse(missing("입퇴사 처리 누락을 0건으로 만드는 것이 목표입니다."))
+        self.assertTrue(missing("시험 42건을 돌렸습니다. 잘하는 것이 목표입니다."))
+
     def test_plan_needs_work_steps_from_1230(self):
         item = {k: "x" for k in ("area", "n", "goal", "how", "measure", "basis")}
         full = {**item, "duty": "x", "stuck": "x", "output": "x", "steps": [{"when": "첫 달", "do": "x"}] * 3}

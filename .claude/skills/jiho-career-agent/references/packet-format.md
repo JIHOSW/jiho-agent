@@ -10,6 +10,8 @@ brief는 한 지원 건의 전체 입력이다. Claude가 직접 쓰고, `script
 | `posting` | `summary`, `duties`[], `required`[], `preferred`[], `conditions`[], `period` |
 | `company` | 기업 조사: `title`, `points`[] (출처로 확인한 사실만, 포트폴리오 '지원 이유' 장에 표시), `public_basis`(화면에 보일 출처 한 줄), `sources`[{`title`,`url`,`read_on`,`how`}] (points가 있으면 필수), `note`(쓰지 않은 정보·확인 한계, 비공개), `use_in_letter` |
 | `resume_title` | 겸손한 이력서 제목 |
+| `lead` | 자기소개서 맨 위 세 줄 [만든 것, 해 본 것, 입사 후 할 것], 한 줄 60자까지. 회사가 문항을 정한 공고는 비운다 |
+| `stages.scan10` | 10초 시험 결과 {`who`, `why`, `more`(true여야 통과), `fixed`(고친 것)}. 별도 에이전트를 띄울 수 없으면 {`blocked`} |
 | `cover_letter` | [{`heading`, `body`, `evidence`[fact ID]}] — 문항형 공고는 문항마다 한 항목. 문단을 나누려면 body 안에 줄바꿈 |
 | `mapping` | [{`kind`: duty/required/preferred/condition, `item`, `status`: match/partial/gap/unknown, `evidence`[], `note`}] |
 | `questions_for_user` | 사용자에게 한 번에 물을 것 |
