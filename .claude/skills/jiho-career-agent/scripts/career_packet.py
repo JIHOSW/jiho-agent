@@ -893,6 +893,14 @@ def render_portfolio(brief: dict, profile: dict) -> str:
                   f'<div class="links" data-a>{links}</div></div><div class="vis">{vis}</div></div>'})
         if base.get("diagram"):
             S.append({"title": base["title"] + " · 동작 구조", "sec": f"{len(proj_idx):02d}", "label": f"동작 구조 · {base['kind']}", "h": base["diagram"]["h"], "back": True, "html": diagram_html(base["diagram"])})
+        cb = pr.get("contrib") or base.get("contrib")  # 맡은 범위(2026-12-30 사용자 지시: "프로젝트 부분 내가 한 게 뭔지 역할 상세히")
+        if cb and cb.get("rows"):
+            rest = "팀이 한 일" if base["kind"].startswith("팀") else "AI 코딩 도구로 구현"
+            rows = "".join(f'<tr data-a><th>{esc(r["f"])}</th><td>{esc(r["mine"])}</td><td class="c">{esc(r["rest"])}</td></tr>' for r in cb["rows"][:4])
+            S.append({"title": base["title"] + " · 맡은 범위", "sec": f"{len(proj_idx):02d}", "label": f"맡은 범위 · {base['kind']}", "h": base["title"] + ", 제가 한 일", "back": True, "html":
+                      f'<div class="dc"><p class="why" data-a><b>목적과 기술</b>{esc(cb["goal"])}</p>'
+                      f'<table><thead><tr data-a><th>주요 기능</th><th>제가 한 일</th><th>{rest}</th></tr></thead><tbody>{rows}</tbody></table>'
+                      f'<p class="ls" data-a><b>겪은 문제와 해결</b>{esc(cb["fix"])}</p></div>'})
         dc = pr.get("decisions") or base.get("decisions")  # 결정 기록(2026-12-23 사용자 선택 B안): 왜 만들었나 / 결정마다 얻은 것·포기한 것 / 배운 점
         if dc and dc.get("rows"):
             rows = "".join(f'<tr data-a><th>{esc(r["d"])}</th><td>{esc(r["gain"])}</td><td class="c">{esc(r["cost"])}</td></tr>' for r in dc["rows"][:5])

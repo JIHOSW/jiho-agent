@@ -34,6 +34,7 @@ brief는 한 지원 건의 전체 입력이다. Claude가 직접 쓰고, `script
 | `testimonials` | 앞에 둘 추천사 ID(`ref-lee` 등). 비워도 네 편이 모두 나온다. 자기소개서 추천사 문항은 `cover_letter`에 `kind: "reference"` |
 | `highlights` | 숫자 카드 ID 최대 4개 (profile.highlights: edu-300, slides-44, tools-13, skills-2, tests-172, projects-n=실린 작업물 수). 숫자는 카운트업 없이 맥락과 함께 표시 |
 | `projects` | [{`id`(profile.projects 키), `headline`, `summary`, `verify`[]}] — 종류·역할·기술·구현 범위·링크·프로젝트 흐름·화면 이미지는 profile에서 자동. 사용 가능한 ID: project-hankkeut, project-ticket, project-onboarding, project-saas, project-blog, project-switchboard, project-b2b, project-motion, project-career, project-study, project-lms, project-training. 여기 적은 것이 앞에 오고 나머지는 기본 문구로 자동 추가 |
+| `projects[].contrib` | '맡은 범위' 장을 공고에 맞춰 덮어쓸 때만: {`goal`(목적과 기술), `rows` 최대 4개 [{`f` 기능, `mine` 제가 한 일, `rest` 팀 또는 AI 코딩 도구가 한 일}], `fix`(겪은 문제와 해결)}. 기본은 profile의 `projects.<id>.contrib` |
 | `include_all_projects` | 기본 true: 저장소 모든 프로젝트를 싣는다. false면 `projects`에 적은 것만 |
 | `closing` | 맺음말 한두 문장 |
 
