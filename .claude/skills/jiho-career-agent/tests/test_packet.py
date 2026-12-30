@@ -166,6 +166,14 @@ class RenderTest(unittest.TestCase):
 
 
 class AllProjectsTest(unittest.TestCase):
+    def test_contrib_slide(self):
+        p = cp.load_profile()
+        out = cp.render_portfolio(example(), p)
+        n = sum(1 for v in p["projects"].values() if v.get("contrib"))
+        self.assertEqual(out.count("겪은 문제와 해결"), n)
+        self.assertIn("팀이 한 일", out)
+        self.assertIn("AI 코딩 도구로 구현", out)
+
     def test_all_repo_projects_included_and_no_letter(self):
         b = example()
         profile = cp.load_profile()
